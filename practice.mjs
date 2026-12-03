@@ -1,3 +1,4 @@
+import { awardGem } from './gem-score.mjs'
 import { PRACTICE_LEVELS, PRACTICE_QUESTIONS } from './practice-questions.mjs'
 import { PRACTICE_KEY, readPracticeProgress } from './practice-progress.mjs'
 
@@ -97,6 +98,7 @@ function renderQuestion(focusQuestion = false) {
       input.setAttribute('aria-invalid', 'true')
       input.focus()
     } else {
+      awardGem('practice:' + question.id)
       state.solved.push(question.id)
       saveProgress()
       feedback.textContent = 'Correct!'

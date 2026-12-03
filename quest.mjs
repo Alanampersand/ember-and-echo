@@ -1,3 +1,4 @@
+import { awardGem } from './gem-score.mjs'
 import { BATCHES, GEMS_PER_TEN, GEMS_PER_TRAY, METHODS, checkAnswer, getExample, getRegrouping, trayCount } from './maths.mjs'
 import { FEEDBACK_KEY, RATINGS, TOPICS, feedbackSummary, hasFeedback, readFeedback } from './feedback.mjs'
 import { PROGRESS_KEY, readProgress, unlockedStep } from './progress.mjs'
@@ -361,6 +362,7 @@ function wireBatch(batch, state) {
   mountTrayModel(stage.querySelector('.tray-hint-model'))
 
   function showWorked(outcome) {
+    if (outcome === 'correct') awardGem(batch.id)
     state.outcome = outcome
     saveProgress()
     renderStage()
@@ -398,7 +400,7 @@ function goTo(step) {
 
 steps.forEach((button, index) => button.addEventListener('click', () => goTo(index)))
 renderStage()
-setupSideQuest()
+setupSideQuest(awardGem)
 
 const topics = document.querySelector('#topics')
 const storageStatus = document.querySelector('#storage-status')
