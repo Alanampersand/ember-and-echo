@@ -6,7 +6,7 @@ The quest supports the NCCA *Primary Mathematics Curriculum*, Stage 4 Number →
 
 ## Play locally
 
-Serve the repository over HTTP and open `http://localhost:8000` in a browser. No installation or build step is needed if you have Python 3.
+Serve the repository over HTTP and open `http://localhost:8000` in a browser. Choose **Multiplication & Division** on the game homepage to open the Gem Forge or practise questions. No installation or build step is needed if you have Python 3.
 
 ```sh
 python3 -m http.server 8000
@@ -39,6 +39,10 @@ The browser saves the selected level, each level’s current question and correc
 Feedback stays in this browser profile for this site unless an adult copies and shares it. Feedback records the current ratings and whether help was requested for each preset topic. **Clear saved feedback** removes those choices and clears the summary. Quest progress is stored separately.
 
 ## Changelog
+
+### 1.3.0 · Game homepage
+
+Choose Multiplication & Division from the new Ember & Echo homepage to play the Gem Forge or answer practice questions. The homepage shows that the overall Gem score is not yet available.
 
 ### 1.1.0 · Make groups of 10
 

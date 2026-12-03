@@ -3,110 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Help Cinder relight the Gem Forge using mental maths.">
-  <title>The Gem Forge · Ember &amp; Echo</title>
+  <meta name="description" content="Play maths quests with Cinder and practise at your own pace in Ember &amp; Echo.">
+  <title>Ember &amp; Echo · Maths adventures</title>
   <link rel="stylesheet" href="styles.css">
-  <script type="module" src="quest.mjs"></script>
-  <script type="module" src="practice.mjs"></script>
+  <script>
+    // Keep links to the original activity sections working.
+    if (['#quest', '#practice', '#feedback'].includes(location.hash)) {
+      location.replace('multiplication-division.html' + location.hash)
+    }
+  </script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to quest</a>
+  <a class="skip" href="#main">Skip to content</a>
   <header class="masthead">
     <div class="shell masthead-inner">
-      <a class="brand" href="#main"><span class="gem brand-gem" aria-hidden="true"></span> Ember <span>&amp;</span> Echo</a>
-      <a class="header-link" href="#feedback">Feedback &amp; help <span aria-hidden="true">↘</span></a>
+      <a class="brand" href="./" aria-current="page"><span class="gem brand-gem" aria-hidden="true"></span> Ember <span>&amp;</span> Echo</a>
+      <a class="header-link" href="multiplication-division.html#feedback">Feedback &amp; help <span aria-hidden="true">↗</span></a>
     </div>
   </header>
   <main id="main" class="shell" tabindex="-1">
     <section class="hero" aria-labelledby="title">
       <img src="assets/forge-dragon.webp" alt="" width="840" height="460">
       <div class="hero-copy">
-        <p class="stamp"><span aria-hidden="true">✦</span> Sixth Class · Mental maths</p>
-        <h1 id="title">The Gem Forge</h1>
-        <p>Cinder’s forge has gone cold. Count the gems in each batch to help the young dragon relight it.</p>
-        <a class="secondary hero-practice" href="#practice">Multiplication &amp; Division practice <span aria-hidden="true">↓</span></a>
+        <p class="kicker">A maths adventure</p>
+        <h1 id="title">Ember &amp; Echo</h1>
+        <p>Join Cinder the dragon, solve maths puzzles and practise at your own pace. Your first quest takes you to the Gem Forge.</p>
       </div>
     </section>
 
-    <noscript><p>Turn on JavaScript to play The Gem Forge in this browser.</p></noscript>
+    <div class="home-overview">
+      <section aria-labelledby="subjects-title">
+        <h2 id="subjects-title">Subject areas</h2>
+        <ul class="subject-list">
+          <li>
+            <a class="panel subject-card" href="multiplication-division.html" aria-labelledby="multiplication-division-title" aria-describedby="multiplication-division-description">
+              <span class="subject-icon" aria-hidden="true">× ÷</span>
+              <div>
+                <h3 id="multiplication-division-title">Multiplication &amp; Division</h3>
+                <p id="multiplication-division-description">Relight the Gem Forge and practise with arrays, equal groups and sharing.</p>
+              </div>
+              <span class="subject-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        </ul>
+      </section>
 
-    <section id="quest" aria-label="Forge quest">
-      <div class="quest-nav">
-        <nav class="steps" aria-label="Quest steps">
-          <button type="button" data-step="0" aria-current="step"><span>1</span> First batch</button>
-          <button type="button" data-step="1" disabled><span>2</span> Next batch</button>
-          <button type="button" data-step="2" disabled><span>3</span> Reflect</button>
-        </nav>
-        <button class="secondary" id="open-side-quest" type="button" aria-haspopup="dialog" hidden><span aria-hidden="true">◇</span> Side quest: 5 and 10 times tables</button>
-      </div>
-      <p class="status progress-status" id="progress-status" role="status"></p>
-      <div id="stage"></div>
-    </section>
-
-    <dialog class="side-quest" id="side-quest" aria-labelledby="side-quest-title">
-      <div class="side-quest-header">
+      <section class="panel gem-score" aria-labelledby="score-title">
+        <span class="gem" aria-hidden="true"></span>
         <div>
-          <p class="kicker">Optional side quest</p>
-          <h2 id="side-quest-title" tabindex="-1" autofocus>5 and 10 times tables</h2>
+          <h2 id="score-title">Overall Gem score</h2>
+          <p>Not yet available</p>
         </div>
-        <form method="dialog"><button class="secondary" type="submit">Back to the forge</button></form>
-      </div>
-      <div id="side-quest-model"></div>
-      <form class="side-practice" id="side-practice" novalidate hidden>
-        <h3>Try a new batch</h3>
-        <p>Each tray now holds 6 gems. Work out the total for five trays, then double it for ten.</p>
-        <div class="side-practice-fields">
-          <label>5 × 6 <input name="five" type="number" min="0" step="1" inputmode="numeric" autocomplete="off" required aria-describedby="five-result"></label>
-          <p class="status" id="five-result" role="status"></p>
-          <label>10 × 6 <input name="ten" type="number" min="0" step="1" inputmode="numeric" autocomplete="off" required aria-describedby="ten-result"></label>
-          <p class="status" id="ten-result" role="status"></p>
-        </div>
-        <button class="primary" type="submit">Check both answers</button>
-        <p class="status" id="practice-result" role="status"></p>
-      </form>
-    </dialog>
-
-    <section id="practice" class="panel practice" aria-labelledby="practice-title" tabindex="-1">
-      <h2 id="practice-title">Multiplication &amp; Division</h2>
-      <div class="method-picker">
-        <label for="practice-level">Practice level</label>
-        <select id="practice-level" aria-describedby="practice-level-description"></select>
-      </div>
-      <p id="practice-level-description"></p>
-      <p class="status" id="practice-storage-status" role="status"></p>
-      <div id="practice-stage"></div>
-    </section>
-
-    <section id="feedback" class="feedback panel" aria-labelledby="feedback-title" tabindex="-1">
-      <div class="feedback-heading">
-        <p class="kicker"><span aria-hidden="true">✧</span> Forge journal</p>
-        <h2 id="feedback-title" tabindex="-1">Feedback &amp; help</h2>
-        <p>How did each topic feel? Pick a rating or open help whenever you like. Your choices are stored in this browser.</p>
-      </div>
-      <div id="topics" class="topics"></div>
-      <p id="storage-status" class="status" role="status"></p>
-      <details class="adult">
-        <summary>For an adult · Review anonymous summary</summary>
-        <div class="adult-content">
-          <p>Review these preset ratings and help requests together. If you choose to share them, copy the summary and paste it into a new issue in the Ember &amp; Echo repository yourself.</p>
-          <pre id="report" tabindex="0"></pre>
-          <label class="review"><input id="reviewed" type="checkbox"> I’ve reviewed this summary and want to copy it.</label>
-          <button class="secondary" id="copy-report" type="button" disabled>Copy summary</button>
-          <p id="copy-status" class="status" role="status"></p>
-        </div>
-      </details>
-      <button class="text-button" id="clear-feedback" type="button">Clear saved feedback</button>
-      <dialog id="clear-dialog" aria-labelledby="clear-title">
-        <form method="dialog">
-          <h2 id="clear-title">Clear saved feedback?</h2>
-          <p>This clears the topic ratings and help requests from this browser.</p>
-          <div class="actions">
-            <button class="secondary" value="cancel" autofocus>Keep feedback</button>
-            <button class="primary" value="clear">Clear feedback</button>
-          </div>
-        </form>
-      </dialog>
-    </section>
+      </section>
+    </div>
   </main>
   <footer class="shell footer"><span aria-hidden="true">✦</span> Ember &amp; Echo</footer>
 </body>
