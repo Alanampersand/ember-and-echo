@@ -1,4 +1,5 @@
 export const GEMS_PER_TRAY = 8
+export const GEMS_PER_TEN = 10
 export const BATCHES = [
   {
     trays: 7,
@@ -18,13 +19,37 @@ export const METHODS = {
   known: 'Show what you know',
   steps: 'Build it in steps',
   gap: 'Fill the gap',
+  tens: 'Make groups of 10',
 }
 
 export function trayCount(count) {
   return `${count} ${count === 1 ? 'tray' : 'trays'}`
 }
 
+export function getRegrouping(trays, tens) {
+  const sourceTrays = Array.from({ length: trays }, (_, index) =>
+    Array(GEMS_PER_TRAY).fill(index + 1))
+  const gems = sourceTrays.flat()
+  const moved = tens * GEMS_PER_TEN
+  return {
+    rows: Array.from({ length: tens }, (_, index) =>
+      gems.slice(index * GEMS_PER_TEN, (index + 1) * GEMS_PER_TEN)),
+    remaining: sourceTrays.map((tray, index) =>
+      tray.slice(Math.max(0, moved - index * GEMS_PER_TRAY))),
+  }
+}
+
 export function getExample(trays, method, work) {
+  const total = trays * GEMS_PER_TRAY
+  if (method === 'tens') {
+    const tens = Math.floor(total / GEMS_PER_TEN)
+    const ones = total % GEMS_PER_TEN
+    return {
+      facts: [`${tens} × ${GEMS_PER_TEN} = ${tens * GEMS_PER_TEN}`, `${ones} ones left`],
+      calculation: `${tens * GEMS_PER_TEN} + ${ones} = ${total}`,
+    }
+  }
+
   let parts
   if (method === 'steps') {
     parts = work.steps.groups.map(group => group.length)
@@ -38,7 +63,6 @@ export function getExample(trays, method, work) {
   if (remaining) parts.push(remaining)
 
   const gems = parts.map(count => count * GEMS_PER_TRAY)
-  const total = trays * GEMS_PER_TRAY
   return {
     facts: parts.map((count, index) => `${count} × ${GEMS_PER_TRAY} = ${gems[index]}`),
     calculation: gems.length === 1 ? `${total} gems altogether` : `${gems.join(' + ')} = ${total}`,

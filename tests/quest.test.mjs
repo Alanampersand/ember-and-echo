@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { checkAnswer, getExample } from '../maths.mjs'
+import { checkAnswer, getExample, getRegrouping } from '../maths.mjs'
 import { feedbackSummary, hasFeedback, readFeedback } from '../feedback.mjs'
 
 test('worked examples follow the selected trays and counted groups', () => {
@@ -45,6 +45,32 @@ test('whole-number answers can be retried for either batch', () => {
   assert.equal(checkAnswer(9, 72), 'correct')
   for (const value of [NaN, Infinity, -1, 56.5, '56']) {
     assert.equal(checkAnswer(7, value), 'invalid')
+  }
+})
+
+test('filling the first row takes eight gems from tray one and two from tray two', () => {
+  for (const trays of [7, 9]) {
+    const { rows, remaining } = getRegrouping(trays, 1)
+    assert.deepEqual(rows, [[1, 1, 1, 1, 1, 1, 1, 1, 2, 2]])
+    assert.deepEqual(remaining.map(tray => tray.length), [0, 6, ...Array(trays - 2).fill(8)])
+  }
+})
+
+test('every regrouping step preserves the original gems in both batches', () => {
+  for (const [trays, tens, ones, total] of [[7, 5, 6, 56], [9, 7, 2, 72]]) {
+    const original = getRegrouping(trays, 0).remaining.flat()
+    assert.equal(original.length, total)
+    for (let filled = 0; filled <= tens; filled += 1) {
+      const { rows, remaining } = getRegrouping(trays, filled)
+      assert.equal(rows.length, filled)
+      assert.ok(rows.every(row => row.length === 10))
+      assert.deepEqual([...rows.flat(), ...remaining.flat()], original)
+    }
+    assert.equal(getRegrouping(trays, tens).remaining.flat().length, ones)
+    assert.deepEqual(getExample(trays, 'tens'), {
+      facts: [`${tens} × 10 = ${tens * 10}`, `${ones} ones left`],
+      calculation: `${tens * 10} + ${ones} = ${total}`,
+    })
   }
 })
 

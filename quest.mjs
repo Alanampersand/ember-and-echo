@@ -1,4 +1,4 @@
-import { BATCHES, GEMS_PER_TRAY, METHODS, checkAnswer, getExample, trayCount } from './maths.mjs'
+import { BATCHES, GEMS_PER_TEN, GEMS_PER_TRAY, METHODS, checkAnswer, getExample, getRegrouping, trayCount } from './maths.mjs'
 import { FEEDBACK_KEY, RATINGS, TOPICS, feedbackSummary, hasFeedback, readFeedback } from './feedback.mjs'
 import { PROGRESS_KEY, readProgress, unlockedStep } from './progress.mjs'
 import { setupSideQuest, mountTrayModel } from './side-quest.mjs'
@@ -70,6 +70,20 @@ function renderStage(focusHeading = false) {
           </button>`).join('')}
         </div>
         <p id="grid-legend" class="grid-legend"></p>
+        <div id="regrouping-grid" hidden tabindex="-1">
+          <button type="button" class="secondary" id="fill-ten"></button>
+          <p id="regrouping-status" role="status"></p>
+          <div class="regrouping-groups">
+            <div>
+              <h3>Rows of 10</h3>
+              <div id="tens-rows"></div>
+            </div>
+            <div>
+              <h3>Gems still in trays</h3>
+              <div id="remaining-trays"></div>
+            </div>
+          </div>
+        </div>
       </figure>
       <section class="panel problem" aria-labelledby="stage-title">
         <p class="kicker"><span aria-hidden="true">◇</span> ${currentStep ? 'Next batch' : 'First batch'}</p>
@@ -94,6 +108,7 @@ function renderStage(focusHeading = false) {
             ${Object.entries(METHODS).map(([id, title]) => `<option value="${id}" ${state.method === id ? 'selected' : ''}>${title}</option>`).join('')}
           </select>
         </div>
+        <a id="go-to-regrouping" href="#fill-ten" hidden>Go to the gem grid</a>
         <div id="hint" class="hint" aria-live="polite"></div>
         ${state.outcome ? `<div class="worked">
           <h3 id="worked-title" tabindex="-1">${state.outcome === 'correct' ? batch.success : 'Worked explanation'}</h3>
@@ -124,6 +139,18 @@ function renderStage(focusHeading = false) {
   if (focusHeading) document.querySelector('#stage-title').focus()
 }
 
+function regroupingRow(gems, size, number, label) {
+  const slots = Array.from({ length: size }, (_, index) => {
+    const tray = gems[index]
+    return tray
+      ? `<span class="gem${tray % 2 === 0 ? ' gem-lavender' : ''}" aria-hidden="true"></span>`
+      : '<span class="empty-slot" aria-hidden="true"></span>'
+  }).join('')
+  return `<div class="regrouping-row" role="img" aria-label="${label}">
+    <span class="tray-number" aria-hidden="true">${number}</span>${slots}
+  </div>`
+}
+
 function wireBatch(batch, state) {
   const { trays } = batch
   const { work } = state
@@ -133,6 +160,14 @@ function wireBatch(batch, state) {
   const rows = [...grid.querySelectorAll('button')]
   const instruction = document.querySelector('#grid-instruction')
   const legend = document.querySelector('#grid-legend')
+  const regroupingGrid = document.querySelector('#regrouping-grid')
+  const goToRegrouping = document.querySelector('#go-to-regrouping')
+  const fillTen = document.querySelector('#fill-ten')
+  const regroupingStatus = document.querySelector('#regrouping-status')
+  const tensRows = document.querySelector('#tens-rows')
+  const remainingTrays = document.querySelector('#remaining-trays')
+  const totalGems = trays * GEMS_PER_TRAY
+  const maxTens = Math.floor(totalGems / GEMS_PER_TEN)
   const method = document.querySelector('#method')
   const methodTitle = document.querySelector('#method-title')
   const facts = document.querySelector('#method-facts')
@@ -161,6 +196,7 @@ function wireBatch(batch, state) {
     const isKnown = state.method === 'known'
     const isSteps = state.method === 'steps'
     const isGap = state.method === 'gap'
+    const isTens = state.method === 'tens'
     const counted = build.groups.flat()
     const selected = isKnown ? known.selected.length : isSteps ? counted.length : work.gap
     const remaining = trays - selected
@@ -174,7 +210,11 @@ function wireBatch(batch, state) {
       known: 'Pick any trays you already know how to count.',
       steps: 'Pick trays for your next group, then add them.',
       gap: 'Pick the last tray of a smaller group you already know.',
+      tens: 'Move gems from the trays into rows of 10.',
     }[state.method]
+    grid.hidden = legend.hidden = isTens
+    regroupingGrid.hidden = !isTens
+    goToRegrouping.hidden = !isTens
     legend.textContent = isSteps
       ? '✓ Ready to add · G1, G2… Counted groups'
       : selected && remaining ? '✓ Chosen trays · Dashed trays are left' : ''
@@ -206,10 +246,13 @@ function wireBatch(batch, state) {
       addGroup.disabled = build.pending.length === 0
       addGroup.textContent = build.pending.length ? `Add ${trayCount(build.pending.length)}` : 'Add group'
       undoGroup.disabled = !build.groups.length
-    } else {
+    } else if (isGap) {
       facts.textContent = selected
         ? `Your known fact is ${selected} × ${GEMS_PER_TRAY} = ${selected * GEMS_PER_TRAY}. ${trayCount(remaining)} left to add.`
         : `All ${trays} trays are left to count. Choose a known fact to start.`
+    } else {
+      facts.textContent = 'Start at tray 1. Use the gems left in each tray before moving to the next.'
+      updateRegrouping()
     }
     subtotalField.hidden = !isKnown || !selected
     groupActions.hidden = !isSteps
@@ -229,9 +272,10 @@ function wireBatch(batch, state) {
         known: 'Choose a group you can count. How many trays are outside it?',
         steps: 'Try a small group, such as two trays. Add it and see how many trays are still uncounted.',
         gap: `Try a group of ${trays - 1} trays. How many more trays make ${trays}?`,
+        tens: 'The first tray has 8 gems. How many from tray 2 will fill the first row of 10?',
       }[state.method]
       hint.innerHTML = `<div class="hint-content">
-        <p><a href="#gem-grid">Look at the grid.</a> ${clue}</p>
+        <p><a href="#${isTens ? 'regrouping-grid' : 'gem-grid'}">Look at the grid.</a> ${clue}</p>
         ${level === 2 ? `<p>${getExample(trays, state.method, work).facts.join(' · ')}</p>` : ''}
       </div>`
     } else {
@@ -241,6 +285,25 @@ function wireBatch(batch, state) {
     nextHint.textContent = ['Show a hint', 'Show another hint', 'Both hints shown'][level]
   }
 
+  function updateRegrouping() {
+    const { tens } = work
+    const { rows, remaining } = getRegrouping(trays, tens)
+    const ones = totalGems - tens * GEMS_PER_TEN
+    const complete = tens === maxTens
+    fillTen.textContent = complete ? 'All rows filled' : tens ? 'Fill the next row of 10' : 'Fill the first row of 10'
+    fillTen.setAttribute('aria-disabled', String(complete))
+    const firstMove = tens === 1 ? '8 gems moved from tray 1 and 2 from tray 2. Tray 2 has 6 left. ' : ''
+    const looseGems = complete ? `${ones} ones` : `${ones} gems still in trays`
+    const summary = `${firstMove}${tens} ${tens === 1 ? 'ten' : 'tens'} and ${looseGems}.`
+    if (regroupingStatus.textContent !== summary) regroupingStatus.textContent = summary
+    tensRows.innerHTML = rows.length
+      ? rows.map((gems, index) =>
+          regroupingRow(gems, GEMS_PER_TEN, index + 1, `Row ${index + 1}, 10 gems`)).join('')
+      : regroupingRow([], GEMS_PER_TEN, 1, 'Row 1, empty')
+    remainingTrays.innerHTML = remaining.map((gems, index) =>
+      regroupingRow(gems, GEMS_PER_TRAY, index + 1, `Tray ${index + 1}, ${gems.length} gems left`)).join('')
+  }
+
   function saveWork() {
     saveProgress()
     updateWork()
@@ -248,6 +311,11 @@ function wireBatch(batch, state) {
 
   method.addEventListener('change', () => {
     state.method = method.value
+    saveWork()
+  })
+  fillTen.addEventListener('click', () => {
+    if (work.tens >= maxTens) return
+    work.tens += 1
     saveWork()
   })
   grid.addEventListener('click', event => {
