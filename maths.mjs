@@ -2,12 +2,14 @@ export const GEMS_PER_TRAY = 8
 export const GEMS_PER_TEN = 10
 export const BATCHES = [
   {
+    id: 'forge:first-batch',
     trays: 7,
     title: 'Ready the forge',
     story: 'Cinder lays out 7 trays with 8 gems on each. How many gems are there altogether?',
     success: 'The first batch is ready!',
   },
   {
+    id: 'forge:second-batch',
     trays: 9,
     title: 'Keep the fire glowing',
     story: 'The forge is warming up! Cinder brings 9 more trays with 8 gems on each. How many gems are in this new batch?',

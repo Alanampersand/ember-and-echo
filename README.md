@@ -40,6 +40,10 @@ Feedback stays in this browser profile for this site unless an adult copies and 
 
 ## Changelog
 
+### 1.4.0 · Gem milestones
+
+Earn one Gem the first time you correctly answer each quest, side quest or practice question. On the homepage, **Overall Gem score** shows your total, the next milestone and each reward you’ve reached. Open **For an adult · Set Gem milestones** to choose the Gem thresholds and in-game reward labels. The score and settings stay in this browser.
+
 ### 1.3.0 · Game homepage
 
 Choose Multiplication & Division from the new Ember & Echo homepage to play the Gem Forge or answer practice questions. The homepage shows that the overall Gem score is not yet available.

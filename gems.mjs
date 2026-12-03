@@ -1,0 +1,110 @@
+import { BATCHES } from './maths.mjs'
+import { PROGRESS_KEY, readProgress } from './progress.mjs'
+import { PRACTICE_KEY, readPracticeProgress } from './practice-progress.mjs'
+
+export const GEM_PREFIX = 'ember-and-echo:gems:earned:'
+export const MILESTONES_KEY = 'ember-and-echo:gems:milestones'
+export const REWARD_LABEL_LIMIT = 60
+
+const DEFAULT_MILESTONES = [{ threshold: 5, label: 'Forge Spark' }]
+
+export function isMilestone({ threshold, label }) {
+  return Number.isSafeInteger(threshold) && threshold > 0
+    && typeof label === 'string' && label.trim().length > 0 && label.trim().length <= REWARD_LABEL_LIMIT
+}
+
+function readMilestones(raw) {
+  if (raw === null) return DEFAULT_MILESTONES
+  try {
+    const saved = JSON.parse(raw)
+    if (Array.isArray(saved)) {
+      const milestones = new Map()
+      for (const milestone of saved) {
+        if (!milestone || !isMilestone(milestone)) continue
+        milestones.set(milestone.threshold, { threshold: milestone.threshold, label: milestone.label.trim() })
+      }
+      return [...milestones.values()].sort((a, b) => a.threshold - b.threshold)
+    }
+  } catch {
+    // Use the default milestone if the saved settings cannot be read.
+  }
+  return DEFAULT_MILESTONES
+}
+
+export function createGemStore(getStorage) {
+  const unsaved = new Set()
+  let earned = new Set()
+  let milestones = DEFAULT_MILESTONES
+  let unsavedMilestones = false
+  let readFailed = false
+
+  function award(id) {
+    earned.add(id)
+    unsaved.add(id)
+    // Separate keys make duplicate awards idempotent and keep tabs from overwriting other solves.
+    try {
+      const storage = getStorage()
+      for (const questionId of unsaved) {
+        storage.setItem(GEM_PREFIX + questionId, '1')
+        unsaved.delete(questionId)
+      }
+    } catch {
+      // Keep the Gem in the current session if browser storage is unavailable.
+    }
+  }
+
+  function sync() {
+    try {
+      const storage = getStorage()
+      const saved = new Set(unsaved)
+      for (let index = 0; index < storage.length; index += 1) {
+        const key = storage.key(index)
+        if (key?.startsWith(GEM_PREFIX)) saved.add(key.slice(GEM_PREFIX.length))
+      }
+      earned = saved
+      if (!unsavedMilestones) milestones = readMilestones(storage.getItem(MILESTONES_KEY))
+      readFailed = false
+    } catch {
+      readFailed = true
+    }
+  }
+
+  function importCorrectAnswers() {
+    try {
+      const storage = getStorage()
+      const quest = readProgress(storage.getItem(PROGRESS_KEY))
+      const practice = readPracticeProgress(storage.getItem(PRACTICE_KEY))
+      const ids = [
+        ...BATCHES.filter((_, index) => quest.batches[index].outcome === 'correct').map(batch => batch.id),
+        ...Object.values(practice.levels).flatMap(level => level.solved.map(id => 'practice:' + id)),
+      ]
+      for (const id of ids) {
+        if (!earned.has(id)) award(id)
+      }
+    } catch {
+      readFailed = true
+    }
+  }
+
+  function saveMilestones(entries) {
+    milestones = [...entries].sort((a, b) => a.threshold - b.threshold)
+    try {
+      getStorage().setItem(MILESTONES_KEY, JSON.stringify(milestones))
+      unsavedMilestones = false
+    } catch {
+      unsavedMilestones = true
+    }
+  }
+
+  sync()
+  importCorrectAnswers()
+
+  return {
+    award,
+    sync,
+    saveMilestones,
+    get total() { return earned.size },
+    get milestones() { return milestones },
+    get storageError() { return readFailed || unsaved.size > 0 || unsavedMilestones },
+  }
+}
