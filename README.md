@@ -16,6 +16,10 @@ Run the quest tests with `node --test`.
 
 The quest saves your current puzzle, chosen strategies, revealed hints and completion in this browser profile for this site. Reopen the quest in the same browser to pick up where you left off. Answers typed into the input and retry messages are temporary. If browser storage is unavailable, you can still play through the quest while the page is open.
 
+## 5 and 10 times tables side quest (v1.0.0)
+
+Open the optional side quest above the first batch to explore five trays, double them to ten, and then see the equations. Try the same idea on a batch with six gems per tray. Both main puzzles offer the tray model as a visual hint. The side quest starts fresh each time you open it.
+
 ## Review and share anonymous feedback
 
 1. In **Feedback & help**, a player can mark each preset topic **Easy**, **Okay** or **Hard**. Opening **Help with this topic** records a request and reveals a hint and a worked example.

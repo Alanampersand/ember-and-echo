@@ -1,6 +1,7 @@
 import { BATCHES, GEMS_PER_TRAY, checkAnswer, getStrategy } from './maths.mjs'
 import { FEEDBACK_KEY, RATINGS, TOPICS, feedbackSummary, hasFeedback, readFeedback } from './feedback.mjs'
 import { PROGRESS_KEY, readProgress, unlockedStep } from './progress.mjs'
+import { setupSideQuest, mountTrayModel } from './side-quest.mjs'
 
 const stage = document.querySelector('#stage')
 const steps = [...document.querySelectorAll('[data-step]')]
@@ -122,7 +123,11 @@ function renderStage(focusHeading = false) {
         <div class="actions hint-actions">
           <button class="secondary" id="next-hint" type="button" aria-controls="hint">Show a hint</button>
           <button class="text-button" id="show-worked" type="button">See worked explanation</button>
-        </div>`}
+        </div>
+        <details class="tray-hint">
+          <summary>5 and 10 trays · Visual hint</summary>
+          <div class="tray-hint-model"></div>
+        </details>`}
       </section>
     </div>`
     wireBatch(batch, state)
@@ -159,6 +164,8 @@ function wireBatch(batch, state) {
     document.querySelector('#next-step').addEventListener('click', () => goTo(progress.currentStep + 1))
     return
   }
+
+  mountTrayModel(stage.querySelector('.tray-hint-model'))
 
   function showWorked(outcome) {
     state.outcome = outcome
@@ -199,6 +206,7 @@ function goTo(step) {
 
 steps.forEach((button, index) => button.addEventListener('click', () => goTo(index)))
 renderStage()
+setupSideQuest()
 
 const topics = document.querySelector('#topics')
 const storageStatus = document.querySelector('#storage-status')
