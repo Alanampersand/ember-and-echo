@@ -8,9 +8,13 @@
   <link rel="stylesheet" href="styles.css">
   <script>
     // Keep links to the original activity sections working.
-    if (['#quest', '#practice', '#feedback'].includes(location.hash)) {
-      location.replace('multiplication-division.html' + location.hash)
+    function openOriginalActivityLink() {
+      if (['#quest', '#practice', '#feedback'].includes(location.hash)) {
+        location.replace('multiplication-division.html' + location.hash)
+      }
     }
+    window.addEventListener('hashchange', openOriginalActivityLink)
+    openOriginalActivityLink()
   </script>
 </head>
 <body>
