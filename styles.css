@@ -239,6 +239,7 @@ dialog p { margin-block: 10px 15px; color: var(--muted); }
   .brand { gap: 4px; font-size: 1.04rem; white-space: nowrap; }
   .brand .brand-gem { width: 16px; height: 17px; margin-inline-end: 2px; }
   .header-link { font-size: .81rem; padding-inline: 8px; gap: 4px; }
+  .hero img { translate: 0 -42px; }
   .hero { align-items: end; margin-block: 17px 16px; min-height: 365px; }
   .hero img { width: 100%; height: 73%; object-position: 65% 60%; }
   .hero::before { background: linear-gradient(0deg, #2b1b32 33%, #2b1b32ef 42%, #2b1b3220 72%); }

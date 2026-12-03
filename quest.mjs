@@ -44,8 +44,8 @@ function renderStage(focusHeading = false) {
     stage.innerHTML = `<section class="panel finale">
       <span class="gem finale-gem" aria-hidden="true"></span>
       <p class="kicker">Quest complete</p>
-      <h2 id="stage-title" tabindex="-1">The forge is alight</h2>
-      <p>Cinder coils up beside the warm forge. Both batches are ready thanks to facts you already knew.</p>
+      <h2 id="stage-title" tabindex="-1">A light through the fog</h2>
+      <p>Cinder lifts the new lens from the forge. Tern fits it to the beacon, and a ribbon of light guides the boats home.</p>
       <div class="comparison finale-comparison">
         ${BATCHES.map(({ trays }) => `<div><h3>${trays} × ${GEMS_PER_TRAY}</h3>
           <p class="calculation">${trays * GEMS_PER_TRAY} gems</p></div>`).join('')}
