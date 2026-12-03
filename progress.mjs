@@ -1,4 +1,4 @@
-import { BATCHES } from './maths.mjs'
+import { BATCHES, METHODS } from './maths.mjs'
 
 export const PROGRESS_KEY = 'ember-and-echo:gem-forge:progress'
 
@@ -11,6 +11,34 @@ function readHintLevel(value) {
   return value === 1 || value === 2 ? value : 0
 }
 
+function readTrays(value, trays, used = new Set()) {
+  if (!Array.isArray(value)) return []
+  return value.filter(tray => {
+    if (!Number.isInteger(tray) || tray < 1 || tray > trays || used.has(tray)) return false
+    used.add(tray)
+    return true
+  })
+}
+
+function readWork(work, trays) {
+  const selected = readTrays(work?.known?.selected, trays)
+  const subtotal = work?.known?.subtotal
+  const used = new Set()
+  const groups = Array.isArray(work?.steps?.groups)
+    ? work.steps.groups.map(group => readTrays(group, trays, used)).filter(group => group.length)
+    : []
+  const gap = work?.gap
+
+  return {
+    known: {
+      selected,
+      subtotal: selected.length && Number.isSafeInteger(subtotal) && subtotal >= 0 ? subtotal : null,
+    },
+    steps: { groups, pending: readTrays(work?.steps?.pending, trays, used) },
+    gap: Number.isInteger(gap) && gap > 0 && gap < trays ? gap : 0,
+  }
+}
+
 export function readProgress(raw) {
   let saved
   try {
@@ -20,14 +48,18 @@ export function readProgress(raw) {
   }
 
   const savedBatches = Array.isArray(saved?.batches) ? saved.batches : []
-  const batches = BATCHES.map((_, index) => {
+  const batches = BATCHES.map(({ trays }, index) => {
     const batch = savedBatches[index]
     return {
-      method: batch?.method === 'subtract' ? 'subtract' : 'split',
+      method: typeof batch?.method === 'string' && Object.hasOwn(METHODS, batch.method)
+        ? batch.method
+        : batch?.method === 'subtract' ? 'gap' : 'known',
       hints: {
-        split: readHintLevel(batch?.hints?.split),
-        subtract: readHintLevel(batch?.hints?.subtract),
+        known: readHintLevel(batch?.hints?.known ?? batch?.hints?.split),
+        steps: readHintLevel(batch?.hints?.steps),
+        gap: readHintLevel(batch?.hints?.gap ?? batch?.hints?.subtract),
       },
+      work: readWork(batch?.work, trays),
       outcome: batch?.outcome === 'correct' || batch?.outcome === 'worked' ? batch.outcome : null,
     }
   })
