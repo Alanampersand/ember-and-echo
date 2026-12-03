@@ -7,6 +7,7 @@
   <title>The Gem Forge · Ember &amp; Echo</title>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="quest.mjs"></script>
+  <script type="module" src="practice.mjs"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to quest</a>
@@ -23,7 +24,7 @@
         <p class="stamp"><span aria-hidden="true">✦</span> Sixth Class · Mental maths</p>
         <h1 id="title">The Gem Forge</h1>
         <p>Cinder’s forge has gone cold. Count the gems in each batch to help the young dragon relight it.</p>
-        <span class="hero-note"><span aria-hidden="true">◇</span> Play at your own pace</span>
+        <a class="secondary hero-practice" href="#practice">Multiplication &amp; Division practice <span aria-hidden="true">↓</span></a>
       </div>
     </section>
 
@@ -64,6 +65,17 @@
         <p class="status" id="practice-result" role="status"></p>
       </form>
     </dialog>
+
+    <section id="practice" class="panel practice" aria-labelledby="practice-title" tabindex="-1">
+      <h2 id="practice-title">Multiplication &amp; Division</h2>
+      <div class="method-picker">
+        <label for="practice-level">Practice level</label>
+        <select id="practice-level" aria-describedby="practice-level-description"></select>
+      </div>
+      <p id="practice-level-description"></p>
+      <p class="status" id="practice-storage-status" role="status"></p>
+      <div id="practice-stage"></div>
+    </section>
 
     <section id="feedback" class="feedback panel" aria-labelledby="feedback-title" tabindex="-1">
       <div class="feedback-heading">
