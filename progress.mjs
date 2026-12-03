@@ -1,4 +1,4 @@
-import { BATCHES, METHODS } from './maths.mjs'
+import { BATCHES, GEMS_PER_TEN, GEMS_PER_TRAY, METHODS } from './maths.mjs'
 
 export const PROGRESS_KEY = 'ember-and-echo:gem-forge:progress'
 
@@ -28,6 +28,7 @@ function readWork(work, trays) {
     ? work.steps.groups.map(group => readTrays(group, trays, used)).filter(group => group.length)
     : []
   const gap = work?.gap
+  const tens = work?.tens
 
   return {
     known: {
@@ -36,6 +37,7 @@ function readWork(work, trays) {
     },
     steps: { groups, pending: readTrays(work?.steps?.pending, trays, used) },
     gap: Number.isInteger(gap) && gap > 0 && gap < trays ? gap : 0,
+    tens: Number.isInteger(tens) && tens > 0 && tens <= Math.floor(trays * GEMS_PER_TRAY / GEMS_PER_TEN) ? tens : 0,
   }
 }
 
@@ -58,6 +60,7 @@ export function readProgress(raw) {
         known: readHintLevel(batch?.hints?.known ?? batch?.hints?.split),
         steps: readHintLevel(batch?.hints?.steps),
         gap: readHintLevel(batch?.hints?.gap ?? batch?.hints?.subtract),
+        tens: readHintLevel(batch?.hints?.tens),
       },
       work: readWork(batch?.work, trays),
       outcome: batch?.outcome === 'correct' || batch?.outcome === 'worked' ? batch.outcome : null,
