@@ -1,21 +1,41 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { checkAnswer, getStrategy } from '../maths.mjs'
+import { checkAnswer, getExample } from '../maths.mjs'
 import { feedbackSummary, hasFeedback, readFeedback } from '../feedback.mjs'
 
-test('both strategies use known eight-times-table facts for each batch', () => {
-  const cases = [
-    [7, 'split', '(5 + 2) × 8', '40 + 16 = 56'],
-    [7, 'subtract', '(10 − 3) × 8', '80 − 24 = 56'],
-    [9, 'split', '(5 + 4) × 8', '40 + 32 = 72'],
-    [9, 'subtract', '(10 − 1) × 8', '80 − 8 = 72'],
-  ]
-  for (const [trays, method, expression, calculation] of cases) {
-    const strategy = getStrategy(trays, method)
-    assert.equal(strategy.expression, expression)
-    assert.equal(strategy.calculation, calculation)
+test('worked examples follow the selected trays and counted groups', () => {
+  const work = {
+    known: { selected: [2, 4, 6, 7], subtotal: 31 },
+    steps: { groups: [[1, 2], [4, 5]], pending: [7] },
+    gap: 6,
   }
-  assert.match(getStrategy(9, 'subtract').explanation, /1 tray, or 8 gems/)
+  assert.deepEqual(getExample(7, 'known', work), {
+    facts: ['4 × 8 = 32', '3 × 8 = 24'],
+    calculation: '32 + 24 = 56',
+  })
+  assert.deepEqual(getExample(7, 'steps', work), {
+    facts: ['2 × 8 = 16', '2 × 8 = 16', '3 × 8 = 24'],
+    calculation: '16 + 16 + 24 = 56',
+  })
+  assert.deepEqual(getExample(7, 'gap', work), {
+    facts: ['6 × 8 = 48', '1 × 8 = 8'],
+    calculation: '48 + 8 = 56',
+  })
+})
+
+test('examples also work on the next batch before or after counting all trays', () => {
+  const work = { known: { selected: [] }, steps: { groups: [] }, gap: 0 }
+  assert.equal(getExample(9, 'known', work).calculation, '32 + 40 = 72')
+  assert.equal(getExample(9, 'steps', work).calculation, '16 + 16 + 40 = 72')
+  assert.equal(getExample(9, 'gap', work).calculation, '64 + 8 = 72')
+
+  work.known.selected = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  work.steps.groups = [[1, 2], [3, 4, 5, 6], [7, 8, 9]]
+  assert.deepEqual(getExample(9, 'known', work), {
+    facts: ['9 × 8 = 72'],
+    calculation: '72 gems altogether',
+  })
+  assert.equal(getExample(9, 'steps', work).calculation, '16 + 32 + 24 = 72')
 })
 
 test('whole-number answers can be retried for either batch', () => {

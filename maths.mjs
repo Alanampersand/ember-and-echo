@@ -14,23 +14,34 @@ export const BATCHES = [
   },
 ]
 
-export function getStrategy(trays, method) {
-  const parts = method === 'split' ? [5, trays - 5] : [10, 10 - trays]
-  const products = parts.map(part => part * GEMS_PER_TRAY)
-  const symbol = method === 'split' ? '+' : '−'
+export const METHODS = {
+  known: 'Show what you know',
+  steps: 'Build it in steps',
+  gap: 'Fill the gap',
+}
+
+export function trayCount(count) {
+  return `${count} ${count === 1 ? 'tray' : 'trays'}`
+}
+
+export function getExample(trays, method, work) {
+  let parts
+  if (method === 'steps') {
+    parts = work.steps.groups.map(group => group.length)
+    if (!parts.length) parts = [2, 2]
+  } else if (method === 'gap') {
+    parts = [work.gap || trays - 1]
+  } else {
+    parts = [work.known.selected.length || 4]
+  }
+  const remaining = trays - parts.reduce((sum, count) => sum + count, 0)
+  if (remaining) parts.push(remaining)
+
+  const gems = parts.map(count => count * GEMS_PER_TRAY)
   const total = trays * GEMS_PER_TRAY
-  const bond = parts.join(` ${symbol} `)
   return {
-    title: method === 'split' ? 'Split at five' : 'Start at ten',
-    expression: `(${bond}) × ${GEMS_PER_TRAY}`,
-    calculation: `${products.join(` ${symbol} `)} = ${total}`,
-    clue: method === 'split'
-      ? `Find a group of 5 trays in the grid. How many trays are left to add?`
-      : `Imagine 10 trays. How many trays would you take away to leave ${trays}?`,
-    facts: `Use ${parts[0]} × 8 = ${products[0]} and ${parts[1]} × 8 = ${products[1]}. Now ${method === 'split' ? 'add' : 'subtract'} the two amounts.`,
-    explanation: method === 'split'
-      ? `Start with 5 trays, or ${products[0]} gems. Add ${parts[1]} more ${parts[1] === 1 ? 'tray' : 'trays'}, or ${products[1]} gems.`
-      : `Start with 10 trays, or ${products[0]} gems. Take away ${parts[1]} ${parts[1] === 1 ? 'tray' : 'trays'}, or ${products[1]} gems.`,
+    facts: parts.map((count, index) => `${count} × ${GEMS_PER_TRAY} = ${gems[index]}`),
+    calculation: gems.length === 1 ? `${total} gems altogether` : `${gems.join(' + ')} = ${total}`,
   }
 }
 

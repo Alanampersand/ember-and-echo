@@ -1,6 +1,6 @@
 # Ember & Echo
 
-The Gem Forge is a browser maths quest for Sixth Class. Help Cinder relight the forge by counting equal groups of gems. Split at five or start at ten, then compare the two approaches on a new batch. Hints and worked examples are available throughout, with unlimited tries at the player’s own pace.
+The Gem Forge is a browser maths quest for Sixth Class. Help Cinder relight the forge by counting equal groups of gems. Start by selecting trays you already know how to count. On the same batch, you can try building a running total or starting from a smaller known fact and filling the gap. Hints and worked examples are available throughout, with unlimited tries at the player’s own pace.
 
 The quest supports the NCCA *Primary Mathematics Curriculum*, Stage 4 Number → Sets and operations (printed p. 22). The outcome is to “build on, select and use a range of operation strategies.”
 
@@ -14,7 +14,7 @@ python3 -m http.server 8000
 
 Run the quest tests with `node --test`.
 
-The quest saves your current puzzle, chosen strategies, revealed hints and completion in this browser profile for this site. Reopen the quest in the same browser to pick up where you left off. Answers typed into the input and retry messages are temporary. If browser storage is unavailable, you can still play through the quest while the page is open.
+The quest saves your current puzzle, chosen methods, tray selections and subtotals, revealed hints and completion in this browser profile for this site. Reopen the quest in the same browser to pick up where you left off. Answers typed into the input and retry messages are temporary. If browser storage is unavailable, you can still play through the quest while the page is open.
 
 ## Review and share anonymous feedback
 
@@ -23,3 +23,9 @@ The quest saves your current puzzle, chosen strategies, revealed hints and compl
 3. The adult can paste the summary into a [new GitHub issue](https://github.com/Alanampersand/ember-and-echo/issues/new) and submit it manually. Use a title such as “Gem Forge play feedback” and share only the preset summary, without adding personal details.
 
 Feedback stays in this browser profile for this site unless an adult copies and shares it. Feedback records the current ratings and whether help was requested for each preset topic. **Clear saved feedback** removes those choices and clears the summary. Quest progress is stored separately.
+
+## Changelog
+
+### 0.2.0 · Methods iteration 1
+
+The Gem Forge opens with **Show what you know**. Use **Try another way** to switch to **Build it in steps** or **Fill the gap** on the same batch.

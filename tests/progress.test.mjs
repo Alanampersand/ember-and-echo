@@ -8,29 +8,30 @@ test('missing or unreadable progress opens the first batch', () => {
     assert.equal(progress.currentStep, 0)
     assert.equal(unlockedStep(progress.batches), 0)
     assert.deepEqual(progress.batches[0], {
-      method: 'split',
-      hints: { split: 0, subtract: 0 },
+      method: 'known',
+      hints: { known: 0, steps: 0, gap: 0 },
+      work: { known: { selected: [], subtotal: null }, steps: { groups: [], pending: [] }, gap: 0 },
       outcome: null,
     })
   }
 })
 
-test('the transfer batch restores its strategy and revealed hints', () => {
+test('legacy progress restores the transfer batch and migrates revealed hints', () => {
   const progress = readProgress(JSON.stringify({
     currentStep: 1,
     batches: [
-      { outcome: 'worked' },
+      { method: 'split', hints: { split: 1 }, outcome: 'worked' },
       { method: 'subtract', hints: { subtract: 2 } },
     ],
   }))
   assert.equal(progress.currentStep, 1)
   assert.equal(unlockedStep(progress.batches), 1)
   assert.equal(progress.batches[0].outcome, 'worked')
-  assert.deepEqual(progress.batches[1], {
-    method: 'subtract',
-    hints: { split: 0, subtract: 2 },
-    outcome: null,
-  })
+  assert.equal(progress.batches[0].method, 'known')
+  assert.equal(progress.batches[0].hints.known, 1)
+  assert.equal(progress.batches[1].method, 'gap')
+  assert.deepEqual(progress.batches[1].hints, { known: 0, steps: 0, gap: 2 })
+  assert.equal(progress.batches[1].outcome, null)
   assert.deepEqual(readProgress(JSON.stringify(progress)), progress)
 })
 
@@ -54,4 +55,37 @@ test('invalid saved fields cannot unlock a later step or restore unsupported val
   }))
   assert.deepEqual(progress, readProgress(null))
   assert.equal(readProgress('{"currentStep":1.5}').currentStep, 0)
+})
+
+test('independent work and hints for all three methods survive reload', () => {
+  const batch = {
+    method: 'steps',
+    hints: { known: 1, steps: 2, gap: 0 },
+    work: {
+      known: { selected: [2, 4, 5, 7], subtotal: 32 },
+      steps: { groups: [[1, 2], [5, 6]], pending: [4] },
+      gap: 6,
+    },
+    outcome: null,
+  }
+  const progress = readProgress(JSON.stringify({ currentStep: 0, batches: [batch] }))
+  assert.deepEqual(progress.batches[0], batch)
+  assert.deepEqual(readProgress(JSON.stringify(progress)), progress)
+})
+
+test('saved trays must be within the batch and can belong to only one group', () => {
+  const { batches: [batch] } = readProgress(JSON.stringify({ batches: [{
+    method: 'toString',
+    work: {
+      known: { selected: [2, '3', 2, 9], subtotal: -1 },
+      steps: { groups: [[1, 2], [2, 3, 0], [1], null], pending: [1, 4, 7, 8] },
+      gap: 7,
+    },
+  }] }))
+  assert.equal(batch.method, 'known')
+  assert.deepEqual(batch.work, {
+    known: { selected: [2], subtotal: null },
+    steps: { groups: [[1, 2], [3]], pending: [4, 7] },
+    gap: 0,
+  })
 })

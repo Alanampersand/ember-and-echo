@@ -29,7 +29,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; line-height: 1.55; }
 a { color: inherit; }
-button, input { font: inherit; }
+button, input, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
 [hidden] { display: none !important; }
@@ -39,7 +39,7 @@ h1, h2 { font-family: var(--serif); font-weight: 400; line-height: 1.08; }
 h2 { font-size: clamp(2rem, 4vw, 2.65rem); }
 h3, h4 { line-height: 1.25; }
 .shell { width: min(1160px, calc(100% - 72px)); margin-inline: auto; }
-.sr-only, .methods input, .ratings input {
+.sr-only, .ratings input {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -101,37 +101,47 @@ h3, h4 { line-height: 1.25; }
 .grid-panel, .problem { padding: clamp(20px, 3vw, 30px); }
 .grid-panel { background: radial-gradient(ellipse at 50% 45%, #36253f, #241a2d 72%); }
 .grid-title { margin-top: 5px; font-size: 1.12rem; font-weight: 700; }
-.gem-grid { display: grid; gap: 5px; margin: 19px auto 11px; max-width: 400px; }
-.tray { display: grid; position: relative; grid-template-columns: 20px repeat(8, minmax(0, 1fr)); align-items: center; gap: 5px; padding: 4px 10px; border-radius: 6px; background: #35263f; border: 1px solid #503952; }
-.tray-number { font-size: .75rem; font-variant-numeric: tabular-nums; font-weight: 700; color: #d5bed2; }
+.grid-instruction { margin-top: 4px; color: var(--muted); font-size: .93rem; }
+.gem-grid { display: grid; gap: 5px; margin: 13px auto 11px; max-width: 400px; }
+.tray { display: grid; grid-template-columns: 20px repeat(8, minmax(0, 1fr)) 24px; align-items: center; gap: 5px; min-height: 37px; padding: 4px 10px; border-radius: 6px; background: #35263f; border: 1px solid #725276; color: var(--cream); }
+.tray:not(:disabled):hover { border-color: var(--gold); }
+.tray-number, .tray-mark { font-size: .75rem; font-variant-numeric: tabular-nums; font-weight: 700; }
+.tray-number { color: #d5bed2; }
+.tray-mark { color: var(--gold); }
 .tray .gem { inline-size: min(100%, 19px); block-size: auto; aspect-ratio: 18 / 19; }
-.tray.extra { border-color: #825e94; background: #47324f; }
+.tray.picked { border-color: #c38e6d; background: #4f333d; }
+.tray.extra { border-style: dashed; background: #2f2539; }
 .tray.extra .gem { background: conic-gradient(from 30deg at 52% 46%, #efcaff 0 19%, #ca99e9 19% 42%, #81599a 42% 60%, #b181d6 60% 81%, #e7afea 81%); }
-.tray.removed { background: #241b2a; border-style: dashed; }
-.tray.removed .gem { opacity: .35; }
-.tray.removed::after { content: ""; position: absolute; inset: 50% 10px auto 33px; border-top: 2px solid #e7acbe; transform: rotate(-1deg); }
-.grid-legend { text-align: center; font-size: .88rem; color: var(--muted); }
+.tray.counted { border-color: #a98aab; background: #45334c; }
+.grid-legend { min-height: 1.4em; text-align: center; font-size: .88rem; color: var(--muted); }
 .problem h2 { margin-block: 7px 11px; }
 .story { color: var(--muted); max-width: 45ch; }
-.methods, .ratings { margin: 19px 0 0; min-inline-size: 0; padding: 0; border: 0; }
-.methods legend, #answer-form > label { padding: 0 0 6px; font-size: .91rem; font-weight: 700; }
-.method-options, .ratings { display: flex; flex-wrap: wrap; gap: 8px; }
-.method-options label, .ratings label { display: flex; position: relative; cursor: pointer; }
-.method-options label span, .ratings label span { display: grid; align-items: center; min-height: 44px; padding: 5px 13px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font-size: .9rem; }
-.method-options label:hover span, .ratings label:hover span { background: #3b2a42; }
-.method-options input:checked + span, .ratings input:checked + span { color: #ffd3a1; border-color: #a97772; background: #442d44; box-shadow: inset 0 -2px #a97772; font-weight: 700; }
-.method-options input:focus-visible + span, .ratings input:focus-visible + span { outline: 3px solid #ffd194; outline-offset: 3px; }
-#answer-form { margin-top: 19px; }
-#answer-form > label { display: block; }
+.method-panel { margin-top: 17px; padding: 13px 15px; background: #302239; border: 1px solid var(--line); border-radius: 8px; }
+.method-panel h3 { margin-bottom: 4px; font-size: 1.05rem; color: var(--gold); }
+#method-facts { font-size: .94rem; }
+#subtotal-field, #group-actions { margin-top: 8px; }
+.method-picker { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 12px; }
+#method, .number-input { min-height: 44px; max-width: 100%; padding: 7px 11px; border: 1px solid #846787; border-radius: 8px; background: #18121f; color: var(--cream); }
+#method { cursor: pointer; }
+.method-picker label, #subtotal-field label, #answer-form > label { font-size: .91rem; font-weight: 700; }
+#subtotal-field label, #answer-form > label { display: block; margin-bottom: 5px; }
+.ratings { display: flex; flex-wrap: wrap; gap: 8px; min-inline-size: 0; padding: 0; border: 0; }
+.ratings label { display: flex; position: relative; cursor: pointer; }
+.ratings label span { display: grid; align-items: center; min-height: 44px; padding: 5px 13px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font-size: .9rem; }
+.ratings label:hover span { background: #3b2a42; }
+.ratings input:checked + span { color: #ffd3a1; border-color: #a97772; background: #442d44; box-shadow: inset 0 -2px #a97772; font-weight: 700; }
+.ratings input:focus-visible + span { outline: 3px solid #ffd194; outline-offset: 3px; }
+#answer-form { margin-top: 16px; }
 .answer-actions, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-#answer { min-height: 46px; width: 115px; min-width: 0; padding: 7px 11px; border: 1px solid #846787; border-radius: 8px; background: #18121f; color: var(--cream); }
+.number-input { width: 105px; min-width: 0; }
 .primary, .secondary, .text-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 7px 14px; border: 1px solid transparent; border-radius: 8px; font-weight: 700; font-size: .93rem; text-decoration: none; }
 .primary { color: #322030; background: var(--gold); }
 .primary:hover { background: #ffdaa9; }
 .secondary { color: var(--cream); border-color: #725873; background: #2a1f32; }
 .secondary:disabled { color: #b49fb5; background: #251c2d; }
 .text-button { color: #efbdad; padding-inline: 4px; background: transparent; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
-.text-button:hover { color: var(--cream); }
+.text-button:hover:not(:disabled) { color: var(--cream); }
+.text-button:disabled { color: #b49fb5; }
 .hint-actions { margin-top: 14px; }
 .status { color: #f3c49e; font-size: .9rem; margin-block-start: 6px; }
 .status:empty { margin-block-start: 0; }
@@ -140,12 +150,14 @@ h3, h4 { line-height: 1.25; }
 .hint-content p + p { margin-top: 6px; }
 .hint-content a { font-weight: 700; text-underline-offset: 2px; }
 .worked { border-top: 1px solid var(--line); padding-block-start: 14px; margin-block-start: 18px; }
-.worked > p, .finale > p:not(.kicker) { color: var(--muted); margin-block: 13px; }
+.finale > p:not(.kicker) { color: var(--muted); margin-block: 13px; }
+.worked > p { margin-block: 6px; }
+.worked .primary { margin-top: 8px; }
 .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 12px; }
 .comparison > div { padding: 12px; background: #302239; border: 1px solid var(--line); border-radius: 8px; }
 .comparison p { font-size: .9rem; }
 .comparison p + p { margin-top: 5px; }
-.equation, .calculation { color: var(--gold); font-weight: 700; }
+.calculation { color: var(--gold); font-weight: 700; }
 .finale { padding: clamp(22px, 5vw, 54px); text-align: center; }
 .finale-gem { width: 43px; height: 46px; margin: 0 auto 13px; }
 .finale h2 { margin-top: 6px; }
@@ -199,7 +211,7 @@ dialog p { margin-block: 10px 15px; color: var(--muted); }
   .steps { gap: 5px; }
   .steps button { flex: 1 1 auto; gap: 5px; padding-inline: 5px; font-size: .78rem; }
   .steps button span { min-width: 20px; height: 20px; font-size: .7rem; }
-  .tray { gap: 4px; padding: 3px 7px; }
+  .tray { min-height: 40px; gap: 4px; padding: 3px 7px; }
   .answer-actions { flex-wrap: nowrap; }
   #answer { width: 88px; }
   .comparison > div { padding: 9px; }
