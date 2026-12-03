@@ -1,2 +1,25 @@
-# ember-and-echo
-Choose your own adventure game
+# Ember & Echo
+
+The Gem Forge is a browser maths quest for Sixth Class. Help Cinder relight the forge by counting equal groups of gems. Split at five or start at ten, then compare the two approaches on a new batch. Hints and worked examples are available throughout, with unlimited tries at the player’s own pace.
+
+The quest supports the NCCA *Primary Mathematics Curriculum*, Stage 4 Number → Sets and operations (printed p. 22). The outcome is to “build on, select and use a range of operation strategies.”
+
+## Play locally
+
+Serve the repository over HTTP and open `http://localhost:8000` in a browser. No installation or build step is needed if you have Python 3.
+
+```sh
+python3 -m http.server 8000
+```
+
+Run the quest tests with `node --test`.
+
+The quest saves your current puzzle, chosen strategies, revealed hints and completion in this browser profile for this site. Reopen the quest in the same browser to pick up where you left off. Answers typed into the input and retry messages are temporary. If browser storage is unavailable, you can still play through the quest while the page is open.
+
+## Review and share anonymous feedback
+
+1. In **Feedback & help**, a player can mark each preset topic **Easy**, **Okay** or **Hard**. Opening **Help with this topic** records a request and reveals a hint and a worked example.
+2. An adult opens **For an adult · Review anonymous summary** and reviews the ratings and help requests. If they want to share the summary, they tick the review box and choose **Copy summary**. If clipboard access is unavailable, the app selects the summary for manual copying.
+3. The adult can paste the summary into a [new GitHub issue](https://github.com/Alanampersand/ember-and-echo/issues/new) and submit it manually. Use a title such as “Gem Forge play feedback” and share only the preset summary, without adding personal details.
+
+Feedback stays in this browser profile for this site unless an adult copies and shares it. Feedback records the current ratings and whether help was requested for each preset topic. **Clear saved feedback** removes those choices and clears the summary. Quest progress is stored separately.
