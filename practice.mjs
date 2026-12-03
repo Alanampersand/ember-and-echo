@@ -44,10 +44,10 @@ function renderQuestion(focusQuestion = false) {
       <div class="answer-actions">
         <input class="number-input" id="practice-answer" type="number" min="0" step="${whole ? '1' : 'any'}"
           inputmode="${whole ? 'numeric' : 'decimal'}" autocomplete="off" required
-          aria-describedby="practice-result" ${solved ? `value="${question.answer}" readonly` : ''}>
+          aria-describedby="practice-answer-status" ${solved ? `value="${question.answer}" readonly` : ''}>
         <button class="primary" type="submit" ${solved ? 'hidden' : ''}>Check answer</button>
       </div>
-      <p class="status" id="practice-result" role="status">${solved ? 'Correct!' : ''}</p>
+      <p class="status" id="practice-answer-status" role="status">${solved ? 'Correct!' : ''}</p>
     </form>
     <div class="actions practice-actions">
       <button class="secondary" id="practice-retry" type="button" ${solved ? '' : 'hidden'}>Try again</button>
@@ -55,7 +55,7 @@ function renderQuestion(focusQuestion = false) {
     </div>
   </div>
   <div class="practice-support">
-    <details ${solved ? 'hidden' : ''} id="practice-hint">
+    <details id="practice-hint">
       <summary>Show a hint</summary>
       <p>${question.hint}</p>
     </details>
@@ -71,9 +71,8 @@ function renderQuestion(focusQuestion = false) {
   const form = stage.querySelector('#practice-answer-form')
   const input = stage.querySelector('#practice-answer')
   const check = form.querySelector('button')
-  const feedback = stage.querySelector('#practice-result')
+  const feedback = stage.querySelector('#practice-answer-status')
   const retry = stage.querySelector('#practice-retry')
-  const hint = stage.querySelector('#practice-hint')
   const review = stage.querySelector('#practice-review')
   const reviewLabel = review.querySelector('summary')
   const next = stage.querySelector('#practice-next')
@@ -104,7 +103,6 @@ function renderQuestion(focusQuestion = false) {
       input.removeAttribute('aria-invalid')
       input.readOnly = true
       check.hidden = true
-      hint.hidden = true
       reviewLabel.textContent = 'Explore another way'
       reviewLabel.focus()
     }
@@ -114,8 +112,14 @@ function renderQuestion(focusQuestion = false) {
       state.solved = state.solved.filter(id => id !== question.id)
       saveProgress()
     }
-    renderQuestion()
-    stage.querySelector('#practice-answer').focus()
+    input.readOnly = false
+    input.value = ''
+    input.removeAttribute('aria-invalid')
+    feedback.textContent = ''
+    check.hidden = false
+    reviewLabel.textContent = 'See worked solutions'
+    input.focus()
+    retry.hidden = true
   })
   next.addEventListener('click', () => {
     state.current = questions[(index + 1) % questions.length].id
@@ -176,6 +180,6 @@ levels.value = progress.level
 levels.addEventListener('change', () => {
   progress.level = levels.value
   saveProgress()
-  renderQuestion(true)
+  renderQuestion()
 })
 renderQuestion()

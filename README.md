@@ -20,6 +20,16 @@ The quest saves your current puzzle, chosen methods, tray selections and subtota
 
 Open the optional side quest above the first batch to explore five trays, double them to ten, and then see the equations. Try the same idea on a batch with six gems per tray. Both main puzzles offer the tray model as a visual hint. The side quest starts fresh each time you open it.
 
+## Multiplication & Division practice
+
+- **Build the idea** uses arrays, equal groups and sharing.
+- **Make connections** links multiplication and division through missing factors, partitioning and related facts.
+- **Sixth Class** uses multi-step problems, decimals, unit rates and remainders.
+
+Each level has 18 questions. **Try again** clears the current answer and result. **Next question** moves on, and the bank starts over after the last question. After a correct answer, **Explore another way** shows two worked methods and, for questions with a gem array, lets you split and turn the array.
+
+The browser saves the selected level, each level’s current question and correct results. Practice has its own save, separate from quest progress and feedback.
+
 ## Review and share anonymous feedback
 
 1. In **Feedback & help**, a player can mark each preset topic **Easy**, **Okay** or **Hard**. Opening **Help with this topic** records a request and reveals a hint and a worked example.
