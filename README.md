@@ -12,7 +12,9 @@ Serve the repository over HTTP and open `http://localhost:8000` in a browser. No
 python3 -m http.server 8000
 ```
 
-Run the maths and feedback tests with `node --test`.
+Run the quest tests with `node --test`.
+
+The quest saves your current puzzle, chosen strategies, revealed hints and completion in this browser profile for this site. Reopen the quest in the same browser to pick up where you left off. Answers typed into the input and retry messages are temporary. If browser storage is unavailable, you can still play through the quest while the page is open.
 
 ## Review and share anonymous feedback
 
@@ -20,4 +22,4 @@ Run the maths and feedback tests with `node --test`.
 2. An adult opens **For an adult · Review anonymous summary** and reviews the ratings and help requests. If they want to share the summary, they tick the review box and choose **Copy summary**. If clipboard access is unavailable, the app selects the summary for manual copying.
 3. The adult can paste the summary into a [new GitHub issue](https://github.com/Alanampersand/ember-and-echo/issues/new) and submit it manually. Use a title such as “Gem Forge play feedback” and share only the preset summary, without adding personal details.
 
-Feedback stays in this browser profile for this site unless an adult copies and shares it. The quest collects only the current ratings and whether help was requested for each preset topic. **Clear saved feedback** removes those choices from the browser and clears the summary. Quest progress and answers reset when the page reloads.
+Feedback stays in this browser profile for this site unless an adult copies and shares it. Feedback records the current ratings and whether help was requested for each preset topic. **Clear saved feedback** removes those choices and clears the summary. Quest progress is stored separately.

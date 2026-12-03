@@ -1,10 +1,33 @@
 import { BATCHES, GEMS_PER_TRAY, checkAnswer, getStrategy } from './maths.mjs'
 import { FEEDBACK_KEY, RATINGS, TOPICS, feedbackSummary, hasFeedback, readFeedback } from './feedback.mjs'
+import { PROGRESS_KEY, readProgress, unlockedStep } from './progress.mjs'
 
 const stage = document.querySelector('#stage')
 const steps = [...document.querySelectorAll('[data-step]')]
-const progress = BATCHES.map(() => ({ method: 'split', hints: { split: 0, subtract: 0 }, outcome: null }))
-let currentStep = 0
+const progressStatus = document.querySelector('#progress-status')
+const progress = loadProgress()
+
+function showProgressStorageError() {
+  progressStatus.textContent = 'This browser can’t save your quest progress right now. You can keep playing on this page.'
+}
+
+function loadProgress() {
+  try {
+    return readProgress(localStorage.getItem(PROGRESS_KEY))
+  } catch {
+    showProgressStorageError()
+    return readProgress(null)
+  }
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress))
+    progressStatus.textContent = ''
+  } catch {
+    showProgressStorageError()
+  }
+}
 
 function renderGrid(trays, method) {
   const grid = document.querySelector('#gem-grid')
@@ -29,8 +52,9 @@ function renderGrid(trays, method) {
 }
 
 function renderStage(focusHeading = false) {
+  const { currentStep, batches } = progress
   const batch = BATCHES[currentStep]
-  const unlocked = progress.filter(item => item.outcome).length
+  const unlocked = unlockedStep(batches)
   steps.forEach((button, index) => {
     button.disabled = index > unlocked
     button.removeAttribute('aria-current')
@@ -52,7 +76,7 @@ function renderStage(focusHeading = false) {
       <a class="primary" href="#feedback">Rate the topics or get help <span aria-hidden="true">↘</span></a>
     </section>`
   } else {
-    const state = progress[currentStep]
+    const state = batches[currentStep]
     stage.innerHTML = `<div class="workbench">
       <figure class="panel grid-panel">
         <figcaption>
@@ -126,23 +150,26 @@ function wireBatch(batch, state) {
 
   stage.querySelector('.methods').addEventListener('change', event => {
     state.method = event.target.value
+    saveProgress()
     updateStrategy()
   })
   updateStrategy()
 
   if (state.outcome) {
-    document.querySelector('#next-step').addEventListener('click', () => goTo(currentStep + 1))
+    document.querySelector('#next-step').addEventListener('click', () => goTo(progress.currentStep + 1))
     return
   }
 
   function showWorked(outcome) {
     state.outcome = outcome
+    saveProgress()
     renderStage()
     document.querySelector('#worked-title').focus()
   }
 
   nextHint.addEventListener('click', () => {
     state.hints[state.method] += 1
+    saveProgress()
     updateStrategy()
     if (nextHint.disabled) document.querySelector('#show-worked').focus()
   })
@@ -165,7 +192,8 @@ function wireBatch(batch, state) {
 }
 
 function goTo(step) {
-  currentStep = step
+  progress.currentStep = step
+  saveProgress()
   renderStage(true)
 }
 
