@@ -320,7 +320,9 @@ dialog p { margin-block: 10px 15px; color: var(--muted); }
 .practice-question h3 { margin-block: 8px 16px; font: 1.5rem / 1.25 var(--serif); }
 .practice-question label { display: block; margin-bottom: 5px; font-size: .91rem; font-weight: 700; }
 #practice-answer[aria-invalid] { border-color: var(--peach); }
+.practice-question .primary:disabled { color: #b49fb5; background: #251c2d; border-color: var(--line); }
 .practice-actions { margin-top: 16px; }
+#practice-retry { margin-top: 6px; }
 .practice-support { align-self: start; }
 .practice-support details + details { border-top: 1px solid var(--line); }
 .practice-support summary { min-height: 44px; padding-block: 9px; color: var(--gold); font-weight: 700; cursor: pointer; }

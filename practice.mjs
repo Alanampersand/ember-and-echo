@@ -57,14 +57,14 @@ function renderQuestion(focusQuestion = false) {
         <input class="number-input" id="practice-answer" type="number" min="0" step="${whole ? '1' : 'any'}"
           inputmode="${whole ? 'numeric' : 'decimal'}" autocomplete="off" required
           aria-describedby="practice-answer-status" ${solved ? `value="${question.answer}" readonly` : ''}>
-        <button class="primary" type="submit" ${solved ? 'hidden' : ''}>Check answer</button>
+        <button class="primary" type="submit" ${solved ? 'disabled' : ''}>Check answer</button>
+      </div>
+      <div class="actions practice-actions">
+        <button class="secondary" id="practice-next" type="button">Next question <span aria-hidden="true">→</span></button>
       </div>
       <p class="status" id="practice-answer-status" role="status">${solved ? 'Correct!' : ''}</p>
-    </form>
-    <div class="actions practice-actions">
       <button class="secondary" id="practice-retry" type="button" ${solved ? '' : 'hidden'}>Try again</button>
-      <button class="secondary" id="practice-next" type="button">Next question <span aria-hidden="true">→</span></button>
-    </div>
+    </form>
   </div>
   <div class="practice-support">
     <details id="practice-hint">
@@ -114,10 +114,11 @@ function renderQuestion(focusQuestion = false) {
       saveProgress()
       feedback.textContent = 'Correct!'
       input.removeAttribute('aria-invalid')
+      input.value = question.answer
       input.readOnly = true
-      check.hidden = true
+      check.disabled = true
       reviewLabel.textContent = 'Explore another way'
-      reviewLabel.focus()
+      next.focus()
     }
   })
   retry.addEventListener('click', () => {
@@ -129,7 +130,7 @@ function renderQuestion(focusQuestion = false) {
     input.value = ''
     input.removeAttribute('aria-invalid')
     feedback.textContent = ''
-    check.hidden = false
+    check.disabled = false
     review.open = false
     reviewLabel.textContent = 'See worked solutions'
     input.focus()
