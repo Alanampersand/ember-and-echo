@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Practise number bonds, missing parts and mental maths with Cinder.">
+  <title>Number Bonds · Ember &amp; Echo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="practice.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="./"><span class="gem brand-gem" aria-hidden="true"></span> Ember <span>&amp;</span> Echo</a>
+      <a class="header-link" href="multiplication-division.html#feedback">Feedback &amp; help <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main id="main" class="shell" tabindex="-1">
+    <header class="subject-heading">
+      <a class="back-link" href="./"><span aria-hidden="true">←</span> Game home</a>
+      <h1>Number Bonds</h1>
+    </header>
+
+    <noscript><p>Turn on JavaScript to practise Number Bonds in this browser.</p></noscript>
+
+    <section id="practice" class="panel practice" data-topic="number-bonds" aria-labelledby="practice-title" tabindex="-1">
+      <div class="practice-heading">
+        <h2 id="practice-title">Practice questions</h2>
+        <button class="secondary" type="button" data-open-lesson aria-haspopup="dialog" hidden>View lesson</button>
+      </div>
+      <div class="method-picker">
+        <label for="practice-level">Practice level</label>
+        <select id="practice-level" aria-describedby="practice-level-description"></select>
+      </div>
+      <p id="practice-level-description"></p>
+      <p class="status" id="practice-storage-status" role="status"></p>
+      <div id="practice-stage"></div>
+    </section>
+  </main>
+  <footer class="shell footer"><span aria-hidden="true">✦</span> Ember &amp; Echo</footer>
+</body>
+</html>

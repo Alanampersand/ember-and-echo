@@ -275,6 +275,8 @@ dialog p { margin-block: 10px 15px; color: var(--muted); }
 }
 
 .practice { margin-block: 30px; padding: clamp(20px, 3vw, 35px); }
+.practice-heading, .topic-lesson-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.practice-heading { margin-block-end: 12px; }
 .practice select { min-height: 44px; padding: 7px 11px; border: 1px solid #846787; border-radius: 8px; background: #18121f; color: var(--cream); }
 #practice-level-description { margin-block: 8px 18px; color: var(--muted); }
 #practice-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
@@ -299,7 +301,41 @@ dialog p { margin-block: 10px 15px; color: var(--muted); }
 .practice-array-rows { display: grid; gap: 5px; margin-block: 9px; }
 .practice-row { grid-template-columns: 18px repeat(var(--gems), minmax(0, 1fr)) 18px; min-height: 44px; }
 
+.topic-lesson {
+  width: min(860px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100% - 24px);
+  padding: clamp(16px, 4vw, 30px);
+  overscroll-behavior: contain;
+}
+.topic-lesson-heading .kicker, .lesson-example .kicker { margin: 0 0 4px; color: var(--peach); }
+.lesson-examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-block: 16px 20px; }
+.lesson-example { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #2a1e32; }
+.lesson-example > p { margin: 6px 0 0; }
+.lesson-example .calculation { color: var(--gold); }
+.lesson-visual { display: grid; place-items: center; min-height: 105px; margin-block: 12px; padding: 8px; border-radius: 9px; background: #1b1422; }
+.lesson-ten-frame, .lesson-array > div { display: grid; gap: 4px; }
+.lesson-ten-frame { grid-template-columns: repeat(5, 30px); }
+.lesson-ten-frame > span { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid #634861; border-radius: 4px; }
+.lesson-ten-frame .gem, .lesson-array .gem { margin: 3px; }
+.lesson-ten-frame > span:nth-child(n + 8) .gem { background: conic-gradient(from 30deg, #ead0ff, #a886df, #683886, #c195f2, #ead0ff); }
+.lesson-array { display: grid; gap: 3px; }
+.lesson-array > div { grid-template-columns: repeat(4, 26px); border: 1px solid #634861; border-radius: 5px; }
+.lesson-jumps, .lesson-product { display: grid; width: 100%; gap: 4px; text-align: center; }
+.lesson-jumps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lesson-jumps div, .lesson-product span { padding: 8px 2px; border: 1px solid #835b70; border-radius: 6px; background: #39283e; }
+.lesson-jumps span { display: block; color: var(--gold); font-size: .81rem; }
+.lesson-product { grid-template-columns: 10fr 4fr; }
+.lesson-product span { color: var(--gold); font-weight: 700; }
+.lesson-product span:last-child { background: #48324f; }
+.topic-lesson ul { margin: 8px 0 0; padding-inline-start: 22px; color: var(--muted); }
+.topic-lesson li + li { margin-top: 5px; }
+
 @media (max-width: 760px) {
   #practice-stage { grid-template-columns: minmax(0, 1fr); }
   .practice-question .answer-actions { flex-wrap: wrap; }
+}
+
+@media (max-width: 600px) {
+  .lesson-examples { grid-template-columns: minmax(0, 1fr); }
 }

@@ -30,6 +30,14 @@ Each level has 18 questions. **Try again** clears the current answer and result.
 
 The browser saves the selected level, each level’s current question and correct results. Practice has its own save, separate from quest progress and feedback.
 
+## Number Bonds and topic lessons
+
+Choose **Number Bonds** on the game homepage to practise finding missing parts, bridging through tens and solving problems with money and measures. It uses the same three practice levels and saves its progress separately in the browser.
+
+Choose **View lesson** above the questions in Number Bonds or Multiplication & Division for an explanation, visual worked examples and methods to try. **Back to questions** returns to the same question, including any answer you were typing.
+
+**Build the idea** and **Make connections** give learners foundational practice. **Sixth Class** applies those ideas to choosing and using operation strategies in new contexts, as described in the NCCA *Primary Mathematics Curriculum*, Stage 4 Number → Sets and operations (printed p. 22). The worked examples suggest possible methods for learners to compare (pp. 30–31). See the [Curriculum & Design Guide](https://linear.app/ampersandellipsis/document/curriculum-and-design-guide-94c5e082944a).
+
 ## Review and share anonymous feedback
 
 1. In **Feedback & help**, a player can mark each preset topic **Easy**, **Okay** or **Hard**. Opening **Help with this topic** records a request and reveals a hint and a worked example.
@@ -39,6 +47,10 @@ The browser saves the selected level, each level’s current question and correc
 Feedback stays in this browser profile for this site unless an adult copies and shares it. Feedback records the current ratings and whether help was requested for each preset topic. **Clear saved feedback** removes those choices and clears the summary. Quest progress is stored separately.
 
 ## Changelog
+
+### 1.6.0 · Number Bonds and topic lessons
+
+Practise Number Bonds at three levels and open an optional lesson from either Number Bonds or Multiplication & Division.
 
 ### 1.3.0 · Game homepage
 
