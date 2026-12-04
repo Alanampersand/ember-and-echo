@@ -2,7 +2,8 @@ import { BATCHES, GEMS_PER_TEN, GEMS_PER_TRAY, METHODS, checkAnswer, getExample,
 import { FEEDBACK_KEY, RATINGS, TOPICS, feedbackSummary, hasFeedback, readFeedback } from './feedback.mjs'
 import { setupProgressReset, watchProgressReset } from './progress-reset.mjs'
 import { PROGRESS_KEY, readProgress, unlockedStep } from './progress.mjs'
-import { setupSideQuest, mountTrayModel } from './side-quest.mjs'
+import { setupSideQuest } from './side-quest.mjs'
+import { mountTrayHint, trayHintControls, trayHintHeading, trayMarkup } from './tray-hint.mjs'
 
 const stage = document.querySelector('#stage')
 const steps = [...document.querySelectorAll('[data-step]')]
@@ -59,18 +60,18 @@ function renderStage(focusHeading = false) {
     stage.innerHTML = `<div class="workbench">
       <figure class="panel grid-panel">
         <figcaption>
-          <p class="kicker"><span aria-hidden="true">✦</span> Gem grid</p>
-          <p class="grid-title">${batch.trays} trays · 8 gems each</p>
+          <div id="grid-heading">
+            <p class="kicker"><span aria-hidden="true">✦</span> Gem grid</p>
+            <p class="grid-title">${batch.trays} trays · ${GEMS_PER_TRAY} gems each</p>
+          </div>
+          ${state.outcome ? '' : trayHintHeading(currentStep === 0)}
         </figcaption>
         <p id="grid-instruction" class="grid-instruction"></p>
         <div id="gem-grid" class="gem-grid" role="group" aria-label="Gem trays" aria-describedby="grid-instruction" tabindex="-1">
-          ${Array.from({ length: batch.trays }, (_, index) => `<button type="button" class="tray" data-tray="${index + 1}">
-            <span class="tray-number" aria-hidden="true">${index + 1}</span>
-            ${'<span class="gem" aria-hidden="true"></span>'.repeat(GEMS_PER_TRAY)}
-            <span class="tray-mark" aria-hidden="true"></span>
-          </button>`).join('')}
+          ${Array.from({ length: batch.trays }, (_, index) => trayMarkup(index + 1)).join('')}
         </div>
         <p id="grid-legend" class="grid-legend"></p>
+        ${state.outcome ? '' : trayHintControls()}
         <div id="regrouping-grid" hidden tabindex="-1">
           <button type="button" class="secondary" id="fill-ten"></button>
           <p id="regrouping-status" role="status"></p>
@@ -126,13 +127,10 @@ function renderStage(focusHeading = false) {
           <p class="status" id="answer-status" role="status"></p>
         </form>
         <div class="actions hint-actions">
+          <button class="secondary" id="open-tray-hint" type="button" aria-controls="tray-hint-heading tray-hint-controls" aria-expanded="false">5 and 10 trays · Visual hint</button>
           <button class="secondary" id="next-hint" type="button" aria-controls="hint">Show a hint</button>
           <button class="text-button" id="show-worked" type="button">See worked explanation</button>
-        </div>
-        <details class="tray-hint">
-          <summary>5 and 10 trays · Visual hint</summary>
-          <div class="tray-hint-model"></div>
-        </details>`}
+        </div>`}
       </section>
     </div>`
     wireBatch(batch, state)
@@ -310,7 +308,10 @@ function wireBatch(batch, state) {
     updateWork()
   }
 
+  const guide = state.outcome ? null : mountTrayHint(stage, trays, batch === BATCHES[0], updateWork)
+
   method.addEventListener('change', () => {
+    if (guide?.active) guide.close(false)
     state.method = method.value
     saveWork()
   })
@@ -321,7 +322,7 @@ function wireBatch(batch, state) {
   })
   grid.addEventListener('click', event => {
     const row = event.target.closest('[data-tray]')
-    if (!row || row.disabled) return
+    if (!row || row.disabled || guide?.active) return
     const tray = Number(row.dataset.tray)
     if (state.method === 'gap') {
       work.gap = tray === work.gap ? 0 : tray
@@ -358,8 +359,6 @@ function wireBatch(batch, state) {
     document.querySelector('#next-step').addEventListener('click', () => goTo(progress.currentStep + 1))
     return
   }
-
-  mountTrayModel(stage.querySelector('.tray-hint-model'))
 
   function showWorked(outcome) {
     state.outcome = outcome
