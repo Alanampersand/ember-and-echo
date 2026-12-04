@@ -1,13 +1,15 @@
+import { GEM_PREFIX } from './gems.mjs'
 import { NUMBER_BONDS_KEY } from './number-bonds-questions.mjs'
 import { PRACTICE_KEY } from './practice-progress.mjs'
 import { PROGRESS_KEY } from './progress.mjs'
 
 export function clearGameProgress(storage) {
-  // Section replay clears only activity state. If scoring is added, keep award
-  // history separate and clear it here when starting a whole new game.
-  for (const key of [PROGRESS_KEY, PRACTICE_KEY, NUMBER_BONDS_KEY]) {
-    storage.removeItem(key)
+  const keys = [PROGRESS_KEY, PRACTICE_KEY, NUMBER_BONDS_KEY]
+  for (let index = 0; index < storage.length; index += 1) {
+    const key = storage.key(index)
+    if (key?.startsWith(GEM_PREFIX)) keys.push(key)
   }
+  for (const key of keys) storage.removeItem(key)
 }
 
 export function setupProgressReset(button, { title, description }, onConfirm) {

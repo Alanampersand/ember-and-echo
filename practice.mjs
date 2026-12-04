@@ -1,3 +1,4 @@
+import { awardGem } from './gem-score.mjs'
 import { PRACTICE_LEVELS, PRACTICE_QUESTIONS } from './practice-questions.mjs'
 import { PRACTICE_KEY, readPracticeProgress } from './practice-progress.mjs'
 import { NUMBER_BONDS_DESCRIPTIONS, NUMBER_BONDS_KEY, NUMBER_BONDS_QUESTIONS } from './number-bonds-questions.mjs'
@@ -108,6 +109,7 @@ function renderQuestion(focusQuestion = false) {
       input.setAttribute('aria-invalid', 'true')
       input.focus()
     } else {
+      awardGem(`${numberBonds ? 'number-bonds' : 'practice'}:${question.id}`)
       state.solved.push(question.id)
       saveProgress()
       feedback.textContent = 'Correct!'
@@ -199,7 +201,7 @@ mountTopicLesson(panel)
 const topic = numberBonds ? 'Number Bonds' : 'Multiplication & Division'
 setupProgressReset(panel.querySelector('#reset-practice'), {
   title: `Reset ${topic} practice?`,
-  description: 'Start at the first question. This clears your place and solved answers across all levels in this practice section. Other progress and saved feedback stay.',
+  description: 'Start at the first question. This clears your place and solved answers across all levels in this practice section. Your Gems, other progress and saved feedback stay.',
 }, () => {
   progress = readPracticeProgress(null, bank)
   try {

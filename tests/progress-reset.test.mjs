@@ -1,15 +1,17 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { FEEDBACK_KEY } from '../feedback.mjs'
+import { createGemStore, MILESTONES_KEY } from '../gems.mjs'
 import { NUMBER_BONDS_KEY } from '../number-bonds-questions.mjs'
 import { PRACTICE_KEY } from '../practice-progress.mjs'
 import { PROGRESS_KEY } from '../progress.mjs'
 import { clearGameProgress } from '../progress-reset.mjs'
 
-test('restarting clears the three activity saves and preserves other browser data', () => {
+test('restarting clears activity saves and earned Gems but keeps milestones and feedback', () => {
+  const milestones = [{ threshold: 2, label: 'First spark' }]
   const otherData = [
     [FEEDBACK_KEY, 'feedback'],
-    ['ember-and-echo:reward-settings', 'settings'],
+    [MILESTONES_KEY, JSON.stringify(milestones)],
     ['another-app:progress', 'progress'],
   ]
   const data = new Map([
@@ -18,10 +20,24 @@ test('restarting clears the three activity saves and preserves other browser dat
     [NUMBER_BONDS_KEY, 'number bonds'],
     ...otherData,
   ])
-  const storage = { removeItem: key => data.delete(key) }
+  const storage = {
+    get length() { return data.size },
+    key: index => [...data.keys()][index] ?? null,
+    getItem: key => data.get(key) ?? null,
+    setItem: (key, value) => data.set(key, value),
+    removeItem: key => data.delete(key),
+  }
+  const store = createGemStore(() => storage)
+  store.award('forge:first-batch')
+  store.award('side-quest:five-trays')
 
   clearGameProgress(storage)
   clearGameProgress(storage)
 
   assert.deepEqual([...data], otherData)
+  store.resetAwards()
+  assert.equal(store.total, 0)
+  assert.deepEqual(store.milestones, milestones)
+  store.award('forge:first-batch')
+  assert.equal(createGemStore(() => storage).total, 1)
 })
