@@ -43,13 +43,13 @@ export function awardGem(id) {
   renderScore()
 }
 
-function setupEditor() {
-  const dialog = document.querySelector('#milestone-editor')
+function setupEditor(dialog) {
   const form = dialog.querySelector('form')
   const entries = dialog.querySelector('#milestone-entries')
   const template = dialog.querySelector('#milestone-entry')
   const error = dialog.querySelector('#milestone-error')
   const add = dialog.querySelector('#add-milestone')
+  const open = document.querySelector('#open-milestones')
 
   function addEntry({ threshold = '', label = '' } = {}) {
     const row = template.content.firstElementChild.cloneNode(true)
@@ -70,7 +70,7 @@ function setupEditor() {
     return thresholdInput
   }
 
-  document.querySelector('#open-milestones').addEventListener('click', () => {
+  open.addEventListener('click', () => {
     entries.replaceChildren()
     store.milestones.forEach(addEntry)
     error.textContent = ''
@@ -104,6 +104,7 @@ function setupEditor() {
     renderScore()
     dialog.close()
   })
+  open.hidden = false
 }
 
 function refreshScore() {
@@ -120,7 +121,8 @@ window.addEventListener('storage', ({ key }) => {
   if (key === null || key === MILESTONES_KEY || key.startsWith(GEM_PREFIX)) refreshScore()
 })
 window.addEventListener('pageshow', refreshScore)
-if (panel) setupEditor()
+const editor = document.querySelector('#milestone-editor')
+if (editor) setupEditor(editor)
 renderScore()
 if (panel) panel.hidden = false
 if (link) link.hidden = false

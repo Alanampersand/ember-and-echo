@@ -7,10 +7,11 @@
   <title>Ember &amp; Echo · Maths adventures</title>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="game-progress.mjs"></script>
+  <script type="module" src="feedback-panel.mjs"></script>
   <script>
     // Keep links to the original activity sections working.
     function openOriginalActivityLink() {
-      if (['#quest', '#practice', '#feedback'].includes(location.hash)) {
+      if (['#quest', '#practice'].includes(location.hash)) {
         location.replace('multiplication-division.html' + location.hash)
       }
     }
@@ -23,7 +24,7 @@
   <header class="masthead">
     <div class="shell masthead-inner">
       <a class="brand" href="./" aria-current="page"><span class="gem brand-gem" aria-hidden="true"></span> Ember <span>&amp;</span> Echo</a>
-      <a class="header-link" href="multiplication-division.html#feedback">Feedback &amp; help <span aria-hidden="true">↗</span></a>
+      <a class="header-link" href="#help-settings">Help &amp; settings <span aria-hidden="true">↘</span></a>
     </div>
   </header>
   <main id="main" class="shell" tabindex="-1">
@@ -79,7 +80,6 @@
           </div>
           <p id="gem-milestone-status" hidden></p>
           <ul id="gem-milestones-reached" aria-label="Reached milestones" hidden></ul>
-          <button class="text-button" id="open-milestones" type="button" aria-haspopup="dialog">For an adult · Set Gem milestones</button>
           <p class="status" data-gem-storage-status role="status"></p>
         </section>
         <section class="panel game-progress" aria-labelledby="game-progress-title" hidden>
@@ -90,26 +90,60 @@
       </div>
     </div>
 
-    <dialog id="milestone-editor" aria-labelledby="milestone-editor-title">
-      <h2 id="milestone-editor-title" tabindex="-1" autofocus>Set Gem milestones</h2>
-      <p>Choose how many Gems unlock each in-game reward label. These settings are saved in this browser.</p>
-      <form id="milestone-form">
-        <div id="milestone-entries"></div>
-        <button class="text-button" id="add-milestone" type="button">Add a milestone</button>
-        <p class="status" id="milestone-error" role="status"></p>
-        <div class="actions">
-          <button class="primary" type="submit">Save milestones</button>
-          <button class="secondary" id="cancel-milestones" type="button">Cancel</button>
+    <section id="help-settings" class="panel help-settings" aria-labelledby="help-settings-title" tabindex="-1">
+      <h2 id="help-settings-title">Help &amp; settings</h2>
+      <button class="text-button" id="open-milestones" type="button" aria-haspopup="dialog" hidden>For an adult · Set Gem milestones</button>
+      <section id="feedback" class="feedback" aria-labelledby="feedback-title" tabindex="-1">
+        <div class="feedback-heading">
+          <h3 id="feedback-title">Feedback &amp; help</h3>
+          <p>How did each topic feel? Pick a rating or open help whenever you like. Your choices are stored in this browser.</p>
         </div>
-      </form>
-      <template id="milestone-entry">
-        <div class="milestone-entry">
-          <label>Gem threshold <input class="number-input" name="threshold" type="number" min="1" step="1" required></label>
-          <label>Reward label <input name="label" type="text" required></label>
-          <button class="text-button" type="button">Remove</button>
-        </div>
-      </template>
-    </dialog>
+        <div id="topics" class="topics"></div>
+        <p id="storage-status" class="status" role="status"></p>
+        <details class="adult">
+          <summary>For an adult · Review anonymous summary</summary>
+          <div class="adult-content">
+            <p>Review these preset ratings and help requests together. If you choose to share them, copy the summary and paste it into a new issue in the Ember &amp; Echo repository yourself.</p>
+            <pre id="report" tabindex="0"></pre>
+            <label class="review"><input id="reviewed" type="checkbox"> I’ve reviewed this summary and want to copy it.</label>
+            <button class="secondary" id="copy-report" type="button" disabled>Copy summary</button>
+            <p id="copy-status" class="status" role="status"></p>
+          </div>
+        </details>
+        <button class="text-button" id="clear-feedback" type="button">Clear saved feedback</button>
+        <dialog id="clear-dialog" aria-labelledby="clear-title">
+          <form method="dialog">
+            <h2 id="clear-title">Clear saved feedback?</h2>
+            <p>This clears the topic ratings and help requests from this browser.</p>
+            <div class="actions">
+              <button class="secondary" value="cancel" autofocus>Keep feedback</button>
+              <button class="primary" value="clear">Clear feedback</button>
+            </div>
+          </form>
+        </dialog>
+      </section>
+
+      <dialog id="milestone-editor" aria-labelledby="milestone-editor-title">
+        <h2 id="milestone-editor-title" tabindex="-1" autofocus>Set Gem milestones</h2>
+        <p>Choose how many Gems unlock each in-game reward label. These settings are saved in this browser.</p>
+        <form id="milestone-form">
+          <div id="milestone-entries"></div>
+          <button class="text-button" id="add-milestone" type="button">Add a milestone</button>
+          <p class="status" id="milestone-error" role="status"></p>
+          <div class="actions">
+            <button class="primary" type="submit">Save milestones</button>
+            <button class="secondary" id="cancel-milestones" type="button">Cancel</button>
+          </div>
+        </form>
+        <template id="milestone-entry">
+          <div class="milestone-entry">
+            <label>Gem threshold <input class="number-input" name="threshold" type="number" min="1" step="1" required></label>
+            <label>Reward label <input name="label" type="text" required></label>
+            <button class="text-button" type="button">Remove</button>
+          </div>
+        </template>
+      </dialog>
+    </section>
   </main>
   <footer class="shell footer"><span aria-hidden="true">✦</span> Ember &amp; Echo</footer>
 </body>
