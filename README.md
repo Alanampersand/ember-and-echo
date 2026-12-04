@@ -18,7 +18,9 @@ The quest saves your current puzzle, chosen methods, tray selections and subtota
 
 ## 5 and 10 times tables side quest (v1.0.0)
 
-Open the optional side quest above the first batch to explore five trays, double them to ten, and then see the equations. Try the same idea on a batch with six gems per tray. Both main puzzles offer the tray model as a visual hint. The side quest starts fresh each time you open it.
+Open the optional side quest above the first batch to explore five trays, double them to ten, and then see the equations. Try the same idea on a batch with six gems per tray. The side quest starts fresh each time you open it.
+
+In the main puzzles, open **5 and 10 trays · Visual hint** to count the batch from five or ten. Work through the seven-tray example, then choose which trays to move in the nine-tray batch. Use **Count one tray at a time** to see the running total after each move. The hint starts fresh each time you open it.
 
 ## Multiplication & Division practice
 
@@ -47,6 +49,10 @@ Choose **View lesson** above the questions in Number Bonds or Multiplication & D
 Feedback stays in this browser profile for this site unless an adult copies and shares it. Feedback records the current ratings and whether help was requested for each preset topic. **Clear saved feedback** removes those choices and clears the summary. Quest progress is stored separately.
 
 ## Changelog
+
+### 1.8.0 · Guided Gem Forge tray hints
+
+Add to five trays or remove from ten on the puzzle grid. Check the gems you moved before seeing the equation, then try the strategy with less help on the next batch.
 
 ### 1.7.0 · Replay and restart
 

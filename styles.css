@@ -234,8 +234,14 @@ dialog p { margin-block: 10px 15px; color: var(--muted); }
 .tray-model-facts h3, .tray-model-facts p:last-child { grid-column: 1 / -1; }
 .tray-model-facts p { margin: 0; color: var(--muted); }
 .tray-model-facts strong { display: block; color: var(--gold); font-size: 1.12rem; }
-.tray-hint { margin-top: 12px; }
-.tray-hint summary { min-height: 44px; padding-block: 10px; color: var(--gold); cursor: pointer; font-weight: 700; }
+#tray-hint-heading h3 { margin-block: 4px 10px; }
+#tray-hint-heading .actions { margin-bottom: 10px; }
+#tray-hint-heading [aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: #493141; }
+#tray-hint-controls { border-top: 1px solid var(--line); padding-top: 8px; }
+#tray-subtotal-form label { display: block; margin-bottom: 5px; font-weight: 700; }
+#tray-subtotal[aria-invalid="true"] { border-color: var(--peach); }
+#tray-equation .calculation { margin-block: 4px 10px; }
+.tray.tray-removed .gem { visibility: hidden; }
 .side-practice { margin-top: 14px; }
 .side-practice-fields { display: grid; grid-template-columns: max-content 1fr; gap: 8px 12px; align-items: center; margin-block: 10px; }
 .side-practice-fields label { display: grid; grid-template-columns: 3.4em 5em; gap: 5px; align-items: center; font-weight: 700; }
