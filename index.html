@@ -6,6 +6,7 @@
   <meta name="description" content="Play maths quests with Cinder and practise at your own pace in Ember &amp; Echo.">
   <title>Ember &amp; Echo · Maths adventures</title>
   <link rel="stylesheet" href="styles.css">
+  <script type="module" src="game-progress.mjs"></script>
   <script>
     // Keep links to the original activity sections working.
     function openOriginalActivityLink() {
@@ -62,13 +63,20 @@
         </ul>
       </section>
 
-      <section class="panel gem-score" aria-labelledby="score-title">
-        <span class="gem" aria-hidden="true"></span>
-        <div>
-          <h2 id="score-title">Overall Gem score</h2>
-          <p>Not yet available</p>
-        </div>
-      </section>
+      <div class="home-progress">
+        <section class="panel gem-score" aria-labelledby="score-title">
+          <span class="gem" aria-hidden="true"></span>
+          <div>
+            <h2 id="score-title">Overall Gem score</h2>
+            <p>Not yet available</p>
+          </div>
+        </section>
+        <section class="panel game-progress" aria-labelledby="game-progress-title" hidden>
+          <h2 id="game-progress-title">Game progress</h2>
+          <button class="text-button" id="restart-game" type="button" aria-haspopup="dialog" hidden>Restart game</button>
+          <p class="status" id="game-progress-status" role="status"></p>
+        </section>
+      </div>
     </div>
   </main>
   <footer class="shell footer"><span aria-hidden="true">✦</span> Ember &amp; Echo</footer>

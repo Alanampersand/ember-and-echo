@@ -48,6 +48,10 @@ Feedback stays in this browser profile for this site unless an adult copies and 
 
 ## Changelog
 
+### 1.7.0 · Replay and restart
+
+Replay the Gem Forge or reset either practice section on its own. Restart the whole game from the homepage to clear all activity progress in this browser. Both resets keep saved feedback and reward settings.
+
 ### 1.6.0 · Number Bonds and topic lessons
 
 Practise Number Bonds at three levels and open an optional lesson from either Number Bonds or Multiplication & Division.
