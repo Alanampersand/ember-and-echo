@@ -2,6 +2,7 @@ import { PRACTICE_LEVELS, PRACTICE_QUESTIONS } from './practice-questions.mjs'
 import { PRACTICE_KEY, readPracticeProgress } from './practice-progress.mjs'
 import { NUMBER_BONDS_DESCRIPTIONS, NUMBER_BONDS_KEY, NUMBER_BONDS_QUESTIONS } from './number-bonds-questions.mjs'
 import { mountTopicLesson } from './topic-lessons.mjs'
+import { setupProgressReset, watchProgressReset } from './progress-reset.mjs'
 
 const panel = document.querySelector('#practice')
 const numberBonds = panel.dataset.topic === 'number-bonds'
@@ -10,16 +11,19 @@ const storageKey = numberBonds ? NUMBER_BONDS_KEY : PRACTICE_KEY
 const stage = panel.querySelector('#practice-stage')
 const storageStatus = panel.querySelector('#practice-storage-status')
 const levels = panel.querySelector('#practice-level')
-let progress = readPracticeProgress(null, bank)
+let progress = loadProgress()
 
 function showStorageError() {
   storageStatus.textContent = 'This browser can only keep your practice progress while this page is open.'
 }
 
-try {
-  progress = readPracticeProgress(localStorage.getItem(storageKey), bank)
-} catch {
-  showStorageError()
+function loadProgress() {
+  try {
+    return readPracticeProgress(localStorage.getItem(storageKey), bank)
+  } catch {
+    showStorageError()
+    return readPracticeProgress(null, bank)
+  }
 }
 
 function saveProgress() {
@@ -191,3 +195,25 @@ levels.addEventListener('change', () => {
 })
 renderQuestion()
 mountTopicLesson(panel)
+
+const topic = numberBonds ? 'Number Bonds' : 'Multiplication & Division'
+setupProgressReset(panel.querySelector('#reset-practice'), {
+  title: `Reset ${topic} practice?`,
+  description: 'Start at the first question. This clears your place and solved answers across all levels in this practice section. Other progress and saved feedback stay.',
+}, () => {
+  progress = readPracticeProgress(null, bank)
+  try {
+    localStorage.removeItem(storageKey)
+    storageStatus.textContent = 'Practice progress was cleared.'
+  } catch {
+    storageStatus.textContent = 'You can start again here, but this browser couldn’t clear your saved practice progress.'
+  }
+  levels.value = progress.level
+  renderQuestion(true)
+})
+watchProgressReset(storageKey, () => {
+  storageStatus.textContent = ''
+  progress = loadProgress()
+  levels.value = progress.level
+  renderQuestion()
+})

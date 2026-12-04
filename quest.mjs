@@ -1,12 +1,13 @@
 import { BATCHES, GEMS_PER_TEN, GEMS_PER_TRAY, METHODS, checkAnswer, getExample, getRegrouping, trayCount } from './maths.mjs'
 import { FEEDBACK_KEY, RATINGS, TOPICS, feedbackSummary, hasFeedback, readFeedback } from './feedback.mjs'
+import { setupProgressReset, watchProgressReset } from './progress-reset.mjs'
 import { PROGRESS_KEY, readProgress, unlockedStep } from './progress.mjs'
 import { setupSideQuest, mountTrayModel } from './side-quest.mjs'
 
 const stage = document.querySelector('#stage')
 const steps = [...document.querySelectorAll('[data-step]')]
 const progressStatus = document.querySelector('#progress-status')
-const progress = loadProgress()
+let progress = loadProgress()
 
 function showProgressStorageError() {
   progressStatus.textContent = 'This browser can’t save your quest progress right now. You can keep playing on this page.'
@@ -399,6 +400,25 @@ function goTo(step) {
 steps.forEach((button, index) => button.addEventListener('click', () => goTo(index)))
 renderStage()
 setupSideQuest()
+
+setupProgressReset(document.querySelector('#replay-forge'), {
+  title: 'Replay the Gem Forge?',
+  description: 'Start again at the first batch. This clears your quest steps, tray work and hints. Practice progress and saved feedback stay.',
+}, () => {
+  progress = readProgress(null)
+  try {
+    localStorage.removeItem(PROGRESS_KEY)
+    progressStatus.textContent = 'The Gem Forge is ready to replay.'
+  } catch {
+    progressStatus.textContent = 'You can replay the Gem Forge here, but this browser couldn’t clear its saved progress.'
+  }
+  renderStage(true)
+})
+watchProgressReset(PROGRESS_KEY, () => {
+  progressStatus.textContent = ''
+  progress = loadProgress()
+  renderStage()
+})
 
 const topics = document.querySelector('#topics')
 const storageStatus = document.querySelector('#storage-status')

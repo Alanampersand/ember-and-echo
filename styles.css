@@ -98,6 +98,9 @@ h3, h4 { line-height: 1.25; }
 .gem-score { display: flex; align-items: center; gap: 16px; padding: clamp(18px, 3vw, 28px); }
 .gem-score .gem { flex: none; inline-size: 32px; block-size: 34px; }
 .gem-score h2 { font-size: 1.5rem; }
+.home-progress { display: grid; gap: 12px; }
+.game-progress { padding: clamp(18px, 3vw, 28px); }
+.game-progress h2 { font-size: 1.5rem; }
 
 .subject-heading { margin-block: 24px 30px; }
 .back-link { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--gold); text-underline-offset: 4px; }

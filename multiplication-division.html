@@ -40,7 +40,10 @@
           <button type="button" data-step="1" disabled><span>2</span> Next batch</button>
           <button type="button" data-step="2" disabled><span>3</span> Reflect</button>
         </nav>
-        <button class="secondary" id="open-side-quest" type="button" aria-haspopup="dialog" hidden><span aria-hidden="true">◇</span> Side quest: 5 and 10 times tables</button>
+        <div class="actions">
+          <button class="secondary" id="open-side-quest" type="button" aria-haspopup="dialog" hidden><span aria-hidden="true">◇</span> Side quest: 5 and 10 times tables</button>
+          <button class="text-button" id="replay-forge" type="button" aria-haspopup="dialog" hidden>Replay the Gem Forge</button>
+        </div>
       </div>
       <p class="status progress-status" id="progress-status" role="status"></p>
       <div id="stage"></div>
@@ -72,7 +75,10 @@
     <section id="practice" class="panel practice" data-topic="multiplication-division" aria-labelledby="practice-title" tabindex="-1">
       <div class="practice-heading">
         <h2 id="practice-title">Practice questions</h2>
-        <button class="secondary" type="button" data-open-lesson aria-haspopup="dialog" hidden>View lesson</button>
+        <div class="actions">
+          <button class="secondary" type="button" data-open-lesson aria-haspopup="dialog" hidden>View lesson</button>
+          <button class="text-button" id="reset-practice" type="button" aria-haspopup="dialog" hidden>Reset practice</button>
+        </div>
       </div>
       <div class="method-picker">
         <label for="practice-level">Practice level</label>
