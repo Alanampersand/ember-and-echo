@@ -1,25 +1,30 @@
 import { PRACTICE_LEVELS, PRACTICE_QUESTIONS } from './practice-questions.mjs'
 import { PRACTICE_KEY, readPracticeProgress } from './practice-progress.mjs'
+import { NUMBER_BONDS_DESCRIPTIONS, NUMBER_BONDS_KEY, NUMBER_BONDS_QUESTIONS } from './number-bonds-questions.mjs'
+import { mountTopicLesson } from './topic-lessons.mjs'
 
 const panel = document.querySelector('#practice')
+const numberBonds = panel.dataset.topic === 'number-bonds'
+const bank = numberBonds ? NUMBER_BONDS_QUESTIONS : PRACTICE_QUESTIONS
+const storageKey = numberBonds ? NUMBER_BONDS_KEY : PRACTICE_KEY
 const stage = panel.querySelector('#practice-stage')
 const storageStatus = panel.querySelector('#practice-storage-status')
 const levels = panel.querySelector('#practice-level')
-let progress = readPracticeProgress(null)
+let progress = readPracticeProgress(null, bank)
 
 function showStorageError() {
   storageStatus.textContent = 'This browser can only keep your practice progress while this page is open.'
 }
 
 try {
-  progress = readPracticeProgress(localStorage.getItem(PRACTICE_KEY))
+  progress = readPracticeProgress(localStorage.getItem(storageKey), bank)
 } catch {
   showStorageError()
 }
 
 function saveProgress() {
   try {
-    localStorage.setItem(PRACTICE_KEY, JSON.stringify(progress))
+    localStorage.setItem(storageKey, JSON.stringify(progress))
     storageStatus.textContent = ''
   } catch {
     showStorageError()
@@ -28,14 +33,16 @@ function saveProgress() {
 
 function renderQuestion(focusQuestion = false) {
   const level = PRACTICE_LEVELS.find(({ id }) => id === progress.level)
-  const questions = PRACTICE_QUESTIONS[level.id]
+  const questions = bank[level.id]
   const state = progress.levels[level.id]
   const index = questions.findIndex(({ id }) => id === state.current)
   const question = questions[index]
   const solved = state.solved.includes(question.id)
   const whole = Number.isInteger(question.answer)
 
-  panel.querySelector('#practice-level-description').textContent = level.description
+  panel.querySelector('#practice-level-description').textContent = numberBonds
+    ? NUMBER_BONDS_DESCRIPTIONS[level.id]
+    : level.description
   stage.innerHTML = `<div class="practice-question">
     <p class="kicker">Question ${index + 1} of ${questions.length} · ${question.skill}</p>
     <h3 id="practice-question" tabindex="-1">${question.prompt}</h3>
@@ -183,3 +190,4 @@ levels.addEventListener('change', () => {
   renderQuestion()
 })
 renderQuestion()
+mountTopicLesson(panel)

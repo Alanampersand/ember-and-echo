@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readPracticeProgress } from '../practice-progress.mjs'
+import { PRACTICE_KEY, readPracticeProgress } from '../practice-progress.mjs'
 import { PRACTICE_LEVELS, PRACTICE_QUESTIONS } from '../practice-questions.mjs'
+import { NUMBER_BONDS_KEY, NUMBER_BONDS_QUESTIONS } from '../number-bonds-questions.mjs'
 
 test('each level has a substantial bank with distinct questions and two worked methods each', () => {
   const questions = PRACTICE_LEVELS.flatMap(({ id }) => {
@@ -47,4 +48,28 @@ test('unrecognised or invalid saved practice data leaves valid progress playable
       connections: { current: null, solved: 'missing-six' },
     },
   })), { ...initial, levels: { ...initial.levels, idea: { current: 'four-trays', solved: ['four-trays'] } } })
+})
+
+test('number bonds uses the same levels with a separate save and valid question IDs', () => {
+  assert.notEqual(NUMBER_BONDS_KEY, PRACTICE_KEY)
+  const questions = PRACTICE_LEVELS.flatMap(({ id }) => {
+    const bank = NUMBER_BONDS_QUESTIONS[id]
+    assert.equal(bank.length, 18)
+    return bank
+  })
+  assert.equal(new Set(questions.map(question => question.id)).size, questions.length)
+
+  for (const { answer, hint, methods } of questions) {
+    assert.ok(Number.isFinite(answer) && answer > 0)
+    assert.ok(hint)
+    assert.equal(methods.length, 2)
+  }
+
+  const fresh = readPracticeProgress(null, NUMBER_BONDS_QUESTIONS)
+  const saved = {
+    level: 'sixth',
+    levels: { ...fresh.levels, sixth: { current: 'change-1000-485', solved: ['change-500-230'] } },
+  }
+  assert.deepEqual(readPracticeProgress(JSON.stringify(saved), NUMBER_BONDS_QUESTIONS), saved)
+  assert.equal(readPracticeProgress(JSON.stringify(saved)).levels.sixth.current, PRACTICE_QUESTIONS.sixth[0].id)
 })
