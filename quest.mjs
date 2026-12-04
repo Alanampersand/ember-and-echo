@@ -1,3 +1,4 @@
+import { awardGem } from './gem-score.mjs'
 import { BATCHES, GEMS_PER_TEN, GEMS_PER_TRAY, METHODS, checkAnswer, getExample, getRegrouping, trayCount } from './maths.mjs'
 import { FEEDBACK_KEY, RATINGS, TOPICS, feedbackSummary, hasFeedback, readFeedback } from './feedback.mjs'
 import { setupProgressReset, watchProgressReset } from './progress-reset.mjs'
@@ -380,6 +381,7 @@ function wireBatch(batch, state) {
     event.preventDefault()
     const result = checkAnswer(trays, answer.valueAsNumber)
     if (result === 'correct') {
+      awardGem(batch.id)
       showWorked('correct')
       return
     }
@@ -398,11 +400,11 @@ function goTo(step) {
 
 steps.forEach((button, index) => button.addEventListener('click', () => goTo(index)))
 renderStage()
-setupSideQuest()
+setupSideQuest(awardGem)
 
 setupProgressReset(document.querySelector('#replay-forge'), {
   title: 'Replay the Gem Forge?',
-  description: 'Start again at the first batch. This clears your quest steps, tray work and hints. Practice progress and saved feedback stay.',
+  description: 'Start again at the first batch. This clears your quest steps, tray work and hints. Your Gems, practice progress and saved feedback stay.',
 }, () => {
   progress = readProgress(null)
   try {

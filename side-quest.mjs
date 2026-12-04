@@ -54,14 +54,14 @@ export function checkPracticeAnswer(trays, answer) {
   return answer === trays * 6 ? 'correct' : 'retry'
 }
 
-export function setupSideQuest() {
+export function setupSideQuest(awardGem) {
   const open = document.querySelector('#open-side-quest')
   const dialog = document.querySelector('#side-quest')
   const model = document.querySelector('#side-quest-model')
   const practice = document.querySelector('#side-practice')
   const fields = [
-    { input: practice.elements.five, trays: 5, result: practice.querySelector('#five-result'), clue: 'Count five groups of six.' },
-    { input: practice.elements.ten, trays: 10, result: practice.querySelector('#ten-result'), clue: 'Double the total for five trays.' },
+    { id: 'side-quest:five-trays', input: practice.elements.five, trays: 5, result: practice.querySelector('#five-result'), clue: 'Count five groups of six.' },
+    { id: 'side-quest:ten-trays', input: practice.elements.ten, trays: 10, result: practice.querySelector('#ten-result'), clue: 'Double the total for five trays.' },
   ]
   const summary = practice.querySelector('#practice-result')
 
@@ -86,9 +86,10 @@ export function setupSideQuest() {
   practice.addEventListener('submit', event => {
     event.preventDefault()
     let firstRetry
-    for (const { input, trays, result, clue } of fields) {
+    for (const { id, input, trays, result, clue } of fields) {
       const outcome = checkPracticeAnswer(trays, input.valueAsNumber)
       if (outcome === 'correct') {
+        awardGem(id)
         result.textContent = 'Correct!'
         input.removeAttribute('aria-invalid')
       } else {

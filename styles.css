@@ -95,12 +95,28 @@ h3, h4 { line-height: 1.25; }
 .subject-card h3 { font: clamp(1.25rem, 3vw, 1.7rem) / 1.15 var(--serif); }
 .subject-card p, .gem-score p, .quest-intro p { margin-top: 6px; color: var(--muted); }
 .subject-arrow { color: var(--gold); font-size: 1.35rem; }
-.gem-score { display: flex; align-items: center; gap: 16px; padding: clamp(18px, 3vw, 28px); }
+.gem-score { padding: clamp(18px, 3vw, 28px); overflow-wrap: anywhere; scroll-margin-block-start: 16px; }
+.gem-score-heading { display: flex; align-items: center; gap: 16px; }
 .gem-score .gem { flex: none; inline-size: 32px; block-size: 34px; }
 .gem-score h2 { font-size: 1.5rem; }
 .home-progress { display: grid; gap: 12px; }
 .game-progress { padding: clamp(18px, 3vw, 28px); }
 .game-progress h2 { font-size: 1.5rem; }
+.gem-score [data-gem-total] { font-size: 1.35rem; font-weight: 700; color: var(--gold); }
+#gem-milestone { margin-block: 10px; }
+#gem-milestone-name { color: var(--cream); }
+#gem-milestone-progress { display: block; width: 100%; margin-block-start: 6px; accent-color: var(--gold); }
+#gem-milestones-reached { padding-inline-start: 20px; color: var(--gold); }
+#gem-score-link .gem { flex: none; }
+#milestone-editor { width: min(480px, calc(100% - 32px)); }
+.milestone-entry { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: end; padding-block: 10px; border-block-start: 1px solid var(--line); }
+.milestone-entry input { display: block; width: 100%; margin-top: 4px; }
+.milestone-entry .number-input { width: 105px; }
+.milestone-entry input[type="text"] { min-height: 44px; padding: 7px 11px; border: 1px solid #846787; border-radius: 8px; background: #18121f; color: var(--cream); }
+@media (max-width: 410px) {
+  .milestone-entry { grid-template-columns: auto minmax(0, 1fr); }
+  .milestone-entry button { grid-column: 1 / -1; justify-self: start; }
+}
 
 .subject-heading { margin-block: 24px 30px; }
 .back-link { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--gold); text-underline-offset: 4px; }

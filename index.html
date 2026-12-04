@@ -64,12 +64,23 @@
       </section>
 
       <div class="home-progress">
-        <section class="panel gem-score" aria-labelledby="score-title">
-          <span class="gem" aria-hidden="true"></span>
-          <div>
-            <h2 id="score-title">Overall Gem score</h2>
-            <p>Not yet available</p>
+        <section id="gem-score" class="panel gem-score" aria-labelledby="score-title" tabindex="-1" hidden>
+          <div class="gem-score-heading">
+            <span class="gem" aria-hidden="true"></span>
+            <div>
+              <h2 id="score-title">Overall Gem score</h2>
+              <p data-gem-total></p>
+            </div>
           </div>
+          <div id="gem-milestone">
+            <p id="gem-milestone-name"></p>
+            <progress id="gem-milestone-progress" aria-labelledby="gem-milestone-name"></progress>
+            <p id="gem-milestone-count"></p>
+          </div>
+          <p id="gem-milestone-status" hidden></p>
+          <ul id="gem-milestones-reached" aria-label="Reached milestones" hidden></ul>
+          <button class="text-button" id="open-milestones" type="button" aria-haspopup="dialog">For an adult · Set Gem milestones</button>
+          <p class="status" data-gem-storage-status role="status"></p>
         </section>
         <section class="panel game-progress" aria-labelledby="game-progress-title" hidden>
           <h2 id="game-progress-title">Game progress</h2>
@@ -78,6 +89,27 @@
         </section>
       </div>
     </div>
+
+    <dialog id="milestone-editor" aria-labelledby="milestone-editor-title">
+      <h2 id="milestone-editor-title" tabindex="-1" autofocus>Set Gem milestones</h2>
+      <p>Choose how many Gems unlock each in-game reward label. These settings are saved in this browser.</p>
+      <form id="milestone-form">
+        <div id="milestone-entries"></div>
+        <button class="text-button" id="add-milestone" type="button">Add a milestone</button>
+        <p class="status" id="milestone-error" role="status"></p>
+        <div class="actions">
+          <button class="primary" type="submit">Save milestones</button>
+          <button class="secondary" id="cancel-milestones" type="button">Cancel</button>
+        </div>
+      </form>
+      <template id="milestone-entry">
+        <div class="milestone-entry">
+          <label>Gem threshold <input class="number-input" name="threshold" type="number" min="1" step="1" required></label>
+          <label>Reward label <input name="label" type="text" required></label>
+          <button class="text-button" type="button">Remove</button>
+        </div>
+      </template>
+    </dialog>
   </main>
   <footer class="shell footer"><span aria-hidden="true">✦</span> Ember &amp; Echo</footer>
 </body>
