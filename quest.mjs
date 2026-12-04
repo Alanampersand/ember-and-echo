@@ -72,6 +72,10 @@ function renderStage(focusHeading = false) {
           ${Array.from({ length: batch.trays }, (_, index) => trayMarkup(index + 1)).join('')}
         </div>
         <p id="grid-legend" class="grid-legend"></p>
+        <div id="gap-grid-actions" class="actions" hidden>
+          <button class="secondary" id="gap-visual" type="button" aria-controls="gem-grid" aria-pressed="false">Show gems in chosen trays</button>
+          <a class="text-button" id="go-to-subtotal" href="#gap-subtotal">Go to subtotal</a>
+        </div>
         ${state.outcome ? '' : trayHintControls()}
         <div id="regrouping-grid" hidden tabindex="-1">
           <button type="button" class="secondary" id="fill-ten"></button>
@@ -100,6 +104,17 @@ function renderStage(focusHeading = false) {
             <input id="subtotal" class="number-input" type="number" min="0" step="1" inputmode="numeric" autocomplete="off" aria-describedby="subtotal-status">
             <p id="subtotal-status" class="status" role="status"></p>
           </div>
+          <form id="gap-form" novalidate hidden>
+            <div class="actions">
+              <div class="gap-equation">
+                <label for="gap-subtotal"></label>
+                <input id="gap-subtotal" class="number-input" type="number" min="0" step="1" inputmode="numeric" autocomplete="off" required aria-describedby="gap-subtotal-status">
+              </div>
+              <button class="secondary" type="submit">Check subtotal</button>
+            </div>
+            <p id="gap-subtotal-status" class="status" role="status"></p>
+          </form>
+          <a class="text-button" id="go-to-gap-grid" href="#gem-grid" hidden></a>
           <div id="group-actions" class="actions" hidden>
             <button type="button" id="add-group" class="secondary">Add group</button>
             <button type="button" id="undo-group" class="text-button">Undo last group</button>
@@ -139,14 +154,15 @@ function renderStage(focusHeading = false) {
   if (focusHeading) document.querySelector('#stage-title').focus()
 }
 
-function regroupingRow(gems, size, number, label) {
+function regroupingRow(gems, size, number, isTenRow) {
   const slots = Array.from({ length: size }, (_, index) => {
     const tray = gems[index]
-    return tray
-      ? `<span class="gem${tray % 2 === 0 ? ' gem-lavender' : ''}" aria-hidden="true"></span>`
-      : '<span class="empty-slot" aria-hidden="true"></span>'
+    const style = tray ? `gem${tray % 2 === 0 ? ' gem-lavender' : ''}` : 'empty-slot'
+    const accessibility = isTenRow ? 'aria-hidden="true"' : `role="img" aria-label="${tray ? 'Gem' : 'Empty slot'}"`
+    return `<span class="${style}" ${accessibility}></span>`
   }).join('')
-  return `<div class="regrouping-row" role="img" aria-label="${label}">
+  const label = isTenRow ? `Row ${number}, ${gems.length ? 'filled' : 'empty'}` : `Tray ${number}`
+  return `<div class="regrouping-row" role="${isTenRow ? 'img' : 'group'}" aria-label="${label}">
     <span class="tray-number" aria-hidden="true">${number}</span>${slots}
   </div>`
 }
@@ -166,19 +182,27 @@ function wireBatch(batch, state) {
   const regroupingStatus = document.querySelector('#regrouping-status')
   const tensRows = document.querySelector('#tens-rows')
   const remainingTrays = document.querySelector('#remaining-trays')
-  const totalGems = trays * GEMS_PER_TRAY
-  const maxTens = Math.floor(totalGems / GEMS_PER_TEN)
+  const maxTens = Math.floor(trays * GEMS_PER_TRAY / GEMS_PER_TEN)
   const method = document.querySelector('#method')
   const methodTitle = document.querySelector('#method-title')
   const facts = document.querySelector('#method-facts')
   const subtotalField = document.querySelector('#subtotal-field')
   const subtotal = document.querySelector('#subtotal')
   const subtotalStatus = document.querySelector('#subtotal-status')
+  const gapForm = document.querySelector('#gap-form')
+  const gapInput = document.querySelector('#gap-subtotal')
+  const gapStatus = document.querySelector('#gap-subtotal-status')
+  const gapLabel = gapForm.querySelector('label')
+  const gapGridActions = document.querySelector('#gap-grid-actions')
+  const gapVisual = document.querySelector('#gap-visual')
+  const goToGapGrid = document.querySelector('#go-to-gap-grid')
+  const answerForm = document.querySelector('#answer-form')
   const groupActions = document.querySelector('#group-actions')
   const addGroup = document.querySelector('#add-group')
   const undoGroup = document.querySelector('#undo-group')
   const hint = document.querySelector('#hint')
   const nextHint = document.querySelector('#next-hint')
+  let gapHelp = false
 
   function showSubtotalStatus() {
     if (!subtotal.validity.valid || (subtotal.value && known.subtotal === null)) {
@@ -200,6 +224,8 @@ function wireBatch(batch, state) {
     const counted = build.groups.flat()
     const selected = isKnown ? known.selected.length : isSteps ? counted.length : work.gap
     const remaining = trays - selected
+    const readingGap = isGap && !state.outcome
+    const gapChecked = work.gapSubtotal !== null
     const groups = new Map()
     build.groups.forEach((group, index) => {
       for (const tray of group) groups.set(tray, index + 1)
@@ -215,9 +241,13 @@ function wireBatch(batch, state) {
     grid.hidden = legend.hidden = isTens
     regroupingGrid.hidden = !isTens
     goToRegrouping.hidden = !isTens
-    legend.textContent = isSteps
-      ? '✓ Ready to add · G1, G2… Counted groups'
-      : selected && remaining ? '✓ Chosen trays · Dashed trays are left' : ''
+    gapGridActions.hidden = !readingGap || !selected || gapChecked
+    gapVisual.setAttribute('aria-pressed', String(gapHelp))
+    grid.classList.toggle('gap-picking', readingGap && !gapChecked)
+    grid.classList.toggle('gap-help', readingGap && gapHelp)
+    legend.textContent = isSteps ? '✓ Ready to add · G1, G2… Counted groups'
+      : !selected || !remaining ? ''
+        : readingGap && !gapChecked ? '✓ Chosen trays' : '✓ Chosen trays · Dashed trays are left'
 
     rows.forEach((row, index) => {
       const tray = index + 1
@@ -226,7 +256,7 @@ function wireBatch(batch, state) {
         : isKnown ? known.selected.includes(tray) : tray <= work.gap
       row.disabled = Boolean(group) || (isGap && tray === trays)
       row.classList.toggle('picked', picked)
-      row.classList.toggle('extra', selected > 0 && !picked && !group)
+      row.classList.toggle('extra', selected > 0 && !picked && !group && (!readingGap || gapChecked))
       row.classList.toggle('counted', Boolean(group))
       row.setAttribute('aria-pressed', String(isGap ? tray === work.gap : picked || Boolean(group)))
       let label = `Tray ${tray}`
@@ -239,22 +269,28 @@ function wireBatch(batch, state) {
     if (isKnown) {
       facts.textContent = `${trayCount(selected)} selected · ${trayCount(remaining)} left to count`
     } else if (isSteps) {
-      const groupTotals = build.groups.map(group => group.length * GEMS_PER_TRAY)
-      const total = counted.length * GEMS_PER_TRAY
-      const runningTotal = groupTotals.length > 1 ? `${groupTotals.join(' + ')} = ${total}` : total
-      facts.textContent = `Running total: ${runningTotal} gems. ${trayCount(remaining)} still uncounted.`
+      const groupCount = build.groups.length
+      facts.textContent = groupCount
+        ? `${groupCount} ${groupCount === 1 ? 'group' : 'groups'} built. ${trayCount(remaining)} left to group. Count the gems in each group and add the amounts.`
+        : 'Build a group of trays you can count, then make another group.'
       addGroup.disabled = build.pending.length === 0
       addGroup.textContent = build.pending.length ? `Add ${trayCount(build.pending.length)}` : 'Add group'
       undoGroup.disabled = !build.groups.length
     } else if (isGap) {
-      facts.textContent = selected
-        ? `Your known fact is ${selected} × ${GEMS_PER_TRAY} = ${selected * GEMS_PER_TRAY}. ${trayCount(remaining)} left to add.`
-        : `All ${trays} trays are left to count. Choose a known fact to start.`
+      facts.textContent = !selected ? 'Choose a smaller group of trays to start.'
+        : gapChecked ? `${selected} × ${GEMS_PER_TRAY} = ${work.gapSubtotal}. Now work out the gems in the ${trayCount(remaining)} left and add them.`
+          : 'Work out the gems in your chosen trays.'
     } else {
       facts.textContent = 'Start at tray 1. Use the gems left in each tray before moving to the next.'
       updateRegrouping()
     }
-    subtotalField.hidden = !isKnown || !selected
+    subtotalField.hidden = !isKnown || !selected || !remaining
+    gapForm.hidden = !readingGap || !selected || gapChecked
+    gapLabel.textContent = `${selected} × ${GEMS_PER_TRAY} =`
+    goToGapGrid.hidden = !readingGap
+    goToGapGrid.textContent = !selected ? 'Choose trays on the gem grid'
+      : gapChecked ? 'See the remaining trays' : 'See the chosen trays'
+    if (answerForm) answerForm.hidden = readingGap && !gapChecked
     groupActions.hidden = !isSteps
     if (isKnown && subtotal.value !== String(known.subtotal ?? '')) subtotal.value = known.subtotal ?? ''
     showSubtotalStatus()
@@ -270,13 +306,19 @@ function wireBatch(batch, state) {
     if (level) {
       const clue = {
         known: 'Choose a group you can count. How many trays are outside it?',
-        steps: 'Try a small group, such as two trays. Add it and see how many trays are still uncounted.',
+        steps: 'Try a small group, such as two trays. Work out its gems before grouping more trays.',
         gap: `Try a group of ${trays - 1} trays. How many more trays make ${trays}?`,
         tens: 'The first tray has 8 gems. How many from tray 2 will fill the first row of 10?',
       }[state.method]
+      const nextClue = {
+        known: 'Multiply the trays you chose by the gems in each tray. Do the same for the trays outside your group, then add.',
+        steps: 'Count each marked group separately. Include any ungrouped trays before adding the amounts.',
+        gap: 'Multiply the trays you chose by the gems per tray. Once you check that subtotal, count the trays left and add their gems.',
+        tens: 'Count the filled rows in tens. Then count the gems still in the trays one at a time.',
+      }[state.method]
       hint.innerHTML = `<div class="hint-content">
         <p><a href="#${isTens ? 'regrouping-grid' : 'gem-grid'}">Look at the grid.</a> ${clue}</p>
-        ${level === 2 ? `<p>${getExample(trays, state.method, work).facts.join(' · ')}</p>` : ''}
+        ${level === 2 ? `<p>${nextClue}</p>` : ''}
       </div>`
     } else {
       hint.innerHTML = ''
@@ -288,20 +330,17 @@ function wireBatch(batch, state) {
   function updateRegrouping() {
     const { tens } = work
     const { rows, remaining } = getRegrouping(trays, tens)
-    const ones = totalGems - tens * GEMS_PER_TEN
     const complete = tens === maxTens
     fillTen.textContent = complete ? 'All rows filled' : tens ? 'Fill the next row of 10' : 'Fill the first row of 10'
     fillTen.setAttribute('aria-disabled', String(complete))
-    const firstMove = tens === 1 ? '8 gems moved from tray 1 and 2 from tray 2. Tray 2 has 6 left. ' : ''
-    const looseGems = complete ? `${ones} ones` : `${ones} gems still in trays`
-    const summary = `${firstMove}${tens} ${tens === 1 ? 'ten' : 'tens'} and ${looseGems}.`
+    const summary = tens ? `${tens} ${tens === 1 ? 'row' : 'rows'} of 10 filled.` : 'No rows filled yet.'
     if (regroupingStatus.textContent !== summary) regroupingStatus.textContent = summary
     tensRows.innerHTML = rows.length
       ? rows.map((gems, index) =>
-          regroupingRow(gems, GEMS_PER_TEN, index + 1, `Row ${index + 1}, 10 gems`)).join('')
-      : regroupingRow([], GEMS_PER_TEN, 1, 'Row 1, empty')
+          regroupingRow(gems, GEMS_PER_TEN, index + 1, true)).join('')
+      : regroupingRow([], GEMS_PER_TEN, 1, true)
     remainingTrays.innerHTML = remaining.map((gems, index) =>
-      regroupingRow(gems, GEMS_PER_TRAY, index + 1, `Tray ${index + 1}, ${gems.length} gems left`)).join('')
+      regroupingRow(gems, GEMS_PER_TRAY, index + 1, false)).join('')
   }
 
   function saveWork() {
@@ -327,6 +366,9 @@ function wireBatch(batch, state) {
     const tray = Number(row.dataset.tray)
     if (state.method === 'gap') {
       work.gap = tray === work.gap ? 0 : tray
+      work.gapSubtotal = null
+      gapInput.value = ''
+      clearGapStatus()
     } else {
       const selection = state.method === 'known' ? known.selected : build.pending
       const index = selection.indexOf(tray)
@@ -341,6 +383,31 @@ function wireBatch(batch, state) {
     known.subtotal = subtotal.validity.valid && Number.isSafeInteger(value) ? value : null
     showSubtotalStatus()
     saveProgress()
+  })
+  gapVisual.addEventListener('click', () => {
+    gapHelp = !gapHelp
+    updateWork()
+  })
+  function clearGapStatus() {
+    gapStatus.textContent = ''
+    gapInput.removeAttribute('aria-invalid')
+  }
+  gapInput.addEventListener('input', clearGapStatus)
+  gapForm.addEventListener('submit', event => {
+    event.preventDefault()
+    if (gapForm.hidden) return
+    const result = checkAnswer(work.gap, gapInput.valueAsNumber)
+    if (result === 'correct') {
+      work.gapSubtotal = gapInput.valueAsNumber
+      gapHelp = false
+      saveWork()
+      goToGapGrid.focus()
+      return
+    }
+    gapStatus.textContent = result === 'invalid' ? 'Enter a whole number of gems.'
+      : 'Try again. You can show the gems in your chosen trays for help.'
+    gapInput.setAttribute('aria-invalid', 'true')
+    gapInput.focus()
   })
   addGroup.addEventListener('click', () => {
     build.groups.push(build.pending)
@@ -377,8 +444,9 @@ function wireBatch(batch, state) {
   const answer = document.querySelector('#answer')
   const answerStatus = document.querySelector('#answer-status')
   answer.addEventListener('input', () => { answerStatus.textContent = '' })
-  document.querySelector('#answer-form').addEventListener('submit', event => {
+  answerForm.addEventListener('submit', event => {
     event.preventDefault()
+    if (answerForm.hidden) return
     const result = checkAnswer(trays, answer.valueAsNumber)
     if (result === 'correct') {
       awardGem(batch.id)

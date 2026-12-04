@@ -130,6 +130,7 @@ function renderQuestion(focusQuestion = false) {
     input.removeAttribute('aria-invalid')
     feedback.textContent = ''
     check.hidden = false
+    review.open = false
     reviewLabel.textContent = 'See worked solutions'
     input.focus()
     retry.hidden = true

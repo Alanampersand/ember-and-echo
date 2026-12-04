@@ -18,7 +18,7 @@ export function trayModelMarkup() {
       </div>`).join('')}
     </div>
     <div class="tray-model-facts" data-tray-facts hidden>
-      <h3 tabindex="-1">Write the totals as equations</h3>
+      <h3 tabindex="-1">Worked example with eight gems per tray</h3>
       <p>Five trays <strong>5 × ${GEMS_PER_TRAY} = ${5 * GEMS_PER_TRAY}</strong></p>
       <p>Ten trays <strong>10 × ${GEMS_PER_TRAY} = ${10 * GEMS_PER_TRAY}</strong></p>
       <p>Double ${5 * GEMS_PER_TRAY} to get ${10 * GEMS_PER_TRAY}.</p>
@@ -38,7 +38,7 @@ export function mountTrayModel(container, onFacts = () => {}) {
     if (double.hidden) {
       double.hidden = false
       heading.textContent = 'Double to ten trays'
-      next.textContent = 'See the equations'
+      next.textContent = 'See the worked equations'
       heading.focus()
       return
     }
