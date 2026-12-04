@@ -110,6 +110,9 @@ import(numberBonds ? './number-bonds-questions.mjs' : './practice-questions.mjs'
       const input = get('#practice-answer')
       const review = get('#practice-review')
       const hintPanel = get('#practice-hint')
+      const next = get('#practice-next')
+      const nextPosition = () => `${next.offsetLeft},${next.offsetTop}`
+      const initialPosition = nextPosition()
       assert(get('#practice-question').innerText === prompt && input.labels[0].innerText === unit, `${id}: prompt or label mismatch`)
       assert(!review.open && !hintPanel.open && input.value === '', `${id}: support or answer appears by default`)
       assert(!get('#practice-stage').innerText.includes(hint), `${id}: closed hint text is visible`)
@@ -118,11 +121,20 @@ import(numberBonds ? './number-bonds-questions.mjs' : './practice-questions.mjs'
       input.value = answer + 1
       input.form.requestSubmit()
       assert(input.getAttribute('aria-invalid') === 'true' && !review.open, `${id}: wrong attempt exposes solution`)
+      assert(nextPosition() === initialPosition, `${id}: wrong feedback moves Next question`)
       get('#practice-review summary').click()
       assert(review.open, `${id}: explicit solution should open`)
       get('#practice-retry').click()
       assert(!review.open && input.value === '' && document.activeElement === input, `${id}: retry leaves a solution open`)
-      get('#practice-next').click()
+      input.value = answer
+      input.form.requestSubmit()
+      assert(input.readOnly && input.valueAsNumber === answer && get('#practice-answer-status').innerText === 'Correct!',
+        `${id}: checking should show the correct answer and feedback`)
+      assert(!review.open && review.querySelector('summary').innerText === 'Explore another way',
+        `${id}: worked methods should stay optional after checking`)
+      assert(nextPosition() === initialPosition && !next.disabled && document.activeElement === next,
+        `${id}: Next question should stay in place and receive focus`)
+      next.click()
       checked += 1
     }
   }
