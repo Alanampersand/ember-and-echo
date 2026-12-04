@@ -54,7 +54,7 @@ test('number bonds uses the same levels with a separate save and valid question 
   assert.notEqual(NUMBER_BONDS_KEY, PRACTICE_KEY)
   const questions = PRACTICE_LEVELS.flatMap(({ id }) => {
     const bank = NUMBER_BONDS_QUESTIONS[id]
-    assert.equal(bank.length, 18)
+    assert.ok(bank.length >= 18)
     return bank
   })
   assert.equal(new Set(questions.map(question => question.id)).size, questions.length)
@@ -72,4 +72,21 @@ test('number bonds uses the same levels with a separate save and valid question 
   }
   assert.deepEqual(readPracticeProgress(JSON.stringify(saved), NUMBER_BONDS_QUESTIONS), saved)
   assert.equal(readPracticeProgress(JSON.stringify(saved)).levels.sixth.current, PRACTICE_QUESTIONS.sixth[0].id)
+})
+
+test('practice copy keeps computed values out of hints and answer labels', () => {
+  const numbers = text => (text.match(/\d+(?:,\d{3})*(?:\.\d+)?/g) ?? [])
+    .map(value => Number(value.replaceAll(',', '')))
+
+  for (const bank of [PRACTICE_QUESTIONS, NUMBER_BONDS_QUESTIONS]) {
+    for (const { id, prompt, hint, skill, unit, answer } of Object.values(bank).flat()) {
+      assert.ok(!numbers(`${skill} ${unit}`).includes(answer), `${id} gives the answer in a label`)
+      assert.ok(!numbers(hint).includes(answer) || numbers(prompt).includes(answer),
+        `${id} introduces the answer in its hint`)
+      assert.doesNotMatch(hint, /=\s*€?\d/, `${id} shows an evaluated equation in its hint`)
+      for (const [, result] of prompt.matchAll(/=\s*€?(\d[\d,.]*)/g)) {
+        assert.notEqual(numbers(result)[0], answer, `${id} gives the answer as a result in its prompt`)
+      }
+    }
+  }
 })

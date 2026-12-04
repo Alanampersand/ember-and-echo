@@ -10,7 +10,7 @@ test('missing or unreadable progress opens the first batch', () => {
     assert.deepEqual(progress.batches[0], {
       method: 'known',
       hints: { known: 0, steps: 0, gap: 0, tens: 0 },
-      work: { known: { selected: [], subtotal: null }, steps: { groups: [], pending: [] }, gap: 0, tens: 0 },
+      work: { known: { selected: [], subtotal: null }, steps: { groups: [], pending: [] }, gap: 0, gapSubtotal: null, tens: 0 },
       outcome: null,
     })
   }
@@ -65,6 +65,7 @@ test('independent work and hints for each method survive reload', () => {
       known: { selected: [2, 4, 5, 7], subtotal: 32 },
       steps: { groups: [[1, 2], [5, 6]], pending: [4] },
       gap: 6,
+      gapSubtotal: null,
       tens: 3,
     },
     outcome: null,
@@ -89,8 +90,25 @@ test('saved trays must be within the batch and can belong to only one group', ()
     known: { selected: [2], subtotal: null },
     steps: { groups: [[1, 2], [3]], pending: [4, 7] },
     gap: 0,
+    gapSubtotal: null,
     tens: 0,
   })
+})
+
+test('gap restores a legacy selection and only accepts a checked subtotal for that selection', () => {
+  for (const [gap, gapSubtotal, expected] of [
+    [5, undefined, null],
+    [5, 40, 40],
+    [6, 40, null],
+    [0, 0, null],
+    [7, 56, null],
+  ]) {
+    const raw = JSON.stringify({ batches: [{ method: 'gap', work: { gap, gapSubtotal } }] })
+    const progress = readProgress(raw)
+    assert.equal(progress.batches[0].work.gap, gap < 7 ? gap : 0)
+    assert.equal(progress.batches[0].work.gapSubtotal, expected)
+    assert.deepEqual(readProgress(JSON.stringify(progress)), progress)
+  }
 })
 
 test('tens progress restores the chosen method and respects each batch size', () => {

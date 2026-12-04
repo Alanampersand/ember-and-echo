@@ -8,11 +8,11 @@ const lessons = {
     explanation: 'A number bond shows how two parts make a whole. Add the parts to find the whole, or subtract a known part to find the missing part.',
     examples: [
       {
-        title: 'Find the missing part of 10',
+        title: 'Find the missing part of 8',
         level: 'Build the idea',
-        visual: `<div class="lesson-ten-frame">${frameCell.repeat(10)}</div>`,
-        equation: '7 + 3 = 10',
-        explanation: 'Start with seven gold gems. Three purple gems fill the empty spaces in the ten-frame. The same bond gives 10 − 7 = 3.',
+        visual: `<div class="lesson-ten-frame">${frameCell.repeat(8)}<span></span><span></span></div>`,
+        equation: '6 + 2 = 8',
+        explanation: 'Start with six gold gems. Add purple gems until there are eight gems altogether. The same bond gives 8 − 6 = 2.',
       },
       {
         title: 'Work out change',
@@ -38,21 +38,21 @@ const lessons = {
       {
         title: 'Read equal groups both ways',
         level: 'Build the idea',
-        visual: `<div class="lesson-array">${arrayRow.repeat(3)}</div>`,
-        equation: '3 × 4 = 12 and 12 ÷ 3 = 4',
-        explanation: 'Three rows of four gems make twelve. Share those same twelve gems across three rows and you have four in each row.',
+        visual: `<div class="lesson-array">${arrayRow.repeat(2)}</div>`,
+        equation: '2 × 4 = 8 and 8 ÷ 2 = 4',
+        explanation: 'Two rows of four gems make eight. Share those same eight gems across two rows and you have four in each row.',
       },
       {
         title: 'Split a larger product',
         level: 'Sixth Class application',
-        visual: `<div class="lesson-product"><span>10 × 6</span><span>4 × 6</span></div>`,
-        equation: '14 × 6 = 60 + 24 = 84',
-        explanation: 'Split fourteen groups into ten groups and four groups. Find the two smaller products and add them to get 84.',
+        visual: `<div class="lesson-product"><span>10 × 6</span><span>6 × 6</span></div>`,
+        equation: '16 × 6 = 60 + 36 = 96',
+        explanation: 'Split sixteen groups into ten groups and six groups. Find the two smaller products and add them to get 96.',
       },
     ],
     methods: [
       'Draw equal groups or use an array to see a multiplication fact and its related division facts.',
-      'Split a larger number into parts you know, or start with a nearby fact and adjust. For 14 × 6, you could also take 6 away from 15 × 6.',
+      'Split a larger number into parts you know, or start with a nearby fact and adjust. For 16 × 6, you could also add 6 to 15 × 6.',
     ],
   },
 }

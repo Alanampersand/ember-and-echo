@@ -27,7 +27,9 @@ function readWork(work, trays) {
   const groups = Array.isArray(work?.steps?.groups)
     ? work.steps.groups.map(group => readTrays(group, trays, used)).filter(group => group.length)
     : []
-  const gap = work?.gap
+  const savedGap = work?.gap
+  const gap = Number.isInteger(savedGap) && savedGap > 0 && savedGap < trays ? savedGap : 0
+  const gapSubtotal = work?.gapSubtotal
   const tens = work?.tens
 
   return {
@@ -36,7 +38,8 @@ function readWork(work, trays) {
       subtotal: selected.length && Number.isSafeInteger(subtotal) && subtotal >= 0 ? subtotal : null,
     },
     steps: { groups, pending: readTrays(work?.steps?.pending, trays, used) },
-    gap: Number.isInteger(gap) && gap > 0 && gap < trays ? gap : 0,
+    gap,
+    gapSubtotal: gap && gapSubtotal === gap * GEMS_PER_TRAY ? gapSubtotal : null,
     tens: Number.isInteger(tens) && tens > 0 && tens <= Math.floor(trays * GEMS_PER_TRAY / GEMS_PER_TEN) ? tens : 0,
   }
 }

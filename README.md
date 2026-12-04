@@ -1,6 +1,6 @@
 # Ember & Echo
 
-The Gem Forge is a browser maths quest for Sixth Class. Help Cinder relight the forge by counting equal groups of gems. Start by selecting trays you already know how to count. On the same batch, you can try building a running total, starting from a smaller known fact and filling the gap, or regrouping the gems into tens. Hints and worked examples are available throughout, with unlimited tries at the player’s own pace.
+The Gem Forge is a browser maths quest for Sixth Class. Help Cinder relight the forge by counting equal groups of gems. Start by selecting trays you already know how to count. On the same batch, you can make smaller groups and add their totals, start from a smaller known fact and fill the gap, or regroup the gems into tens. Hints and worked examples are available throughout, with unlimited tries at the player’s own pace.
 
 The quest supports the NCCA *Primary Mathematics Curriculum*, Stage 4 Number → Sets and operations (printed p. 22). The outcome is to “build on, select and use a range of operation strategies.”
 
@@ -20,7 +20,7 @@ The quest saves your current puzzle, chosen methods, tray selections and subtota
 
 Open the optional side quest above the first batch to explore five trays, double them to ten, and then see the equations. Try the same idea on a batch with six gems per tray. The side quest starts fresh each time you open it.
 
-In the main puzzles, open **5 and 10 trays · Visual hint** to count the batch from five or ten. Work through the seven-tray example, then choose which trays to move in the nine-tray batch. Use **Count one tray at a time** to see the running total after each move. The hint starts fresh each time you open it.
+In the main puzzles, open **5 and 10 trays · Visual hint** to count the batch from five or ten. Move trays, count the gems you moved and check your subtotal. Choose **See worked equation** to reveal the full calculation. The hint starts fresh each time you open it.
 
 ## Multiplication & Division practice
 
@@ -31,6 +31,15 @@ In the main puzzles, open **5 and 10 trays · Visual hint** to count the batch f
 Each level has 18 questions. **Try again** clears the current answer and result. **Next question** moves on, and the bank starts over after the last question. After a correct answer, **Explore another way** shows two worked methods and, for questions with a gem array, lets you split and turn the array.
 
 The browser saves the selected level, each level’s current question and correct results. Practice has its own save, separate from quest progress and feedback.
+
+## Review questions before adding them
+
+1. Write down what the learner must work out. Include the final answer and any subtotals the exercise asks them to find. Mark the facts supplied by the prompt and check whether they accidentally give away the answer, including through an equivalent fact or a result that can simply be copied.
+2. Keep visual structure such as trays, rows, number lines and given operands. Show a learner-entered subtotal after it has been checked. Keep computed results and fully labeled solution diagrams behind an explicit worked explanation. Use different numbers in stand-alone lessons when their examples would solve a practice item.
+3. Check the first view, selections and intermediate steps, optional hints, accessible names and status messages, wrong attempts, retries and resumed work. A hint can suggest a strategy or show what to count while leaving the learner to perform the calculation.
+4. Add a larger batch of questions only after each item passes this review and each new shared path has been exercised in the browser. Run `node --test tests/practice.test.mjs` to catch simple numeric leaks in bank copy. Review equivalent facts, written-out numbers and answers that can be read directly from a label or diagram.
+
+With the game running locally and `agent-browser` installed, run `bash tests/pre-answer.browser.sh` to exercise the Forge, side quest and both practice banks.
 
 ## Number Bonds and topic lessons
 
