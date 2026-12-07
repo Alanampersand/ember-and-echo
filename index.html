@@ -6,6 +6,8 @@
   <meta name="description" content="Play maths quests with Cinder and practise at your own pace in Ember &amp; Echo.">
   <title>Ember &amp; Echo · Maths adventures</title>
   <link rel="stylesheet" href="styles.css">
+  <script type="module" src="game-audio.mjs"></script>
+  <script type="module" src="forge-scene.mjs"></script>
   <script type="module" src="game-progress.mjs"></script>
   <script type="module" src="feedback-panel.mjs"></script>
   <script>
@@ -29,10 +31,18 @@
   </header>
   <main id="main" class="shell" tabindex="-1">
     <section class="hero" aria-labelledby="title">
-      <img src="assets/forge-dragon.webp" alt="Cinder and Tern sort glowing gems on a ledge above the Lantern Reach." width="840" height="460">
+      <div class="forge-scene">
+        <img class="forge-backdrop" src="assets/forge-ledge.webp" alt="Cinder and Tern sort glowing gems on a ledge above the Lantern Reach." width="840" height="460">
+        <img class="forge-sprite cinder-sprite" src="assets/forge-cinder.webp" alt="">
+        <img class="forge-sprite tern-sprite" src="assets/forge-tern.webp" alt="">
+        <img class="forge-sprite gem-sprite" src="assets/forge-gem.webp" alt="">
+        <button class="forge-touch cinder-touch" type="button" data-forge-action="cinder" aria-label="Greet Cinder"><span aria-hidden="true">✦</span></button>
+        <button class="forge-touch tern-touch" type="button" data-forge-action="tern" aria-label="Greet Tern"><span aria-hidden="true">✦</span></button>
+        <button class="forge-touch gem-touch" type="button" data-forge-action="gem" aria-label="Tap the decorative gem tray"><span aria-hidden="true">✦</span></button>
+      </div>
       <div class="hero-copy">
         <p class="kicker">A maths adventure</p>
-        <h1 id="title">Ember &amp; Echo</h1>
+        <h1 id="title"><button class="hero-name" type="button" data-sound="ember">Ember</button> &amp; <button class="hero-name" type="button" data-sound="echo">Echo</button></h1>
         <p>Join Cinder the dragon, solve maths puzzles and practise at your own pace. Your first quest takes you to the Gem Forge.</p>
       </div>
     </section>
@@ -92,6 +102,15 @@
 
     <section id="help-settings" class="panel help-settings" aria-labelledby="help-settings-title" tabindex="-1">
       <h2 id="help-settings-title">Help &amp; settings</h2>
+      <section class="audio-settings" aria-labelledby="audio-title" hidden>
+        <h3 id="audio-title">Audio</h3>
+        <div class="audio-controls">
+          <button class="audio-toggle" type="button" aria-pressed="false" data-audio-setting="music">Background music <span aria-hidden="true"></span></button>
+          <button class="audio-toggle" type="button" aria-pressed="false" data-audio-setting="effects">Sound effects <span aria-hidden="true"></span></button>
+        </div>
+        <p>Music starts when you interact with a page. Turn on sound effects to hear Ember and Echo. Your choices are saved in this browser.</p>
+        <p class="status" id="audio-status" role="status"></p>
+      </section>
       <button class="text-button" id="open-milestones" type="button" aria-haspopup="dialog" hidden>For an adult · Set Gem milestones</button>
       <section id="feedback" class="feedback" aria-labelledby="feedback-title" tabindex="-1">
         <div class="feedback-heading">
