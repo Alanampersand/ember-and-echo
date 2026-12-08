@@ -1,5 +1,5 @@
-import { resetGemScore, withGemRecoveryLock } from './gem-score.mjs'
-import { clearGameProgress, setupProgressReset } from './progress-reset.mjs'
+import { resetGemScore, withGemRecoveryLock } from './gem-score.mjs?v=lost-gem'
+import { clearGameProgress, setupProgressReset } from './progress-reset.mjs?v=lost-gem'
 
 const restart = document.querySelector('#restart-game')
 const status = document.querySelector('#game-progress-status')

@@ -1,7 +1,7 @@
-import { playDragonEffect } from './game-audio.mjs'
-import { createGemMaze } from './gem-maze.mjs'
-import { dropGem, getGemRecovery, recoverGem } from './gem-score.mjs'
-import { TREASURE_GEMS } from './gems.mjs'
+import { playDragonEffect, playGemClink } from './game-audio.mjs?v=forge-clink'
+import { createGemMaze } from './gem-maze.mjs?v=lost-gem'
+import { dropGem, getGemRecovery, recoverGem } from './gem-score.mjs?v=lost-gem'
+import { TREASURE_GEMS } from './gems.mjs?v=lost-gem'
 
 const pendingClue = 'Oh no! One Gem fell out of the bowl. Look for its glow at the bottom of the page.'
 
@@ -145,12 +145,15 @@ export function setupLostGem(reducedMotion) {
   window.addEventListener('resize', () => stopFlight?.())
   render()
 
-  return event => {
-    if (state === 'recovered') return false
+  return (event, bounce) => {
     if (state === 'pending' || dropping) return true
-    presses = Math.min(presses + 1, 5)
-    if (presses < 5) return false
-    void tryDrop(event)
-    return true
+    presses = state === 'recovered' ? presses % 4 + 1 : Math.min(presses + 1, 5)
+    if (presses === 5) {
+      void tryDrop(event)
+      return true
+    }
+    bounce?.(presses)
+    playGemClink(event)
+    return false
   }
 }
