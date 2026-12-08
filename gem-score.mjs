@@ -1,4 +1,4 @@
-import { createGemStore, GEM_PREFIX, GEM_RECOVERY_KEY, isMilestone, MILESTONES_KEY, REWARD_LABEL_LIMIT } from './gems.mjs'
+import { createGemStore, GEM_PREFIX, GEM_RECOVERY_KEY, isMilestone, MILESTONES_KEY, REWARD_LABEL_LIMIT } from './gems.mjs?v=lost-gem'
 
 const store = createGemStore(() => window.localStorage)
 const panel = document.querySelector('#gem-score')

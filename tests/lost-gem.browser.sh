@@ -20,10 +20,16 @@ window.maze = document.querySelector('#gem-maze')
 window.board = document.querySelector('#gem-maze-board')
 window.cell = () => [...board.children].findIndex(cell => cell.querySelector('img[src$="forge-ember.webp"]'))
 window.effects = []
+window.reactions = []
 const start = AudioBufferSourceNode.prototype.start
 AudioBufferSourceNode.prototype.start = function () {
   effects.push(this.buffer.duration)
   return start.call(this)
+}
+const animate = Element.prototype.animate
+Element.prototype.animate = function (frames, options) {
+  if (this.matches('.forge-sprite')) reactions.push({ sprite: this.classList[1], frames })
+  return animate.call(this, frames, options)
 }
 JS
 }
@@ -40,9 +46,24 @@ guide() {
 agent-browser open "$base_url/"
 agent-browser set viewport 1440 900
 helpers
+agent-browser focus '[data-forge-action="ember"]'
+agent-browser press Enter
+agent-browser press Tab
+agent-browser press Space
+agent-browser press Tab
+agent-browser press Enter
+agent-browser eval "assert(reactions.map(({ sprite }) => sprite).join() === 'ember-sprite,echo-sprite,gem-sprite' && effects.join() === '1.08,0.56,0.16', 'Keyboard activation should move each sprite and play its own sound')"
+agent-browser click '[data-audio-setting="effects"]'
+agent-browser eval 'effects.length = 0; reactions.length = 0'
+for action in ember echo gem; do agent-browser click "[data-forge-action=$action]"; done
+agent-browser eval "assert(reactions.map(({ sprite }) => sprite).join() === 'ember-sprite,echo-sprite,gem-sprite' && !effects.length, 'Turning effects off should mute all three sounds and keep the motion')"
+agent-browser click '[data-audio-setting="effects"]'
+agent-browser eval 'window.scrollTo({ top: 0, behavior: "instant" })'
+agent-browser reload
+helpers
 for _ in {1..5}; do agent-browser click "$bowl"; done
 agent-browser wait --text 'The bowl is empty'
-agent-browser eval "assert(score() === '0 Gems' && landing.hidden && !effects.length, 'An empty bowl started a quest')"
+agent-browser eval "assert(score() === '0 Gems' && landing.hidden && effects.join() === '0.16,0.16,0.16,0.16', 'An empty bowl started a quest or played an extra clink')"
 
 agent-browser eval "localStorage.setItem('ember-and-echo:gems:earned:test-earned', '1')"
 agent-browser reload
@@ -51,12 +72,13 @@ for _ in {1..4}; do
   agent-browser click "$bowl"
   agent-browser eval "assert(score() === '1 Gem' && landing.hidden, 'A Gem fell before press five'); assert(document.querySelector('.gem-sprite').getAnimations().length === 1, 'The bowl Gem did not bounce')"
 done
+agent-browser eval "assert(new Set(reactions.map(({ frames }) => frames[1].transform)).size === 4 && new Set(reactions.map(({ frames }) => frames[3].transform)).size === 4, 'The first four Gem bounces should vary their launch and landing')"
 agent-browser click "$bowl"
 agent-browser wait --text 'One Gem fell out'
-agent-browser eval "assert(score() === '0 Gems' && scrollY === 0, 'Drop should deduct one Gem without scrolling'); assert(document.querySelector('.gem-drop-flight'), 'The Gem did not roll'); assert([...document.querySelectorAll('.ember-sprite, .echo-sprite, .home-overview .subject-card')].every(element => element.getAnimations().length), 'Missing dragon or card reaction'); assert(effects.length === 1 && Math.abs(effects[0] - 0.64) < 0.01, 'The drop should play one soft distressed sound')"
+agent-browser eval "assert(score() === '0 Gems' && scrollY === 0, 'Drop should deduct one Gem without scrolling'); assert(document.querySelector('.gem-drop-flight'), 'The Gem did not roll'); assert([...document.querySelectorAll('.ember-sprite, .echo-sprite, .home-overview .subject-card')].every(element => element.getAnimations().length), 'Missing dragon or card reaction'); assert(effects.join() === '0.16,0.16,0.16,0.16,0.64', 'The fifth press should play the distressed sound after four clinks')"
 agent-browser click "$bowl"
 agent-browser wait --fn "!document.querySelector('.gem-drop-flight')"
-agent-browser eval "assert(score() === '0 Gems' && effects.length === 1 && landing.getBoundingClientRect().top > innerHeight, 'Repeat tap changed the drop or the target is already visible')"
+agent-browser eval "assert(score() === '0 Gems' && effects.length === 5 && landing.getBoundingClientRect().top > innerHeight, 'Repeat tap changed the drop or the target is already visible')"
 
 agent-browser open "$base_url/number-bonds.html"
 agent-browser eval "if (document.querySelector('[data-gem-total]').textContent !== '0 Gems') throw Error('Activity score lost the deduction')"
@@ -83,6 +105,9 @@ for key in Right Right Down Down Right Right Up Up Right Right; do agent-browser
 agent-browser wait --text 'Maze complete!'
 agent-browser eval "assert(score() === '6 Gems' && !document.querySelector('#gem-maze-bonus').textContent, 'Replay must not add Gems')"
 agent-browser press Escape
+agent-browser scrollintoview "$bowl"
+for _ in {1..5}; do agent-browser click "$bowl"; done
+agent-browser eval "assert(score() === '6 Gems' && !document.querySelector('.gem-drop-flight') && effects.length === 5, 'The recovered bowl should keep clinking without deducting another Gem')"
 
 agent-browser click '#restart-game'
 agent-browser click 'dialog[open] [value="reset"]'
@@ -90,12 +115,20 @@ agent-browser wait --text 'All game progress was cleared'
 agent-browser eval "assert(score() === '0 Gems' && landing.hidden, 'Restart should clear the treasure and completed maze')"
 export AGENT_BROWSER_SESSION="lost-gem-mobile-$$"
 agent-browser open "$base_url/"
-agent-browser eval "localStorage.setItem('ember-and-echo:gems:earned:test-earned', '1'); localStorage.setItem('ember-and-echo:audio:effects', 'off')"
 agent-browser set device 'iPhone 12'
+agent-browser reload
+helpers
+for action in ember echo gem; do agent-browser tap "[data-forge-action=$action]"; done
+agent-browser eval "assert(reactions.map(({ sprite }) => sprite).join() === 'ember-sprite,echo-sprite,gem-sprite' && reactions.every(({ frames }) => frames.some(frame => frame.transform !== 'none')) && effects.join() === '1.08,0.56,0.16', 'Touch should move all three sprites and play their sounds')"
+
+agent-browser eval "localStorage.setItem('ember-and-echo:gems:earned:test-earned', '1'); localStorage.setItem('ember-and-echo:audio:effects', 'off')"
 agent-browser set media dark reduced-motion
 agent-browser reload
 helpers
-for _ in {1..5}; do agent-browser tap "$bowl"; done
+for action in ember echo; do agent-browser tap "[data-forge-action=$action]"; done
+agent-browser tap "$bowl"
+agent-browser eval "assert(reactions.map(({ sprite }) => sprite).join() === 'ember-sprite,echo-sprite,gem-sprite' && reactions.every(({ frames }) => frames.every(frame => frame.filter && !frame.transform)) && !effects.length, 'Reduced-motion touch should give all three controls quiet, stationary feedback')"
+for _ in {2..5}; do agent-browser tap "$bowl"; done
 agent-browser wait --text 'One Gem fell out'
 agent-browser eval "assert(score() === '0 Gems' && scrollY === 0 && !landing.hidden && !document.querySelector('.gem-drop-flight') && !effects.length, 'Reduced-motion touch drop should leave a stationary target and respect muted effects')"
 agent-browser tap "$target"

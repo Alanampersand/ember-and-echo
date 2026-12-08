@@ -1,4 +1,4 @@
-import { TREASURE_GEMS } from './gems.mjs'
+import { TREASURE_GEMS } from './gems.mjs?v=lost-gem'
 
 const maze = [
   'S..#..G',

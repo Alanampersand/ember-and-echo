@@ -1,4 +1,4 @@
-import { GEM_PREFIX, GEM_RECOVERY_KEY } from './gems.mjs'
+import { GEM_PREFIX, GEM_RECOVERY_KEY } from './gems.mjs?v=lost-gem'
 import { NUMBER_BONDS_KEY } from './number-bonds-questions.mjs'
 import { PRACTICE_KEY } from './practice-progress.mjs'
 import { PROGRESS_KEY } from './progress.mjs'
