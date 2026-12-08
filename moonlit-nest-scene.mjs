@@ -1,5 +1,6 @@
 const swatInterval = 60_000
 const nextDragonKey = 'ember-and-echo:nest:next-dragon'
+const echoTailRest = 'M552 454C602 459 667 441 688 421C701 409 709 394 703 382C721 388 728 406 711 429C687 463 607 483 552 470Q541 466 552 454Z'
 
 export const nestArtwork = `
   <div class="nest-scene">
@@ -51,8 +52,10 @@ export const nestArtwork = `
 
       <path fill="#51434a" d="M263 454C281 420 682 414 747 453 781 479 603 484 513 484S233 480 263 454Z"/>
       <g stroke="#54394b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-        <path fill="#9d6269" d="M322 366 339 343 338 309 369 321 373 282 399 299 418 261 438 286 467 268 471 289 510 286 486 332Z"/>
-        <path fill="url(#nest-ember)" d="M269 421C270 389 292 365 321 357 343 349 355 307 411 293 474 277 523 299 550 327 576 354 590 386 570 422 548 457 466 463 381 463 321 463 270 453 269 421Z"/>
+        <g class="nest-ember-breath">
+          <path fill="#9d6269" d="M322 366 339 343 338 309 369 321 373 282 399 299 418 261 438 286 467 268 471 289 510 286 486 332Z"/>
+          <path fill="url(#nest-ember)" d="M269 421C270 389 292 365 321 357 343 349 355 307 411 293 474 277 523 299 550 327 576 354 590 386 570 422 548 457 466 463 381 463 321 463 270 453 269 421Z"/>
+        </g>
         <path fill="#bf8277" d="M442 442C444 420 470 410 485 418 494 422 499 432 497 439 481 444 452 450 442 442Z"/>
         <g class="nest-ember-tail">
           <path fill="url(#nest-ember)" d="M516 434C469 444 360 476 270 443 285 479 385 488 472 465 495 459 510 449 516 434Z"/>
@@ -72,10 +75,8 @@ export const nestArtwork = `
           <path fill="#637893" d="M548 407Q563 369 597 354Q639 335 668 362Q636 359 626 393Q606 379 597 410Q579 401 566 419Z"/>
           <path fill="none" stroke="#95aec5" stroke-width="2" d="M561 405Q597 362 653 359Q618 369 601 392"/>
         </g>
-        <g class="nest-echo-tail">
-          <path fill="url(#nest-echo)" d="M679 422Q671 407 688 399C725 386 745 411 732 435 711 475 610 488 549 467 609 467 677 452 696 432Q704 421 679 422Z"/>
-          <path fill="none" stroke="#94b8ce" stroke-width="2.5" d="M576 470C624 474 705 451 710 425"/>
-        </g>
+        <path class="nest-echo-tail" fill="url(#nest-echo)" d="${echoTailRest}" style="--echo-tail-rest: path('${echoTailRest}')"/>
+        <path fill="none" stroke="#94b8ce" stroke-width="2.5" d="M571 468C614 470 669 454 691 435"/>
         <path fill="#a7b6cf" d="M479 414Q469 403 470 383Q488 384 498 405ZM497 408Q499 393 511 381Q524 392 527 411Z"/>
         <path fill="url(#nest-echo)" d="M457 429Q462 422 476 422C490 402 518 398 535 412 555 427 555 449 537 457 519 465 470 459 460 447Q453 439 457 429Z"/>
         <path fill="#9abacc" stroke="none" d="M458 437Q474 434 485 444L483 455Q465 451 461 446Z"/>
@@ -98,7 +99,7 @@ export const nestArtwork = `
         <path class="nest-grass nest-grass-small" d="M171 495l11-19m-5 9 16-5"/>
       </g>
       <g class="nest-swat nest-swat-ember" transform="translate(303 409)"><use class="nest-fly" href="#nest-fly"/></g>
-      <g class="nest-swat nest-swat-echo" transform="translate(701 378)"><use class="nest-fly" href="#nest-fly"/></g>
+      <g class="nest-swat nest-swat-echo" transform="translate(695 366)"><use class="nest-fly" href="#nest-fly"/></g>
     </svg>
   </div>
 `

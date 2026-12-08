@@ -80,6 +80,7 @@ Select the moon in the Dragon Camp artwork or at the top of an activity page to 
 
 ### Unreleased
 
+- Watch Ember and Echo breathe gently in the Moonlit Dragon Nest. Echo shoos a fly with a flick of the tail tip. The scene stays still with reduced motion enabled.
 - Follow a winding village trail to illustrated Dragon Camp stops, including the Gem Forge workshop, Number Bonds stone circle, Tips & Tricks stall and lantern-lit Make-ten Door. The moon is the entrance to Moonlit Dragon Nest.
 - Open the Moonlit Dragon Nest from the moon to see Echo tucked under Ember’s wing, with clearer cloud drift and lake ripples, softly twinkling stars, and swaying grass.
 - Ember and Echo look up with wide eyes and give a quiet yelp when the Gem falls from the bowl.
