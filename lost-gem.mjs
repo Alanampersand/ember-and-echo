@@ -1,7 +1,6 @@
 import { playDragonEffect, playGemClink } from './game-audio.mjs?v=forge-clink'
-import { createGemMaze } from './gem-maze.mjs?v=lost-gem'
-import { dropGem, getGemRecovery, recoverGem } from './gem-score.mjs?v=lost-gem'
-import { TREASURE_GEMS } from './gems.mjs?v=lost-gem'
+import { createGemMaze } from './gem-maze.mjs?v=zero-gem'
+import { dropGem, getGemRecovery, recoverGem } from './gem-score.mjs?v=zero-gem'
 
 const pendingClue = 'Oh no! One Gem fell out of the bowl. Look for its glow at the bottom of the page.'
 
@@ -28,7 +27,7 @@ export function setupLostGem(reducedMotion) {
   })
 
   function render() {
-    const { state: next } = getGemRecovery()
+    const { state: next, bonus } = getGemRecovery()
     if (next !== state) stopFlight?.()
     landing.hidden = next === 'ready'
     bowlGem.style.visibility = next === 'pending' ? 'hidden' : ''
@@ -38,7 +37,7 @@ export function setupLostGem(reducedMotion) {
       presses = 0
       clue.textContent = next === 'pending' ? pendingClue : ''
       if (next === 'recovered') {
-        clue.textContent = `Lost Gem restored. The treasure trove added ${TREASURE_GEMS} bonus Gems.`
+        clue.textContent = `Lost Gem found. The treasure trove added ${bonus} bonus Gems.`
       }
       state = next
     }
@@ -119,9 +118,7 @@ export function setupLostGem(reducedMotion) {
     } finally {
       dropping = false
     }
-    if (outcome === 'empty') {
-      clue.textContent = 'The bowl is empty. Earn a Gem to see what happens.'
-    } else if (outcome === 'unavailable') {
+    if (outcome === 'unavailable') {
       clue.textContent = 'The bowl couldn’t save a lost Gem. Try tapping again.'
     } else if (outcome === 'dropped') {
       react()
@@ -142,7 +139,7 @@ export function setupLostGem(reducedMotion) {
     const current = getGemRecovery()
     if (current.state === 'ready') return
     stopFlight?.()
-    maze.open(current.token)
+    maze.open(current)
   })
   document.addEventListener('gem-recovery-change', render)
   document.addEventListener('game-progress-reset', () => {

@@ -1,4 +1,4 @@
-import { awardGem } from './gem-score.mjs'
+import { awardGem } from './gem-score.mjs?v=zero-gem'
 import { BATCHES, GEMS_PER_TEN, GEMS_PER_TRAY, METHODS, checkAnswer, getExample, getRegrouping, trayCount } from './maths.mjs'
 import { setupProgressReset, watchProgressReset } from './progress-reset.mjs'
 import { PROGRESS_KEY, readProgress, unlockedStep } from './progress.mjs'

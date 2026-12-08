@@ -1,4 +1,4 @@
-import { TREASURE_GEMS } from './gems.mjs?v=lost-gem'
+import { TREASURE_GEMS } from './gems.mjs?v=zero-gem'
 
 const maze = [
   'S..#..G',
@@ -82,7 +82,9 @@ export function createGemMaze(onFinish) {
     play.hidden = true
     result.hidden = false
     resultTitle.textContent = outcome === 'replay' ? 'Maze complete!' : 'You reached the Gem!'
-    restored.textContent = outcome === 'recovered' ? 'Lost Gem returned · 1 Gem restored to your score.' : ''
+    restored.textContent = outcome === 'recovered' && current.deducted
+      ? 'Lost Gem returned · 1 Gem restored to your score.'
+      : ''
     bonus.textContent = outcome === 'recovered' ? `Treasure trove found · ${TREASURE_GEMS} bonus Gems added!` : ''
     error.textContent = outcome === 'unavailable'
       ? 'Your browser couldn’t save the recovery. Try again to put the Gem back.'
@@ -140,8 +142,8 @@ export function createGemMaze(onFinish) {
   retry.addEventListener('click', finish)
 
   return {
-    open(token) {
-      attempt = { token, saving: false }
+    open({ token, deducted } = {}) {
+      attempt = { token, deducted, saving: false }
       x = start[0]
       y = start[1]
       showDragon()
