@@ -1,16 +1,18 @@
-import { createGemStore, GEM_PREFIX, GEM_RECOVERY_KEY, isMilestone, MILESTONES_KEY, REWARD_LABEL_LIMIT } from './gems.mjs?v=zero-gem'
+import { createGemStore, GAME_PROGRESS_KEYS, GEM_PREFIX, GEM_RECOVERY_KEY, isMilestone, MILESTONES_KEY, REWARD_LABEL_LIMIT, STARTER_GEM_KEY } from './gems.mjs?v=starter'
 
 const store = createGemStore(() => window.localStorage)
 const panel = document.querySelector('#gem-score')
 const link = document.querySelector('#gem-score-link')
 const total = document.querySelector('[data-gem-total]')
 const storageStatus = document.querySelector('[data-gem-storage-status]')
+const welcome = document.querySelector('#game-welcome')
 
 function renderScore() {
   const count = store.total
   const score = `${count} ${count === 1 ? 'Gem' : 'Gems'}`
   if (total.textContent !== score) total.textContent = score
   storageStatus.textContent = store.storageError ? 'This page couldn’t save your Gem progress or settings in this browser.' : ''
+  if (welcome) welcome.hidden = !store.showWelcome
   if (!panel) return
 
   const next = store.milestones.find(({ threshold }) => threshold > count)
@@ -149,7 +151,8 @@ export function resetGemScore() {
 }
 
 window.addEventListener('storage', ({ key }) => {
-  if (key === null || key === GEM_RECOVERY_KEY || key === MILESTONES_KEY || key.startsWith(GEM_PREFIX)) refreshScore()
+  if (key === null || key === GEM_RECOVERY_KEY || key === MILESTONES_KEY || key === STARTER_GEM_KEY
+    || key.startsWith(GEM_PREFIX) || GAME_PROGRESS_KEYS.includes(key)) refreshScore()
 })
 window.addEventListener('pageshow', refreshScore)
 const editor = document.querySelector('#milestone-editor')

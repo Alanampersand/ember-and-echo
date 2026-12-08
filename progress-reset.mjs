@@ -1,16 +1,13 @@
-import { GEM_PREFIX, GEM_RECOVERY_KEY } from './gems.mjs?v=lost-gem'
-import { NUMBER_BONDS_KEY } from './number-bonds-questions.mjs'
-import { PRACTICE_KEY } from './practice-progress.mjs'
-import { PROGRESS_KEY } from './progress.mjs'
+import { GAME_PROGRESS_KEYS, GEM_PREFIX, GEM_RECOVERY_KEY, STARTER_GEM_KEY } from './gems.mjs?v=starter'
 
-export function clearGameProgress(storage) {
-  const keys = [PROGRESS_KEY, PRACTICE_KEY, NUMBER_BONDS_KEY]
+export function restartGameProgress(storage) {
+  const keys = [...GAME_PROGRESS_KEYS, GEM_RECOVERY_KEY]
   for (let index = 0; index < storage.length; index += 1) {
     const key = storage.key(index)
     if (key?.startsWith(GEM_PREFIX)) keys.push(key)
   }
   for (const key of keys) storage.removeItem(key)
-  storage.removeItem(GEM_RECOVERY_KEY)
+  storage.setItem(STARTER_GEM_KEY, '1')
 }
 
 export function setupProgressReset(button, { title, description }, onConfirm) {

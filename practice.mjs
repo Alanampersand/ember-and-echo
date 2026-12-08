@@ -1,9 +1,9 @@
-import { awardGem } from './gem-score.mjs?v=zero-gem'
+import { awardGem } from './gem-score.mjs?v=starter'
 import { PRACTICE_LEVELS, PRACTICE_QUESTIONS } from './practice-questions.mjs'
 import { PRACTICE_KEY, readPracticeProgress } from './practice-progress.mjs'
 import { NUMBER_BONDS_DESCRIPTIONS, NUMBER_BONDS_KEY, NUMBER_BONDS_QUESTIONS } from './number-bonds-questions.mjs'
 import { mountTopicLesson } from './topic-lessons.mjs'
-import { setupProgressReset, watchProgressReset } from './progress-reset.mjs'
+import { setupProgressReset, watchProgressReset } from './progress-reset.mjs?v=starter'
 
 const panel = document.querySelector('#practice')
 const numberBonds = panel.dataset.topic === 'number-bonds'

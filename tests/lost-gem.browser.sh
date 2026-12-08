@@ -14,6 +14,7 @@ window.assert = (condition, message) => {
   if (!condition) throw new Error(message)
 }
 window.score = () => document.querySelector('[data-gem-total]').textContent
+window.welcome = document.querySelector('#game-welcome')
 window.recoverySave = () => localStorage.getItem('ember-and-echo:gems:recovery')
 window.landing = document.querySelector('#lost-gem-landing')
 window.clue = document.querySelector('#lost-gem-clue')
@@ -47,6 +48,14 @@ guide() {
 agent-browser open "$base_url/"
 agent-browser set viewport 1440 900
 helpers
+agent-browser eval "assert(score() === '1 Gem' && !welcome.hidden && welcome.textContent.includes('You start with 1 Gem'), 'The fresh game should show the welcome and one starter Gem')"
+agent-browser click '#game-welcome a[href="#feedback"]'
+agent-browser eval "assert(location.hash === '#feedback', 'The welcome should link to the existing feedback section')"
+agent-browser click '.home-overview a[href="number-bonds.html"]'
+agent-browser wait '#practice-answer'
+agent-browser eval "if (document.querySelector('[data-gem-total]').textContent !== '1 Gem') throw Error('The starter Gem must carry into the chosen activity')"
+agent-browser open "$base_url/"
+helpers
 agent-browser focus '[data-forge-action="ember"]'
 agent-browser press Enter
 agent-browser press Tab
@@ -62,18 +71,7 @@ agent-browser click '[data-audio-setting="effects"]'
 agent-browser eval 'window.scrollTo({ top: 0, behavior: "instant" })'
 agent-browser reload
 helpers
-for _ in {1..5}; do agent-browser click "$bowl"; done
-agent-browser wait --text 'One Gem fell out'
-agent-browser eval "assert(score() === '0 Gems' && !landing.hidden && JSON.parse(recoverySave()).deducted === false, 'The decorative drop should open the entrance at zero Gems')"
-agent-browser click '#restart-game'
-agent-browser click 'dialog[open] [value="reset"]'
-agent-browser wait --text 'All game progress was cleared'
-agent-browser eval "assert(score() === '0 Gems' && landing.hidden && recoverySave() === null, 'Restart should clear a pending decorative drop')"
-
-agent-browser eval "localStorage.setItem('ember-and-echo:gems:earned:test-earned', '1')"
-agent-browser reload
-agent-browser eval 'window.scrollTo({ top: 0, behavior: "instant" })'
-helpers
+agent-browser eval "assert(score() === '1 Gem', 'Reload must not grant an extra starter Gem')"
 for _ in {1..4}; do
   agent-browser click "$bowl"
   agent-browser eval "assert(score() === '1 Gem' && landing.hidden, 'A Gem fell before press five'); assert(document.querySelector('.gem-sprite').getAnimations().length === 1, 'The bowl Gem did not bounce')"
@@ -81,6 +79,7 @@ done
 agent-browser eval "assert(new Set(reactions.map(({ frames }) => frames[1].transform)).size === 4 && new Set(reactions.map(({ frames }) => frames[3].transform)).size === 4, 'The first four Gem bounces should vary their launch and landing')"
 agent-browser click "$bowl"
 agent-browser wait --text 'One Gem fell out'
+agent-browser eval "assert(welcome.hidden && JSON.parse(recoverySave()).deducted === true, 'The starter Gem should be reserved on the first drop')"
 agent-browser eval "assert(score() === '0 Gems' && scrollY === 0, 'Drop should deduct one Gem without scrolling'); assert(document.querySelector('.gem-drop-flight'), 'The Gem did not roll'); assert([...document.querySelectorAll('.ember-sprite, .echo-sprite, .home-overview .subject-card')].every(element => element.getAnimations().length), 'Missing dragon or card reaction'); assert(effects.join() === '0.16,0.16,0.16,0.16,0.64', 'The fifth press should play the distressed sound after four clinks')"
 agent-browser click "$bowl"
 agent-browser wait --fn "!document.querySelector('.gem-drop-flight')"
@@ -137,12 +136,19 @@ done
 agent-browser click '#restart-game'
 agent-browser click 'dialog[open] [value="reset"]'
 agent-browser wait --text 'All game progress was cleared'
-agent-browser eval "assert(score() === '0 Gems' && landing.hidden, 'Restart should clear the treasure and completed maze')"
+agent-browser eval "assert(score() === '1 Gem' && !welcome.hidden && landing.hidden && recoverySave() === null, 'Restart should clear the completed maze and start a fresh game with one Gem')"
+agent-browser reload
+helpers
+agent-browser eval "assert(score() === '1 Gem' && !welcome.hidden, 'Reload after restart must not grant another Gem')"
+
 export AGENT_BROWSER_SESSION="lost-gem-mobile-$$"
+agent-browser open "$base_url/assets/forge-gem.webp"
+agent-browser eval "localStorage.setItem('ember-and-echo:number-bonds:progress', '{}')"
 agent-browser open "$base_url/"
 agent-browser set device 'iPhone 12'
 agent-browser reload
 helpers
+agent-browser eval "assert(score() === '0 Gems' && welcome.hidden, 'Returning players at zero should not receive a starter Gem or welcome')"
 for action in ember echo gem; do agent-browser tap "[data-forge-action=$action]"; done
 agent-browser eval "assert(reactions.map(({ sprite }) => sprite).join() === 'ember-sprite,echo-sprite,gem-sprite' && reactions.every(({ frames }) => frames.some(frame => frame.transform !== 'none')) && effects.join() === '1.08,0.56,0.16', 'Touch should move all three sprites and play their sounds')"
 

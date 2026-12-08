@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createGemStore, GEM_PREFIX, GEM_RECOVERY_KEY, isMilestone, MILESTONES_KEY, TREASURE_GEMS } from '../gems.mjs'
+import { createGemStore, GEM_PREFIX, GEM_RECOVERY_KEY, isMilestone, MILESTONES_KEY, STARTER_GEM_KEY, TREASURE_GEMS } from '../gems.mjs'
 import { NUMBER_BONDS_KEY, NUMBER_BONDS_QUESTIONS } from '../number-bonds-questions.mjs'
 import { PROGRESS_KEY } from '../progress.mjs'
 import { PRACTICE_KEY } from '../practice-progress.mjs'
@@ -27,9 +27,40 @@ test('repeat solves and independent tabs keep one Gem per question after reload'
   first.award('practice:' + PRACTICE_QUESTIONS.idea[0].id)
   first.sync()
   second.sync()
-  assert.equal(first.total, 3)
-  assert.equal(second.total, 3)
-  assert.equal(createGemStore(() => storage).total, 3)
+  assert.equal(first.total, 4)
+  assert.equal(second.total, 4)
+  assert.equal(createGemStore(() => storage).total, 4)
+})
+
+test('a fresh game shows the welcome and keeps a single starter Gem through reload and recovery', () => {
+  const storage = makeStorage()
+  const first = createGemStore(() => storage)
+  assert.equal(first.showWelcome, true)
+  assert.equal(first.total, 1)
+  const reloaded = createGemStore(() => storage)
+  assert.equal(reloaded.showWelcome, true)
+  assert.equal(reloaded.total, 1)
+  assert.equal(reloaded.dropGem('starter-drop'), 'dropped')
+  assert.equal(reloaded.showWelcome, false)
+  assert.equal(reloaded.total, 0)
+  first.sync()
+  assert.equal(first.total, 0)
+  assert.equal(first.recovery.deducted, true)
+  assert.equal(first.recoverGem('starter-drop'), 'recovered')
+  assert.equal(first.total, 5)
+  assert.equal(reloaded.recoverGem('starter-drop'), 'stale')
+  assert.equal(createGemStore(() => storage).total, 5)
+})
+
+test('existing zero-Gem activity saves stay at zero even after an individual activity reset', () => {
+  for (const key of [PROGRESS_KEY, PRACTICE_KEY, NUMBER_BONDS_KEY]) {
+    const storage = makeStorage([[key, '{}']])
+    const store = createGemStore(() => storage)
+    assert.equal(store.total, 0)
+    assert.equal(store.showWelcome, false)
+    storage.removeItem(key)
+    assert.equal(createGemStore(() => storage).total, 0)
+  }
 })
 
 test('legacy correct answers are credited once and their saves stay intact', () => {
@@ -63,12 +94,12 @@ test('edited milestones reload in threshold order without affecting Gems', () =>
   store.award('forge:first-batch')
   store.saveMilestones([...milestones].reverse())
   const reloaded = createGemStore(() => storage)
-  assert.equal(reloaded.total, 1)
+  assert.equal(reloaded.total, 2)
   assert.deepEqual(reloaded.milestones, milestones)
   reloaded.saveMilestones([])
   store.sync()
   assert.deepEqual(store.milestones, [])
-  assert.equal(store.total, 1)
+  assert.equal(store.total, 2)
 })
 
 test('invalid thresholds and blank labels are ignored when loading settings', () => {
@@ -95,12 +126,12 @@ test('unavailable storage still counts unique solves and accepts settings on the
 })
 
 test('a decorative drop at zero survives reload and awards only the treasure once', () => {
-  const storage = makeStorage()
+  const storage = makeStorage([[STARTER_GEM_KEY, '0']])
   const store = createGemStore(() => storage)
   assert.equal(store.dropGem('first'), 'dropped')
   assert.equal(store.total, 0)
-  assert.equal(storage.length, 1)
-  assert.equal(storage.key(0), GEM_RECOVERY_KEY)
+  assert.equal(storage.length, 2)
+  assert.equal(storage.getItem(STARTER_GEM_KEY), '0')
   const reloaded = createGemStore(() => storage)
   assert.equal(reloaded.recovery.deducted, false)
   assert.equal(reloaded.dropGem('second'), 'pending')
@@ -111,7 +142,7 @@ test('a decorative drop at zero survives reload and awards only the treasure onc
 })
 
 test('Gems earned during a decorative drop stay available before and after recovery', () => {
-  const storage = makeStorage()
+  const storage = makeStorage([[STARTER_GEM_KEY, '0']])
   const store = createGemStore(() => storage)
   store.dropGem('first')
   store.award('forge:first-batch')
@@ -151,9 +182,8 @@ test('a recovery record without its original earned Gem cannot change the score'
 })
 
 test('the last earned Gem stays reserved across tabs and reload until one recovery awards the treasure', () => {
-  const storage = makeStorage()
+  const storage = makeStorage([[GEM_PREFIX + 'forge:first-batch', '1']])
   const first = createGemStore(() => storage)
-  first.award('forge:first-batch')
   assert.equal(first.dropGem('first'), 'dropped')
   assert.equal(first.total, 0)
 
@@ -182,7 +212,6 @@ test('a failed write leaves the score and recovery in their previous state and c
     setItem(key, value)
   }
   const store = createGemStore(() => storage)
-  store.award('forge:first-batch')
   assert.equal(store.dropGem('first'), 'unavailable')
   assert.equal(store.total, 1)
   blockWrites = false
