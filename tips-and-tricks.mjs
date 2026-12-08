@@ -27,22 +27,22 @@ function jumpVisual(problem, moved) {
       <div class="tip-frames">${tenFrames(problem, moved)}</div>
     </div>
     <div>
-      <p class="tip-visual-label">Gems to add</p>
+      <p class="tip-visual-label">${moved ? 'Loose gems left' : 'Loose gems to add'}</p>
       <div class="tip-loose">${lavenderGem.repeat(problem.add - moved)}</div>
     </div>
   </div>`
 }
 
 function trayArray(size, rows) {
-  return `<div class="tip-visual tip-array" role="img" aria-label="${rows} rows with ${size} gems in each row">
+  return `<div class="tip-visual tip-array" role="img" aria-label="${rows} rows with ${size} gems in each row" style="--gems-per-row: ${size}">
     ${[0, 1].slice(0, rows / 5).map(group => `<div class="tip-array-bank" aria-hidden="true">
       <p class="tip-visual-label">${group ? 'Five more rows' : 'First five rows'}</p>
-      ${`<div class="tip-array-row" style="--gems-per-row: ${size}">${(group ? lavenderGem : gem).repeat(size)}</div>`.repeat(5)}
+      ${`<div class="tip-array-row">${(group ? lavenderGem : gem).repeat(size)}</div>`.repeat(5)}
     </div>`).join('')}
   </div>`
 }
 
-function layout(visual, content) {
+function layout(visual = '', content) {
   return `<div class="tip-activity${visual ? '' : ' tip-activity-text'}">
     ${visual}
     <div class="tip-task">${content}</div>
@@ -51,54 +51,66 @@ function layout(visual, content) {
 
 const jumpExamples = [jumpProblem(9, 6), jumpProblem(18, 6)]
 
-function workedJump({ example, moved }) {
+function workedJump(id, { example, moved, step }, exercise) {
   const problem = jumpExamples[example]
-  const { start, add, target, gap, remainder, total } = problem
-  const startingCopy = example === 0
-    ? 'Nine gems are in the frame. There’s one empty space.'
-    : 'The first frame is full. Fill the spaces in the second frame to jump from 18 to 20.'
+  const { gap } = problem
+  const next = example === 0
+    ? '<button class="primary" type="button" data-action="extend">Jump to the next ten</button>'
+    : '<button class="primary" type="button" data-phase="guided">Start guided attempt</button>'
   return layout(jumpVisual(problem, moved ? gap : 0), `
-    <h3 tabindex="-1" class="tip-equation">${start} + ${add}</h3>
+    <h3 tabindex="-1" id="${id}-question" class="tip-equation">${exercise.question}</h3>
     ${moved
-      ? `<p>You moved ${gap} ${gap === 1 ? 'gem to fill the frame' : 'gems to fill the second frame'}. There are ${remainder} loose gems left.</p>
-         <p class="tip-fact" tabindex="-1">${start} + ${add} = ${target} + ${remainder} = ${total}</p>`
-      : `<p>${startingCopy}</p>`}
-    <div class="actions">
-      ${!moved ? `<button class="primary" type="button" data-action="move">Move ${gap === 1 ? 'one gem' : 'two gems'}</button>`
-        : example === 0 ? '<button class="primary" type="button" data-action="extend">Jump to the next ten</button>'
-          : '<button class="primary" type="button" data-phase="guided">Start guided attempt</button>'}
-    </div>`)
+      ? `${renderAnswer(id, exercise, step, next)}
+         ${workedSolution([...exercise.steps.filter(item => item.note).map(item => item.note), exercise.solution])}`
+      : `<p>Move loose gems to fill the empty spaces.</p>
+         <div class="actions"><button class="primary" type="button" data-action="move">Move ${gap === 1 ? 'one gem' : `${gap} gems`}</button></div>`}`)
 }
 
-function workedTables({ size, rows }) {
-  const product = size * rows
+function workedTables(id, { size, rows, step }, exercise) {
   return layout(trayArray(size, rows), `
-    <h3 tabindex="-1">Build the ${rows}s table</h3>
+    <h3 tabindex="-1" id="${id}-question">Build the ${rows}s table</h3>
     <p>${rows} rows of ${size} ${size === 1 ? 'gem' : 'gems'}.</p>
-    <p class="tip-fact">${rows} × ${size} = ${product}</p>
-    <p>${size === 1 ? 'Start with one gem in each row.'
-      : `Adding one gem to each row adds ${rows} to the previous total. ${product - rows} + ${rows} = ${product}.`}</p>
-    ${rows === 10 ? `<p>Five rows hold ${size * 5} gems. Double ${size * 5} to get ${product}, or halve ${product} to get back to ${size * 5}.</p>` : ''}
     <div class="actions">
       <button class="secondary" type="button" data-action="remove" aria-disabled="${size === 1}">Remove one per row</button>
       <button class="secondary" type="button" data-action="add" aria-disabled="${size === 12}">Add one per row</button>
       <button class="primary" type="button" data-action="switch-rows">${rows === 5 ? 'Double to 10 rows' : 'Halve to 5 rows'}</button>
     </div>
+    ${renderAnswer(id, exercise, step)}
+    ${workedSolution([
+      exercise.solution,
+      size > 1 && `Add ${rows} to the previous total. ${(size - 1) * rows} + ${rows} = ${size * rows}.`,
+      rows === 10 && `Five rows hold ${size * 5} gems. Double ${size * 5} to get ${size * rows}, or halve ${size * rows} to get back to ${size * 5}.`,
+    ])}
     <a class="text-button" href="multiplication-division.html#quest">Try the 5 and 10 times tables side quest at the Gem Forge</a>`)
 }
 
-function jumpExercise(problem, guided) {
+function workedSolution(lines) {
+  return `<details class="tip-solution">
+    <summary>See worked solution</summary>
+    ${lines.filter(Boolean).map(line => `<p>${line}</p>`).join('')}
+  </details>`
+}
+
+function jumpExercise(problem, phase) {
   const { start, add, target, gap, remainder, total } = problem
   const steps = [
-    { prompt: `How many gems should you move to reach ${target}?`, answer: gap, note: `${start} + ${gap} = ${target}` },
-    { prompt: `You moved ${gap} from the group of ${add}. How many gems are left beside the frames?`, answer: remainder, note: `${add} − ${gap} = ${remainder}` },
-    { prompt: guided ? `What is ${target} + ${remainder}?` : 'What is the total?', answer: total },
+    { prompt: `How many gems would bring ${start} up to the next multiple of ten?`, answer: gap },
+    { prompt: `${start} + ${gap} =`, answer: target, note: `${start} + ${gap} = ${target}` },
+    { prompt: `${add} − ${gap} =`, answer: remainder, note: `${add} − ${gap} = ${remainder}` },
+    { prompt: `${target} + ${remainder} =`, answer: total },
   ]
   return {
     question: `${start} + ${add}`,
-    steps: guided ? steps : [steps[2]],
-    visual: guided ? step => jumpVisual(problem, step > 0 ? gap : 0) : null,
+    steps: phase === 'worked' ? steps.slice(1) : steps,
+    visual: phase === 'guided' ? step => jumpVisual(problem, step > 0 ? gap : 0) : null,
     solution: `${start} + ${add} = ${target} + ${remainder} = ${total}`,
+  }
+}
+
+function workedTableExercise({ rows, size }) {
+  return {
+    steps: [{ prompt: `${rows} × ${size} =`, answer: rows * size }],
+    solution: `${rows} × ${size} = ${rows * size}`,
   }
 }
 
@@ -140,18 +152,32 @@ function freshProblems(pools) {
 }
 
 const tableKinds = [['build', 5], ['build', 10], ['double', 10], ['halve', 5]]
+const jumpAddends = [5, 7, 8, 9]
+const jumpPools = [
+  [...[6, 7, 9].flatMap(start => jumpAddends.map(add => [start, add])), [8, 5], [8, 7], [8, 9], [9, 4]],
+  [...[16, 17, 19].flatMap(start => jumpAddends.map(add => [start, add])), [18, 5], [18, 7], [18, 9]],
+  [...[26, 28, 29].flatMap(start => jumpAddends.map(add => [start, add])), [27, 5], [27, 6], [27, 9]],
+]
+const tableFactors = [
+  [13, 14, 15, 16, 17, 33, 34, 35],
+  [18, 19, 20, 21, 22, 36, 37, 38],
+  [23, 24, 25, 26, 27, 39, 40],
+  [28, 29, 30, 31, 32, 41, 42],
+]
 const lessons = {
   'jump-to-10': {
     worked: workedJump,
-    guided: [jumpProblem(8, 6), jumpProblem(27, 8)].map(problem => jumpExercise(problem, true)),
-    fresh: freshProblems([[6, 7, 9], [16, 17, 19], [26, 28, 29]].map(starts =>
-      starts.flatMap(start => [5, 7, 8, 9].map(add => jumpExercise(jumpProblem(start, add), false))))),
+    workedExercise: ({ example }) => jumpExercise(jumpExamples[example], 'worked'),
+    guided: [jumpProblem(8, 6), jumpProblem(27, 8)].map(problem => jumpExercise(problem, 'guided')),
+    fresh: freshProblems(jumpPools.map(pool =>
+      pool.map(([start, add]) => jumpExercise(jumpProblem(start, add), 'independent')))),
   },
   'working-with-5s-and-10s': {
     worked: workedTables,
+    workedExercise: workedTableExercise,
     guided: tableKinds.map(([kind, rows], index) => tableExercise(kind, rows, [3, 7, 9, 11][index], true)),
     fresh: freshProblems(tableKinds.map(([kind, rows], index) =>
-      Array.from({ length: 5 }, (_, factor) => tableExercise(kind, rows, 13 + 5 * index + factor, false)))),
+      tableFactors[index].map(size => tableExercise(kind, rows, size, false)))),
   },
 }
 
@@ -167,29 +193,34 @@ function renderPractice(id, { phase, problems, index, step }) {
       </div>`)
   }
 
-  const { question, given, hint, steps, visual, solution } = problem
-  const current = steps[step]
-  const checked = steps.slice(0, step).filter(item => item.note)
+  const { question, given, hint, steps, visual } = problem
+  const next = `<button class="primary" type="button" data-action="next">${index + 1 === problems.length ? 'Finish practice' : 'Next question'}</button>`
   return layout(visual?.(step), `
     <p class="tip-position">Question ${index + 1} of ${problems.length}</p>
     <h3 tabindex="-1" id="${id}-question" class="tip-equation">${question}</h3>
     ${given ? `<p id="${id}-given">${given}</p>` : ''}
-    ${hint && current ? `<p id="${id}-hint">${hint}</p>` : ''}
-    ${checked.length && current ? `<p id="${id}-checked" class="tip-fact">Checked · ${checked.map(item => item.note).join(' · ')}</p>` : ''}
-    ${current ? `<form class="tip-answer" novalidate>
+    ${hint && step < steps.length ? `<p id="${id}-hint">${hint}</p>` : ''}
+    ${renderAnswer(id, problem, step, next)}`)
+}
+
+function renderAnswer(id, { given, hint, steps, solution }, step, next = '') {
+  const current = steps[step]
+  if (!current) {
+    return `<p class="tip-fact" tabindex="-1" data-correct>Correct! ${solution}</p>
+      ${next ? `<div class="actions">${next}</div>` : ''}`
+  }
+
+  const checked = steps.slice(0, step).filter(item => item.note)
+  return `${checked.length ? `<p id="${id}-checked" class="tip-fact">Checked · ${checked.map(item => item.note).join(' · ')}</p>` : ''}
+    <form class="tip-answer" novalidate>
       <label for="${id}-answer">${current.prompt}</label>
       <div class="answer-actions">
-        <input class="number-input" id="${id}-answer" name="answer" type="number" inputmode="numeric" min="0" step="1"
+        <input class="number-input" id="${id}-answer" name="answer" type="number" inputmode="numeric" min="0" step="1" autocomplete="off"
           aria-describedby="${[`${id}-question`, given && `${id}-given`, hint && `${id}-hint`, checked.length && `${id}-checked`, `${id}-status`].filter(Boolean).join(' ')}">
         <button class="primary" type="submit">Check answer</button>
       </div>
       <p id="${id}-status" class="status" role="status"></p>
-    </form>` : `
-      <p class="tip-fact" tabindex="-1" data-correct>Correct! ${solution}</p>
-      <div class="actions">
-        <button class="primary" type="button" data-action="next">${index + 1 === problems.length ? 'Finish practice' : 'Next question'}</button>
-      </div>`}
-  `)
+    </form>`
 }
 
 function mountLesson(module) {
@@ -198,11 +229,14 @@ function mountLesson(module) {
   module.append(document.querySelector('#lesson-template').content.cloneNode(true))
   const screen = module.querySelector('[data-lesson]')
   const stages = module.querySelector('.tip-phases')
-  const worked = { example: 0, moved: false, size: 1, rows: 5 }
+  const worked = { example: 0, moved: false, size: 1, rows: 5, step: 0 }
+  const guided = { phase: 'guided', index: 0, step: 0, problems: lesson.guided }
   let state = { phase: 'worked' }
 
   function render(focus) {
-    screen.innerHTML = state.phase === 'worked' ? lesson.worked(worked) : renderPractice(id, state)
+    screen.innerHTML = state.phase === 'worked'
+      ? lesson.worked(id, worked, lesson.workedExercise(worked))
+      : renderPractice(id, state)
     if (focus) screen.querySelector(focus)?.focus()
   }
 
@@ -212,12 +246,9 @@ function mountLesson(module) {
     const { phase, action } = button.dataset
     if (phase) {
       if (stages.contains(button) && phase === state.phase) return
-      state = {
-        phase,
-        index: 0,
-        step: 0,
-        problems: phase === 'independent' ? lesson.fresh() : lesson.guided,
-      }
+      if (phase === 'guided') state = guided
+      else if (phase === 'independent') state = { phase, index: 0, step: 0, problems: lesson.fresh() }
+      else state = { phase }
       for (const control of stages.querySelectorAll('button')) {
         control.setAttribute('aria-pressed', String(control.dataset.phase === phase))
       }
@@ -229,19 +260,22 @@ function mountLesson(module) {
     switch (action) {
       case 'move':
         worked.moved = true
-        focus = '.tip-fact'
+        focus = 'input'
         break
       case 'extend':
         worked.example = 1
         worked.moved = false
+        worked.step = 0
         break
       case 'add':
       case 'remove':
         worked.size += action === 'add' ? 1 : -1
+        worked.step = 0
         focus = `[data-action="${action}"]`
         break
       case 'switch-rows':
         worked.rows = worked.rows === 5 ? 10 : 5
+        worked.step = 0
         break
       case 'next':
         state.index += 1
@@ -263,16 +297,17 @@ function mountLesson(module) {
     const { answer } = event.target.elements
     const value = answer.valueAsNumber
     const valid = Number.isInteger(value) && value >= 0
-    const problem = state.problems[state.index]
-    if (!valid || value !== problem.steps[state.step].answer) {
+    const progress = state.phase === 'worked' ? worked : state
+    const problem = progress === worked ? lesson.workedExercise(worked) : state.problems[state.index]
+    if (!valid || value !== problem.steps[progress.step].answer) {
       answer.setAttribute('aria-invalid', 'true')
       answer.focus()
       screen.querySelector('[role="status"]').textContent = valid ? 'Have another go.' : 'Enter a whole number.'
       return
     }
 
-    state.step += 1
-    render(state.step === problem.steps.length ? '[data-correct]' : 'input')
+    progress.step += 1
+    render(progress.step === problem.steps.length ? '[data-correct]' : 'input')
   })
 
   render()

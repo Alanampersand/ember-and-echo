@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Manage audio, Gem milestones, game progress and feedback in Ember &amp; Echo.">
+  <title>Settings &amp; Feedback · Ember &amp; Echo</title>
+  <link rel="stylesheet" href="styles.css?v=general-feedback">
+  <script type="module" src="game-audio.mjs?v=settings"></script>
+  <script type="module" src="game-progress.mjs?v=settings"></script>
+  <script type="module" src="feedback-panel.mjs?v=general-feedback"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="./"><span class="gem brand-gem" aria-hidden="true"></span> Ember <span>&amp;</span> Echo</a>
+    </div>
+  </header>
+  <main id="main" class="shell" tabindex="-1">
+    <header class="subject-heading">
+      <a class="back-link" href="./"><span aria-hidden="true">←</span> Game home</a>
+      <h1>Settings &amp; Feedback</h1>
+    </header>
+    <noscript><p>Turn on JavaScript to manage settings and feedback in this browser.</p></noscript>
+    <div class="panel settings-panel">
+      <section class="audio-settings" aria-labelledby="audio-title" hidden>
+        <h2 id="audio-title">Audio</h2>
+        <div class="audio-controls">
+          <button class="audio-toggle" type="button" aria-pressed="false" data-audio-setting="music" hidden>Music <span aria-hidden="true"></span></button>
+          <button class="audio-toggle" type="button" aria-pressed="false" data-audio-setting="effects" hidden>Sound effects <span aria-hidden="true"></span></button>
+        </div>
+        <p>With sound effects on, greet Ember or Echo to hear them roar. Echo’s roar is shorter and softer. If you turn on background music, it starts when you interact with the page. Your choices are saved in this browser.</p>
+        <p>The Moonlit Dragon Nest starts its own music when you open it. You can pause it in the nest.</p>
+        <p class="status" data-audio-status role="status"></p>
+      </section>
+      <div class="settings-actions">
+        <section class="settings-section" aria-labelledby="reward-settings-title">
+          <h2 id="reward-settings-title">Gem milestones</h2>
+          <button class="text-button" id="open-milestones" type="button" aria-haspopup="dialog" hidden>For an adult · Set Gem milestones</button>
+          <p class="status" data-gem-storage-status role="status"></p>
+        </section>
+        <section class="settings-section" aria-labelledby="game-progress-title" hidden>
+          <h2 id="game-progress-title">Game progress</h2>
+          <button class="text-button" id="restart-game" type="button" aria-haspopup="dialog" hidden>Restart game</button>
+          <p class="status" id="game-progress-status" role="status"></p>
+        </section>
+      </div>
+      <section id="feedback" class="feedback" aria-labelledby="feedback-title" tabindex="-1">
+        <div class="feedback-heading">
+          <h2 id="feedback-title">Feedback</h2>
+          <p>An adult can <a href="https://github.com/Alanampersand/ember-and-echo/issues/new">share feedback about Ember &amp; Echo in a GitHub issue</a>. Please leave out personal details.</p>
+        </div>
+        <p id="storage-status" class="status" role="status"></p>
+        <details class="adult">
+          <summary>For an adult · Review saved feedback</summary>
+          <div class="adult-content">
+            <p>Past ratings and help requests stay in this browser. Review and copy the summary if you want to include it in a GitHub issue.</p>
+            <pre id="report" tabindex="0"></pre>
+            <label class="review"><input id="reviewed" type="checkbox"> I’ve reviewed this summary and want to copy it.</label>
+            <button class="secondary" id="copy-report" type="button" disabled>Copy summary</button>
+            <p id="copy-status" class="status" role="status"></p>
+          </div>
+        </details>
+        <button class="text-button" id="clear-feedback" type="button">Clear saved feedback</button>
+        <dialog id="clear-dialog" aria-labelledby="clear-title">
+          <form method="dialog">
+            <h2 id="clear-title">Clear saved feedback?</h2>
+            <p>This clears the topic ratings and help requests from this browser.</p>
+            <div class="actions">
+              <button class="secondary" value="cancel" autofocus>Keep feedback</button>
+              <button class="primary" value="clear">Clear feedback</button>
+            </div>
+          </form>
+        </dialog>
+      </section>
+
+      <dialog id="milestone-editor" aria-labelledby="milestone-editor-title">
+        <h2 id="milestone-editor-title" tabindex="-1" autofocus>Set Gem milestones</h2>
+        <p>Choose how many Gems unlock each in-game reward label. These settings are saved in this browser.</p>
+        <form id="milestone-form">
+          <div id="milestone-entries"></div>
+          <button class="text-button" id="add-milestone" type="button">Add a milestone</button>
+          <p class="status" id="milestone-error" role="status"></p>
+          <div class="actions">
+            <button class="primary" type="submit">Save milestones</button>
+            <button class="secondary" id="cancel-milestones" type="button">Cancel</button>
+          </div>
+        </form>
+        <template id="milestone-entry">
+          <div class="milestone-entry">
+            <label>Gem threshold <input class="number-input" name="threshold" type="number" min="1" step="1" required></label>
+            <label>Reward label <input name="label" type="text" required></label>
+            <button class="text-button" type="button">Remove</button>
+          </div>
+        </template>
+      </dialog>
+    </div>
+  </main>
+  <footer class="shell footer"><span aria-hidden="true">✦</span> Ember &amp; Echo</footer>
+</body>
+</html>

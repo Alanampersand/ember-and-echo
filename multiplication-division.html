@@ -5,27 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Help Ember relight the Gem Forge using mental maths.">
   <title>Multiplication &amp; Division · Ember &amp; Echo</title>
-  <link rel="stylesheet" href="styles.css">
-  <script type="module" src="game-audio.mjs"></script>
+  <link rel="stylesheet" href="styles.css?v=settings">
+  <script type="module" src="game-audio.mjs?v=settings"></script>
   <script>
     // Keep links to the former feedback section working.
     function openOriginalFeedbackLink() {
-      if (location.hash === '#feedback') location.replace('./#feedback')
+      if (location.hash === '#feedback') location.replace('settings.html#feedback')
     }
     window.addEventListener('hashchange', openOriginalFeedbackLink)
     openOriginalFeedbackLink()
   </script>
-  <script type="module" src="quest.mjs?v=homepage-feedback"></script>
-  <script type="module" src="practice.mjs?v=starter"></script>
+  <script type="module" src="quest.mjs?v=general-feedback"></script>
+  <script type="module" src="practice.mjs?v=settings"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="masthead">
-    <div class="shell masthead-inner masthead-with-moon">
+    <div class="shell masthead-inner">
       <a class="brand" href="./"><span class="gem brand-gem" aria-hidden="true"></span> Ember <span>&amp;</span> Echo</a>
-      <a class="header-link" href="./#help-settings">Help &amp; settings <span aria-hidden="true">↗</span></a>
-      <button class="moon-button" type="button" data-open-nest aria-haspopup="dialog" aria-label="Open Moonlit Dragon Nest" title="Moonlit Dragon Nest" hidden><span class="moon-disc" aria-hidden="true"></span></button>
+      <div class="masthead-controls">
+        <button class="audio-toggle" type="button" aria-pressed="false" data-audio-setting="music" hidden>Music <span aria-hidden="true"></span></button>
+        <button class="moon-button" type="button" data-open-nest aria-haspopup="dialog" aria-label="Open Moonlit Dragon Nest" title="Moonlit Dragon Nest" hidden><span class="moon-disc" aria-hidden="true"></span></button>
+        <details class="site-menu">
+          <summary>Menu</summary>
+          <a href="settings.html">Settings &amp; Feedback</a>
+        </details>
+      </div>
     </div>
+    <p class="shell status" data-audio-status role="status"></p>
   </header>
   <main id="main" class="shell" tabindex="-1">
     <header class="subject-heading">
@@ -74,13 +81,13 @@
         <h3>Try a new batch</h3>
         <p>Each tray now holds 6 gems. Work out the total for five trays, then double it for ten.</p>
         <div class="side-practice-fields">
-          <label>5 × 6 <input name="five" type="number" min="0" step="1" inputmode="numeric" autocomplete="off" required aria-describedby="five-result"></label>
+          <label>5 × 6 = <input name="five" type="number" min="0" step="1" inputmode="numeric" autocomplete="off" required aria-describedby="five-result"></label>
           <p class="status" id="five-result" role="status"></p>
-          <label>10 × 6 <input name="ten" type="number" min="0" step="1" inputmode="numeric" autocomplete="off" required aria-describedby="ten-result"></label>
-          <p class="status" id="ten-result" role="status"></p>
+          <label hidden>10 × 6 = <input name="ten" type="number" min="0" step="1" inputmode="numeric" autocomplete="off" required aria-describedby="ten-result"></label>
+          <p class="status" id="ten-result" role="status" hidden></p>
         </div>
-        <button class="primary" type="submit">Check both answers</button>
-        <p class="status" id="practice-result" role="status"></p>
+        <button class="primary" type="submit">Check answer</button>
+        <p class="status" id="practice-result" role="status" tabindex="-1"></p>
       </form>
     </dialog>
 

@@ -64,13 +64,20 @@ export function setupSideQuest(awardGem) {
     { id: 'side-quest:ten-trays', input: practice.elements.ten, trays: 10, result: practice.querySelector('#ten-result'), clue: 'Double the total for five trays.' },
   ]
   const summary = practice.querySelector('#practice-result')
+  const check = practice.querySelector('button[type="submit"]')
+  const ten = fields[1]
+  let step = 0
 
   open.addEventListener('click', () => {
     practice.reset()
     practice.hidden = true
+    step = 0
+    ten.input.labels[0].hidden = ten.result.hidden = true
+    check.disabled = false
     summary.textContent = ''
     for (const field of fields) {
       field.result.textContent = ''
+      field.input.readOnly = false
       field.input.removeAttribute('aria-invalid')
     }
     mountTrayModel(model, () => { practice.hidden = false })
@@ -80,26 +87,35 @@ export function setupSideQuest(awardGem) {
     input.addEventListener('input', () => {
       result.textContent = ''
       input.removeAttribute('aria-invalid')
-      summary.textContent = ''
     })
   }
   practice.addEventListener('submit', event => {
     event.preventDefault()
-    let firstRetry
-    for (const { id, input, trays, result, clue } of fields) {
-      const outcome = checkPracticeAnswer(trays, input.valueAsNumber)
-      if (outcome === 'correct') {
-        awardGem(id)
-        result.textContent = 'Correct!'
-        input.removeAttribute('aria-invalid')
-      } else {
-        result.textContent = outcome === 'invalid' ? 'Enter a whole number of gems.' : `Have another go. ${clue}`
-        input.setAttribute('aria-invalid', 'true')
-        firstRetry ??= input
-      }
+    const field = fields[step]
+    if (practice.hidden || !field) return
+
+    const { id, input, trays, result, clue } = field
+    const outcome = checkPracticeAnswer(trays, input.valueAsNumber)
+    if (outcome !== 'correct') {
+      result.textContent = outcome === 'invalid' ? 'Enter a whole number of gems.' : `Have another go. ${clue}`
+      input.setAttribute('aria-invalid', 'true')
+      input.focus()
+      return
     }
-    summary.textContent = firstRetry ? '' : 'Side quest complete! You used five trays to find the total for ten.'
-    firstRetry?.focus()
+
+    awardGem(id)
+    result.textContent = 'Correct!'
+    input.readOnly = true
+    input.removeAttribute('aria-invalid')
+    step += 1
+    if (step === 1) {
+      ten.input.labels[0].hidden = ten.result.hidden = false
+      ten.input.focus()
+    } else {
+      check.disabled = true
+      summary.textContent = 'Side quest complete! You used five trays to find the total for ten.'
+      summary.focus()
+    }
   })
 
   open.hidden = false

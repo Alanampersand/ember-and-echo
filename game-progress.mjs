@@ -1,12 +1,12 @@
-import { resetGemScore, withGemRecoveryLock } from './gem-score.mjs?v=starter'
-import { restartGameProgress, setupProgressReset } from './progress-reset.mjs?v=starter'
+import { resetGemScore, withGemRecoveryLock } from './gem-score.mjs?v=settings'
+import { restartGameProgress, setupProgressReset } from './progress-reset.mjs?v=dragon-camp'
 
 const restart = document.querySelector('#restart-game')
 const status = document.querySelector('#game-progress-status')
 
 setupProgressReset(restart, {
   title: 'Restart the whole game?',
-  description: 'This clears your Gems and activity progress in this browser and starts a new game with 1 Gem. Saved feedback and reward settings stay.',
+  description: 'You’ll lose your earned Gems, quest and practice progress, Make-ten Door unlock and Lost Gem progress in this browser. A new game starts with 1 Gem. Your saved feedback, audio choices and Gem milestone settings stay.',
 }, async () => {
   try {
     await withGemRecoveryLock(() => {
