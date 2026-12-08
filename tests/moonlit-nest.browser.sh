@@ -28,6 +28,32 @@ window.assert = (condition, message) => {
 JS
 }
 
+track_swats() {
+  agent-browser eval --stdin <<'JS'
+window.nestScene = nestDialog.querySelector('.nest-scene')
+window.swatTimers = new Map()
+const schedule = window.setTimeout
+const cancel = window.clearTimeout
+window.setTimeout = (callback, delay, ...args) => {
+  if (delay !== 60_000) return schedule(callback, delay, ...args)
+  const id = schedule(callback, delay, ...args)
+  swatTimers.set(id, () => callback(...args))
+  return id
+}
+window.clearTimeout = id => {
+  swatTimers.delete(id)
+  cancel(id)
+}
+window.advanceNestMinute = () => {
+  assert(swatTimers.size === 1, 'The open nest should schedule one minute timer')
+  const [id, run] = swatTimers.entries().next().value
+  clearTimeout(id)
+  run()
+}
+window.nestAnimations = () => nestScene.getAnimations({ subtree: true })
+JS
+}
+
 # A saved preference enables the nest on its first gesture, even before gameplay music starts.
 agent-browser open "$base_url/"
 agent-browser eval "localStorage.setItem('ember-and-echo:audio:music', 'on')"
@@ -54,17 +80,36 @@ agent-browser click '[data-back-to-game]'
 agent-browser wait --fn "gameTrack().currentTime > gameTime"
 agent-browser eval "assert(nestTrack().paused && !overlaps.length, 'Returning overlapped the soundtracks'); assert(localStorage.getItem('ember-and-echo:audio:music') === 'on', 'Nest controls changed the saved preference')"
 
+# Advance the nest's one-minute timers while real browser animations remain active.
+track_swats
+agent-browser click '[data-open-nest]'
+agent-browser eval "assert(nestAnimations().length === 4, 'The clouds, waves and both dragons should animate'); advanceNestMinute(); assert(nestScene.dataset.swat === 'ember', 'Ember should swat first'); const fly = nestAnimations().filter(animation => animation.animationName === 'nest-fly'); assert(fly.length === 1, 'Only Ember should have a fly'); fly[0].finish()"
+agent-browser wait --fn "!nestScene.dataset.swat"
+agent-browser eval "advanceNestMinute(); assert(nestScene.dataset.swat === 'echo', 'Echo should swat second'); assert(nestAnimations().some(animation => animation.animationName === 'nest-tail' && animation.effect.target.closest('.nest-swat-echo')), 'Echo should animate his tail')"
+agent-browser press Escape
+agent-browser eval "assert(!swatTimers.size && !nestScene.dataset.swat && !nestAnimations().length, 'Leaving during a swat should clear the scene and its timer')"
+agent-browser click '[data-open-nest]'
+agent-browser eval "assert(!nestScene.dataset.swat, 'Reopening should wait a full minute'); advanceNestMinute(); assert(nestScene.dataset.swat === 'ember', 'The next visit should continue alternating')"
+agent-browser set media dark reduced-motion
+agent-browser wait --fn "!nestAnimations().length && !swatTimers.size && !nestScene.dataset.swat"
+agent-browser set media dark
+agent-browser wait --fn "nestAnimations().length === 4 && swatTimers.size === 1"
+agent-browser click '[data-back-to-game]'
+agent-browser eval "assert(!nestAnimations().length && !swatTimers.size, 'Back to game should stop the scene and timer')"
+
 # The nest starts its loop with the default music setting. Touch and reduced motion preserve an in-progress answer.
 agent-browser eval "localStorage.removeItem('ember-and-echo:audio:music')"
 agent-browser set device 'iPhone 12'
 agent-browser set media dark reduced-motion
 agent-browser open "$base_url/number-bonds.html"
 track_audio
+track_swats
 agent-browser fill '#practice-answer' '12'
 agent-browser eval "window.beforeBreak = JSON.stringify(localStorage); window.question = document.querySelector('#practice-answer')"
 agent-browser tap '[data-open-nest]'
 agent-browser wait --fn "nestTrack()?.currentTime > 0"
 agent-browser eval "assert(nestDialog.open && matchMedia('(prefers-reduced-motion: reduce)').matches, 'Touch should open the nest with reduced motion'); assert(!gameTrack() && nestTrack().loop, 'Only the nest loop should play by default'); assert(document.querySelector('[data-nest-music]').textContent === 'Pause nest music', 'Nest should offer pause on entry'); assert(nestDialog.getAnimations({ subtree: true }).length === 0, 'Nest animates with reduced motion enabled')"
+agent-browser eval "assert(!swatTimers.size, 'Reduced motion should not start a swat timer'); assert(nestDialog.scrollWidth === nestDialog.clientWidth && nestScene.getBoundingClientRect().width < innerWidth, 'The nest should fit the mobile viewport')"
 agent-browser tap '[data-nest-music]'
 agent-browser eval "assert(nestTrack().paused && !gameTrack(), 'Pausing the nest should leave both tracks silent')"
 agent-browser tap '[data-back-to-game]'
@@ -82,4 +127,4 @@ agent-browser wait --fn "nestTrack()?.currentTime > 0"
 agent-browser tap '[data-back-to-game]'
 agent-browser eval "assert(nestTrack().paused && !gameTrack(), 'Saved off setting should restore silence'); assert(localStorage.getItem('ember-and-echo:audio:music') === 'off', 'Nest visit changed the saved off setting')"
 
-echo 'Nest keyboard, touch, reduced motion, game state and soundtrack checks passed'
+echo 'Nest animation, lifecycle, keyboard, touch, reduced motion, game state and soundtrack checks passed'

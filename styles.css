@@ -388,7 +388,62 @@ dialog p { margin-block: 10px 15px; color: var(--muted); }
 }
 .nest-heading { margin-bottom: 16px; }
 .nest-heading h2 { font-size: clamp(1.75rem, 4vw, 2.6rem); }
-.nest-illustration { display: block; width: 100%; height: auto; border: 1px solid #625677; border-radius: 9px; }
+.nest-scene { position: relative; overflow: hidden; border: 1px solid #625677; border-radius: 9px; }
+.nest-illustration { display: block; width: 100%; height: auto; }
+.nest-motion { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.nest-motion, .nest-swat { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .moonlit-nest[open] .nest-scene[data-motion] .nest-motion { display: block; }
+  .nest-scene[data-swat="ember"] .nest-swat-ember,
+  .nest-scene[data-swat="echo"] .nest-swat-echo {
+    display: block;
+    --swat-duration: 3.8s;
+  }
+
+  .nest-scene[data-motion] .nest-clouds { animation: nest-clouds 33s ease-in-out infinite alternate; }
+  .nest-scene[data-motion] .nest-waves { transform-origin: 600px 420px; animation: nest-waves 6s ease-in-out infinite alternate; }
+  .nest-scene[data-motion] .nest-ember-breath { transform-origin: 438px 436px; animation: nest-breath 5.5s ease-in-out infinite; }
+  .nest-scene[data-motion] .nest-echo-breath { transform-origin: 677px 446px; animation: nest-breath 6.4s 1s ease-in-out infinite; }
+
+  .nest-swat-ember { --tail-lift: 28deg; }
+  .nest-swat-echo { --tail-lift: 26deg; }
+  .nest-swat-ember .nest-tail { transform-origin: 401px 460px; }
+  .nest-swat-echo .nest-tail { transform-origin: 710px 453px; }
+  .nest-tail-bed { animation: nest-tail-bed var(--swat-duration) ease-in-out both; }
+  .nest-tail { animation: nest-tail var(--swat-duration) ease-in-out both; }
+  .nest-fly { animation: nest-fly var(--swat-duration) ease-in-out both; }
+
+  @keyframes nest-clouds {
+    from { transform: translateX(-11px); }
+    to { transform: translateX(11px); }
+  }
+  @keyframes nest-waves {
+    from { transform: scale(.992, 1) translateY(-.6px); }
+    to { transform: scale(1.008, 1.012) translateY(.6px); }
+  }
+  @keyframes nest-breath {
+    0%, 100% { transform: scale(1); }
+    44% { transform: scale(1.012, 1.028); }
+  }
+  @keyframes nest-tail-bed {
+    0%, 49%, 80%, 100% { opacity: 0; }
+    56%, 70% { opacity: 1; }
+  }
+  @keyframes nest-tail {
+    0%, 49%, 80%, 100% { opacity: 0; transform: rotate(0); }
+    54% { opacity: 1; transform: rotate(6deg); }
+    62% { opacity: 1; transform: rotate(var(--tail-lift)); }
+    75% { opacity: 1; transform: rotate(4deg); }
+  }
+  @keyframes nest-fly {
+    0% { opacity: 0; transform: translate(74px, -70px); }
+    14% { opacity: 1; transform: translate(43px, -56px); }
+    27% { transform: translate(14px, -19px); }
+    38%, 61% { opacity: 1; transform: translate(0); }
+    71% { opacity: 1; transform: translate(-22px, -43px); }
+    100% { opacity: 0; transform: translate(58px, -118px); }
+  }
+}
 .nest-controls { margin-top: 16px; }
 .moonlit-nest p { margin: 0; }
 .moonlit-nest .status:not(:empty) { margin-top: 8px; }
