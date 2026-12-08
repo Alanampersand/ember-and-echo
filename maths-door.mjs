@@ -22,7 +22,7 @@ function renderDoor() {
   lookout.hidden = !unlocked
   heading.textContent = unlocked ? 'Lantern Lookout' : 'Make-ten Door'
   markerTitle.textContent = unlocked ? 'Lantern Lookout' : 'Make-ten Door'
-  markerDescription.textContent = unlocked ? 'Visit the dragons at work' : 'Solve a puzzle to open the trail'
+  markerDescription.textContent = unlocked ? 'Visit the dragons at work' : 'Solve a puzzle to open the tunnel'
   if (dialog.open && (puzzle.contains(focus) || lookout.contains(focus))) heading.focus()
 }
 

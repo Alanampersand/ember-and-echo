@@ -58,70 +58,67 @@
         <p>Lessons and practice are open to everyone.</p>
       </header>
       <div class="camp-village">
-        <svg class="camp-trail" viewBox="0 0 1040 344" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <defs><path id="camp-trail-line" d="M-30 71 Q80 27 170 62 T520 87 T875 64 Q1000 28 996 100 Q1005 148 835 158 C652 170 362 150 188 165 Q34 170 62 245 Q85 275 171 247 T510 228 T875 264 Q960 275 1075 224"/></defs>
+        <svg class="camp-trail camp-trail-desktop" viewBox="0 0 1040 480" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <defs><path id="camp-trail-line" d="M-15 154C106 176 169 133 281 150S487 189 586 154 789 111 915 144C1010 167 1008 224 908 243S625 231 507 253 200 227 111 262 35 351 151 365 360 328 469 360 662 403 778 365 936 347 1055 370"/></defs>
           <use class="camp-trail-edge" href="#camp-trail-line"/>
-          <use class="camp-trail-lights" href="#camp-trail-line"/>
+          <use class="camp-trail-ground" href="#camp-trail-line"/>
+          <use class="camp-trail-stones" href="#camp-trail-line"/>
+        </svg>
+        <svg class="camp-trail camp-trail-mobile" viewBox="0 0 32 500" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <defs><path id="camp-mobile-line" d="M11-10C11 24 26 24 26 50S6 80 6 104 26 127 26 150 6 180 6 203 26 226 26 250 6 279 6 304 26 326 26 350 6 380 6 404 26 427 26 450 11 475 11 510"/></defs>
+          <use class="camp-trail-edge" href="#camp-mobile-line"/>
+          <use class="camp-trail-ground" href="#camp-mobile-line"/>
+          <use class="camp-trail-stones" href="#camp-mobile-line"/>
         </svg>
         <ul class="camp-stops">
           <li class="camp-stop camp-multiplication">
-            <a class="panel camp-marker subject-card" href="multiplication-division.html#practice" aria-labelledby="multiplication-division-title" aria-describedby="multiplication-division-description">
-              <span class="camp-emblem" aria-hidden="true">× ÷</span>
-              <div>
+            <a class="camp-marker subject-card" href="multiplication-division.html#practice" aria-labelledby="multiplication-division-title" aria-describedby="multiplication-division-description">
+              <img class="camp-art" src="assets/camp/hall.svg" alt="" width="260" height="150">
+              <div class="camp-sign">
                 <h3 id="multiplication-division-title">Multiplication &amp; Division</h3>
                 <p id="multiplication-division-description">Lessons and practice</p>
+                <span class="camp-arrow" aria-hidden="true">↗</span>
               </div>
-              <span class="camp-arrow" aria-hidden="true">↗</span>
             </a>
           </li>
           <li class="camp-stop camp-bonds">
-            <a class="panel camp-marker subject-card" href="number-bonds.html#practice" aria-labelledby="number-bonds-title" aria-describedby="number-bonds-description">
-              <span class="camp-emblem" aria-hidden="true">+ −</span>
-              <div>
-                <h3 id="number-bonds-title">Number Bonds</h3>
+            <a class="camp-marker subject-card" href="number-bonds.html#practice" aria-labelledby="camp-bonds-title" aria-describedby="number-bonds-description">
+              <img class="camp-art" src="assets/camp/bonds.svg" alt="" width="260" height="150">
+              <div class="camp-sign">
+                <h3 id="camp-bonds-title">Number Bonds</h3>
                 <p id="number-bonds-description">Lessons and practice</p>
+                <span class="camp-arrow" aria-hidden="true">↗</span>
               </div>
-              <span class="camp-arrow" aria-hidden="true">↗</span>
             </a>
           </li>
           <li class="camp-stop camp-tips" id="tips-and-tricks">
-            <a class="panel camp-marker" href="tips-and-tricks.html" aria-labelledby="tips-title" aria-describedby="tips-description">
-              <span class="camp-emblem" aria-hidden="true">✦</span>
-              <div>
+            <a class="camp-marker" href="tips-and-tricks.html" aria-labelledby="tips-title" aria-describedby="tips-description">
+              <img class="camp-art" src="assets/camp/stall.svg" alt="" width="260" height="150">
+              <div class="camp-sign">
                 <h3 id="tips-title">Tips &amp; Tricks</h3>
                 <p id="tips-description">Jump to 10 and work with 5s and 10s</p>
+                <span class="camp-arrow" aria-hidden="true">↗</span>
               </div>
-              <span class="camp-arrow" aria-hidden="true">↗</span>
             </a>
           </li>
           <li class="camp-stop camp-forge">
-            <a class="panel camp-marker" href="multiplication-division.html#quest" aria-labelledby="forge-title" aria-describedby="forge-description">
-              <span class="camp-emblem" aria-hidden="true"><img src="assets/forge-gem.webp" alt="" width="23" height="26"></span>
-              <div>
+            <a class="camp-marker" href="multiplication-division.html#quest" aria-labelledby="forge-title" aria-describedby="forge-description">
+              <img class="camp-art" src="assets/camp/forge.svg" alt="" width="260" height="150">
+              <div class="camp-sign">
                 <h3 id="forge-title">The Gem Forge</h3>
                 <p id="forge-description">Count Gems to relight the forge</p>
+                <span class="camp-arrow" aria-hidden="true">↗</span>
               </div>
-              <span class="camp-arrow" aria-hidden="true">↗</span>
             </a>
           </li>
-          <li class="camp-stop camp-nest">
-            <button class="panel camp-marker" type="button" data-open-nest aria-haspopup="dialog" aria-labelledby="camp-nest-title" aria-describedby="camp-nest-description" hidden>
-              <span class="camp-emblem" aria-hidden="true"><span class="moon-disc"></span></span>
-              <span>
-                <strong id="camp-nest-title" class="camp-marker-title">Moonlit Dragon Nest</strong>
-                <span id="camp-nest-description" class="camp-marker-description">Take a quiet break</span>
-              </span>
-              <span class="camp-arrow" aria-hidden="true">↗</span>
-            </button>
-          </li>
           <li class="camp-stop camp-door" hidden>
-            <button class="panel camp-marker" type="button" id="open-maths-door" aria-haspopup="dialog" aria-labelledby="camp-door-title" aria-describedby="camp-door-description">
-              <span class="camp-emblem" aria-hidden="true"><span class="door-icon"></span></span>
-              <span>
+            <button class="camp-marker" type="button" id="open-maths-door" aria-haspopup="dialog" aria-labelledby="camp-door-title" aria-describedby="camp-door-description">
+              <img class="camp-art" src="assets/camp/tunnel.svg" alt="" width="260" height="150">
+              <span class="camp-sign">
                 <strong id="camp-door-title" class="camp-marker-title">Make-ten Door</strong>
-                <span id="camp-door-description" class="camp-marker-description">Solve a puzzle to open the trail</span>
+                <span id="camp-door-description" class="camp-marker-description">Solve a puzzle to open the tunnel</span>
+                <span class="camp-arrow" aria-hidden="true">→</span>
               </span>
-              <span class="camp-arrow" aria-hidden="true">↗</span>
             </button>
           </li>
         </ul>

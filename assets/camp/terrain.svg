@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 480" preserveAspectRatio="none">
+  <defs>
+    <pattern id="grass" width="74" height="63" patternUnits="userSpaceOnUse">
+      <path d="m7 11-2-4m2 4 3-5m33 29 2-6m-2 6-2-3m21 22 2-4" fill="none" stroke="#989874" stroke-linecap="round" opacity=".24"/>
+      <path d="m21 42 4-1m31-28 3-1m-45 43 2 1" fill="none" stroke="#111e27" stroke-linecap="round" opacity=".4"/>
+    </pattern>
+    <g id="pine">
+      <path fill="#192a2e" opacity=".6" d="M-14 2q16-8 32-1 0 5-17 6-13 0-15-5Z"/>
+      <path fill="#735b50" d="M-2-10h4V3h-4Z"/>
+      <path fill="#354d48" d="m-13-2 9-15h-6l7-11h-4l7-15 8 15H4l7 11H6l9 15Z"/>
+      <path fill="#4a6153" d="m0-43 1 16h-3l2 11h-3L0-4l-13 2 9-15h-6l7-11h-4Z"/>
+    </g>
+    <g id="rock">
+      <path fill="#30373c" d="m-13 3 3-8 10-4 10 4 4 8-10 4Z"/>
+      <path fill="#6b6c66" d="m-10-5 10-4 10 4-6 6-11-1Z"/>
+    </g>
+  </defs>
+  <path fill="#304343" opacity=".5" d="M0 0h1040v83c-88-38-192 30-269 7S595 47 504 72 316 42 239 61 77 92 0 70ZM0 450c105-33 186-24 286-11s161-27 250-18 142 18 239 5 198-41 265-16v70H0Z"/>
+  <path fill="#425447" opacity=".35" d="M30 161C3 123 92 89 179 95s102 36 202 26 84-20 171-18 123 27 209 21 143-36 223-13 34 77-35 92-183-22-252 8-158-8-269-4-165 11-224 10S44 201 30 161Zm15 205c-22-43 78-67 182-57s157 8 235-22 156-11 245 21 158-32 240-11 107 87 34 95-130-1-218 10-147 27-233 13-164-29-253-14S88 419 45 366Z"/>
+  <path fill="url(#grass)" d="M0 0h1040v480H0z"/>
+  <use href="#pine" transform="translate(34 83) scale(1.3)"/>
+  <use href="#pine" transform="translate(61 86) scale(.8)"/>
+  <use href="#pine" transform="translate(322 66) scale(.8)"/>
+  <use href="#pine" transform="translate(349 74) scale(1.25)"/>
+  <use href="#rock" transform="translate(401 81) scale(.75)"/>
+  <use href="#pine" transform="translate(680 62) scale(1.15)"/>
+  <use href="#pine" transform="translate(705 56) scale(.75)"/>
+  <use href="#pine" transform="translate(995 87) scale(1.4)"/>
+  <use href="#pine" transform="translate(1016 100) scale(.9)"/>
+  <use href="#rock" transform="translate(104 203)"/>
+  <use href="#rock" transform="translate(123 202) scale(.5)"/>
+  <use href="#pine" transform="translate(985 310) scale(.75)"/>
+  <use href="#pine" transform="translate(1014 324) scale(1.3)"/>
+  <use href="#pine" transform="translate(35 400) scale(1.3)"/>
+  <use href="#pine" transform="translate(63 407) scale(.85)"/>
+  <use href="#pine" transform="translate(411 333) scale(.85)"/>
+  <use href="#pine" transform="translate(436 337) scale(1.25)"/>
+  <use href="#rock" transform="translate(470 331) scale(.9)"/>
+  <use href="#pine" transform="translate(602 344) scale(.95)"/>
+  <use href="#pine" transform="translate(621 336) scale(.65)"/>
+  <use href="#rock" transform="translate(600 434) scale(.85)"/>
+  <use href="#pine" transform="translate(1000 440) scale(.9)"/>
+  <use href="#pine" transform="translate(1027 433) scale(1.3)"/>
+  <g fill="#dbb67c" opacity=".7">
+    <circle cx="76" cy="159" r="2"/><circle cx="272" cy="150" r="1.8"/><circle cx="391" cy="169" r="2"/>
+    <circle cx="707" cy="127" r="2"/><circle cx="955" cy="159" r="2"/><circle cx="961" cy="225" r="1.8"/>
+    <circle cx="683" cy="247" r="2"/><circle cx="325" cy="251" r="2"/><circle cx="79" cy="302" r="1.8"/>
+    <circle cx="302" cy="351" r="2"/><circle cx="471" cy="360" r="2"/><circle cx="630" cy="386" r="2"/><circle cx="968" cy="354" r="2"/>
+  </g>
+</svg>
