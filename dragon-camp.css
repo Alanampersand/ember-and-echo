@@ -18,12 +18,16 @@
 .camp-map-heading p { color: var(--muted); }
 
 .camp-village {
+  --camp-shore-depth: 108px;
   position: relative;
   isolation: isolate;
+  overflow: hidden;
   padding: clamp(20px, 3vw, 40px);
+  padding-block-start: calc(var(--camp-shore-depth) + clamp(20px, 3vw, 40px));
   border: 1px solid #516157;
   border-radius: 20px;
   background:
+    url("assets/camp/shoreline.svg") center top / 100% calc(var(--camp-shore-depth) + 24px) no-repeat,
     url("assets/camp/terrain.svg") center / 100% 100% no-repeat,
     radial-gradient(ellipse at 52% 70%, #394b42, transparent 74%),
     #233333;
@@ -33,23 +37,21 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  border-radius: inherit;
-  fill: none;
   pointer-events: none;
 }
 
-.camp-trail-mobile { display: none; }
-.camp-trail-edge { stroke: #30332b; stroke-width: 24; }
-.camp-trail-ground { stroke: #8d7358; stroke-width: 17; }
-.camp-trail-stones {
-  stroke: #baa280;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-dasharray: 1 11 3 19;
+.camp-trail > svg {
+  position: absolute;
+  overflow: visible;
 }
+
+.camp-trail-desktop {
+  inset-block-start: var(--camp-shore-depth);
+  width: 100%;
+  height: calc(100% - var(--camp-shore-depth));
+}
+
+.camp-trail-mobile { display: none; }
 
 .camp-stops {
   display: grid;
@@ -141,23 +143,23 @@
   .camp-village {
     --camp-inset: 12px;
     --camp-route-width: 520px;
+    --camp-shore-depth: 88px;
     padding: var(--camp-inset);
-    background: radial-gradient(ellipse at center, #3b4b41, #233333 75%);
+    padding-block-start: calc(var(--camp-shore-depth) + var(--camp-inset));
+    background:
+      url("assets/camp/shoreline.svg") center top / max(100%, 740px) calc(var(--camp-shore-depth) + 24px) no-repeat,
+      radial-gradient(ellipse at center, #3b4b41, #233333 75%);
   }
 
   .camp-trail-desktop { display: none; }
   .camp-trail-mobile {
     display: block;
-    inset: var(--camp-inset);
-    width: calc(100% - 2 * var(--camp-inset));
-    max-width: var(--camp-route-width);
-    height: calc(100% - 2 * var(--camp-inset));
+    inset-inline: 0;
+    inset-block-start: calc(var(--camp-shore-depth) + var(--camp-inset));
+    width: min(var(--camp-route-width), 100% - 2 * var(--camp-inset));
+    height: calc(100% - var(--camp-shore-depth) - 2 * var(--camp-inset));
     margin-inline: auto;
   }
-
-  .camp-trail-mobile .camp-trail-edge { stroke-width: 16; }
-  .camp-trail-mobile .camp-trail-ground { stroke-width: 11; }
-  .camp-trail-mobile .camp-trail-stones { stroke-width: 2; }
 
   .camp-stops {
     grid-template-columns: minmax(0, 1fr);
