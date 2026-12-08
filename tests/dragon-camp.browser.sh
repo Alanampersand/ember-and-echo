@@ -101,9 +101,17 @@ agent-browser open "$base_url/#camp-map"
 agent-browser tap '.camp-forge a'
 agent-browser wait '#quest-title'
 agent-browser open "$base_url/#camp-map"
-agent-browser tap '.camp-nest button'
+agent-browser tap '.camp-nest a'
+agent-browser eval --stdin <<'JS'
+const moon = document.querySelector('#camp-moon')
+if (document.querySelectorAll('[data-open-nest]').length !== 1 || document.querySelector('.moonlit-nest').open
+  || location.hash !== '#camp-moon' || document.activeElement !== moon) {
+  throw Error('The camp stop should focus the moon without opening the nest')
+}
+JS
+agent-browser tap '#camp-moon'
 agent-browser wait 'dialog.moonlit-nest[open]'
 agent-browser tap '[data-back-to-game]'
-agent-browser eval "if (document.activeElement !== document.querySelector('.camp-nest button')) throw Error('The nest should return to its camp stop')"
+agent-browser eval "if (document.activeElement.id !== 'camp-moon') throw Error('The nest should return to the moon')"
 
 echo "Camp map, free learning, touch, reduced motion, retry and lookout progress checks passed"

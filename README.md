@@ -74,7 +74,7 @@ Try the guided questions, then practise with fresh questions. If you switch mode
 
 ## Moonlit Dragon Nest
 
-Open **Moonlit Dragon Nest** on the camp map or select the moon in the artwork or at the top of an activity page to take a quiet break with Ember and Echo. The nest loop starts when you open the nest, even if background music is off. Use **Pause nest music** or **Play nest music** during your visit. **Back to game** returns you to the same activity with your work and audio state restored. The nest controls leave your saved audio choices intact.
+Select the moon in the camp artwork or at the top of an activity page to open **Moonlit Dragon Nest** and take a quiet break with Ember and Echo. The camp map’s nest stop leads to the moon. The nest loop starts when you open the nest, even if background music is off. Use **Pause nest music** or **Play nest music** during your visit. **Back to game** returns you to the same activity with your work and audio state restored. The nest controls leave your saved audio choices intact.
 
 ## Changelog
 
