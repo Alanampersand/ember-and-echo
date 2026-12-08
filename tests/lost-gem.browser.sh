@@ -115,8 +115,8 @@ agent-browser set viewport 1440 900
 helpers
 agent-browser eval "assert(score() === '1 Gem' && !welcome.hidden && welcome.textContent.includes('You start with 1 Gem'), 'The fresh game should show the welcome and one starter Gem')"
 agent-browser click '#game-welcome a'
-agent-browser wait '#topics .topic'
-agent-browser eval "if (!location.pathname.endsWith('/settings.html') || location.hash !== '#feedback') throw Error('The welcome should link to feedback on the settings page')"
+agent-browser wait '#feedback a[href$="/issues/new"]'
+agent-browser eval "if (!location.pathname.endsWith('/settings.html') || location.hash !== '#feedback') throw Error('The welcome should link to feedback on the settings page'); if (document.querySelector('#topics')) throw Error('The feedback page should not show topic rating cards')"
 agent-browser click '.back-link'
 agent-browser wait '.camp-bonds a'
 agent-browser click '.camp-bonds a'

@@ -70,13 +70,11 @@ The settings page uses the same browser storage as the game pages. It shares the
 
 Earn one Gem the first time you correctly answer each quest, side quest or practice question, including Number Bonds. On the homepage, **Overall Gem score** shows your total and milestone progress. In **Settings & Feedback**, open **For an adult · Set Gem milestones** to choose the thresholds and in-game reward labels. Replaying a section keeps your Gems. Restarting the whole game clears them and keeps your reward settings.
 
-## Review and share anonymous feedback
+## Share feedback
 
-1. In **Settings & Feedback** under **Feedback & help**, a player can mark each preset topic **Easy**, **Okay** or **Hard**. Opening **Help with this topic** records a request and reveals a hint and a worked example.
-2. An adult opens **For an adult · Review anonymous summary** and reviews the ratings and help requests. If they want to share the summary, they tick the review box and choose **Copy summary**. If clipboard access is unavailable, the app selects the summary for manual copying.
-3. The adult can paste the summary into a [new GitHub issue](https://github.com/Alanampersand/ember-and-echo/issues/new) and submit it manually. Use a title such as “Gem Forge play feedback” and share only the preset summary, without adding personal details.
+From the homepage, open **Menu → Settings & Feedback** and find **Feedback**. An adult can share feedback about the game in a [new GitHub issue](https://github.com/Alanampersand/ember-and-echo/issues/new). Leave out personal details.
 
-Feedback stays in this browser profile for this site unless an adult copies and shares it. Feedback records the current ratings and whether help was requested for each preset topic. **Clear saved feedback** removes those choices and clears the summary. Quest progress is stored separately.
+Past ratings and help requests stay in this browser. To include them in an issue, open **For an adult · Review saved feedback**, review the summary, tick the box and choose **Copy summary**. If clipboard access is unavailable, the app selects the summary for manual copying. **Clear saved feedback** removes the saved ratings and help requests.
 
 ## Tips & Tricks
 
@@ -96,6 +94,7 @@ Follow the dirt trail past the camp signs to choose an activity. On desktop it w
 
 ### Unreleased
 
+- Adults can share general game feedback from Settings & Feedback. Past topic ratings and help requests are still available to review.
 - Follow an uneven dirt trail through Dragon Camp beneath a sandy shoreline.
 - Enter the Make-ten Door with 3 Gems in your balance and solve three challenges with optional ten-frame hints. The door saves your place on the way to Lantern Lookout.
 - Open Settings & Feedback from the game menu to manage audio, Gem milestones, saved feedback and game restart. The Music toggle on each game page shares one saved choice.

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Manage audio, Gem milestones, game progress and feedback in Ember &amp; Echo.">
   <title>Settings &amp; Feedback · Ember &amp; Echo</title>
-  <link rel="stylesheet" href="styles.css?v=settings">
+  <link rel="stylesheet" href="styles.css?v=general-feedback">
   <script type="module" src="game-audio.mjs?v=settings"></script>
   <script type="module" src="game-progress.mjs?v=settings"></script>
-  <script type="module" src="feedback-panel.mjs?v=settings"></script>
+  <script type="module" src="feedback-panel.mjs?v=general-feedback"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -48,15 +48,14 @@
       </div>
       <section id="feedback" class="feedback" aria-labelledby="feedback-title" tabindex="-1">
         <div class="feedback-heading">
-          <h2 id="feedback-title">Feedback &amp; help</h2>
-          <p>How did each topic feel? Pick a rating or open help whenever you like. Your choices are stored in this browser.</p>
+          <h2 id="feedback-title">Feedback</h2>
+          <p>An adult can <a href="https://github.com/Alanampersand/ember-and-echo/issues/new">share feedback about Ember &amp; Echo in a GitHub issue</a>. Please leave out personal details.</p>
         </div>
-        <div id="topics" class="topics"></div>
         <p id="storage-status" class="status" role="status"></p>
         <details class="adult">
-          <summary>For an adult · Review anonymous summary</summary>
+          <summary>For an adult · Review saved feedback</summary>
           <div class="adult-content">
-            <p>Review these preset ratings and help requests together. If you choose to share them, copy the summary and paste it into a new issue in the Ember &amp; Echo repository yourself.</p>
+            <p>Past ratings and help requests stay in this browser. Review and copy the summary if you want to include it in a GitHub issue.</p>
             <pre id="report" tabindex="0"></pre>
             <label class="review"><input id="reviewed" type="checkbox"> I’ve reviewed this summary and want to copy it.</label>
             <button class="secondary" id="copy-report" type="button" disabled>Copy summary</button>
