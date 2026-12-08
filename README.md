@@ -1,96 +1,39 @@
 # Ember & Echo
 
-The Gem Forge is a browser maths quest for Sixth Class. Help Cinder relight the forge by counting equal groups of gems. Start by selecting trays you already know how to count. On the same batch, you can make smaller groups and add their totals, start from a smaller known fact and fill the gap, or regroup the gems into tens. Hints and worked examples are available throughout, with unlimited tries at the player’s own pace.
-
-The quest supports the NCCA *Primary Mathematics Curriculum*, Stage 4 Number → Sets and operations (printed p. 22). The outcome is to “build on, select and use a range of operation strategies.”
+Ember & Echo is a browser maths adventure for Sixth Class. Help Cinder the dragon relight the Gem Forge, practise at your own pace, and compare different ways to solve a problem. The activities support the NCCA *Primary Mathematics Curriculum*, Stage 4 Number → Sets and operations.
 
 ## Play locally
 
-Serve the repository over HTTP and open `http://localhost:8000` in a browser. Choose **Multiplication & Division** on the game homepage to open the Gem Forge or practise questions. No installation or build step is needed if you have Python 3.
+From a copy of this repository, start a local server with Python 3 and open [http://localhost:8000](http://localhost:8000) in a browser. The game runs directly in the browser with no build step.
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Run the quest tests with `node --test`.
+This guide describes the game on `main`. See the [changelog](CHANGELOG.md) for merged history, unreleased changes and deployment status.
 
-The quest saves your current puzzle, chosen methods, tray selections and subtotals, revealed hints and completion in this browser profile for this site. Reopen the quest in the same browser to pick up where you left off. Answers typed into the input and retry messages are temporary. If browser storage is unavailable, you can still play through the quest while the page is open.
+## Choose an activity
 
-## 5 and 10 times tables side quest (v1.0.0)
+- **[Multiplication & Division](multiplication-division.html)** includes the Gem Forge and a separate practice bank. In the Forge, count equal groups of gems using facts you know, smaller groups, a known fact plus the gap, or rows of ten. Try the optional **5 and 10 times tables** side quest or open the **5 and 10 trays · Visual hint** during a batch. You can ask for hints or choose to see a worked explanation.
+- **[Number Bonds](number-bonds.html)** covers missing parts, bridging through tens, money and measures.
+- **[Tips & Tricks](tips-and-tricks.html)** takes you from worked examples to guided and independent practice in **Jump to 10** and **Working with 5s and 10s**. The tables lesson also links to the Forge side quest. Tips & Tricks starts fresh when reloaded and plays separately from the Gem score.
 
-Open the optional side quest above the first batch to explore five trays, double them to ten, and then see the equations. Try the same idea on a batch with six gems per tray. The side quest starts fresh each time you open it.
+Both subject practice banks have 18 questions per level. **Build the idea** starts with models and familiar facts. **Make connections** uses related facts and strategies. **Sixth Class** applies them to more involved problems.
 
-In the main puzzles, open **5 and 10 trays · Visual hint** to count the batch from five or ten. Move trays, count the gems you moved and check your subtotal. Choose **See worked equation** to reveal the full calculation. The hint starts fresh each time you open it.
+**View lesson** opens optional worked examples and **Back to questions** returns to the same question and any answer you were typing. Use **Try again** for another attempt or **Next question** to move on. After a correct answer, **Explore another way** compares two worked methods. Questions with gem arrays let you split and turn the array.
 
-## Multiplication & Division practice
+## Gems, saves and settings
 
-- **Build the idea** uses arrays, equal groups and sharing.
-- **Make connections** links multiplication and division through missing factors, partitioning and related facts.
-- **Sixth Class** uses multi-step problems, decimals, unit rates and remainders.
+Earn one Gem the first time you correctly answer each Forge batch, side quest question or subject practice question. The homepage shows your **Overall Gem score**. In **Help & settings**, an adult can set the milestone thresholds and in-game reward labels.
 
-Each level has 18 questions. **Try again** clears the current answer and result. **Next question** moves on, and the bank starts over after the last question. After a correct answer, **Explore another way** shows two worked methods and, for questions with a gem array, lets you split and turn the array.
+The Forge and both practice banks save progress separately in this browser profile for this site. Return in the same browser to continue. Typed answers and retry messages are temporary. **Replay the Gem Forge** and **Reset practice** reset just that activity and keep earned Gems. **Restart game** on the homepage clears all activity saves and earned Gems while keeping milestone settings, audio preferences and feedback.
 
-The browser saves the selected level, each level’s current question and correct results. Practice has its own save, separate from quest progress and feedback.
+Under **Help & settings → Audio**, background music starts off and sound effects start on. Greet Cinder or Tern on the homepage to hear a roar when effects are enabled. If you switch music on, it starts when you interact with the page. The browser saves both choices.
 
-## Review questions before adding them
+## Feedback and help
 
-1. Write down what the learner must work out. Include the final answer and any subtotals the exercise asks them to find. Mark the facts supplied by the prompt and check whether they accidentally give away the answer, including through an equivalent fact or a result that can simply be copied.
-2. Keep visual structure such as trays, rows, number lines and given operands. Show a learner-entered subtotal after it has been checked. Keep computed results and fully labeled solution diagrams behind an explicit worked explanation. Use different numbers in stand-alone lessons when their examples would solve a practice item.
-3. Check the first view, selections and intermediate steps, optional hints, accessible names and status messages, wrong attempts, retries and resumed work. A hint can suggest a strategy or show what to count while leaving the learner to perform the calculation.
-4. Add a larger batch of questions only after each item passes this review and each new shared path has been exercised in the browser. Run `node --test tests/practice.test.mjs` to catch simple numeric leaks in bank copy. Review equivalent facts, written-out numbers and answers that can be read directly from a label or diagram.
+Under **Help & settings → Feedback & help**, choose **Easy**, **Okay** or **Hard** for a topic or open **Help with this topic** for a hint and worked example. The ratings and help requests stay in this browser. Use **Clear saved feedback** to remove them.
 
-With the game running locally and `agent-browser` installed, run `bash tests/pre-answer.browser.sh` to exercise the Forge, side quest and both practice banks.
+An adult can open **For an adult · Review anonymous summary**, review the preset summary and choose to copy it. To share it, paste just that summary into a [new GitHub issue](https://github.com/Alanampersand/ember-and-echo/issues/new). Leave out names and other personal details.
 
-## Number Bonds and topic lessons
-
-Choose **Number Bonds** on the game homepage to practise finding missing parts, bridging through tens and solving problems with money and measures. It uses the same three practice levels and saves its progress separately in the browser.
-
-Choose **View lesson** above the questions in Number Bonds or Multiplication & Division for an explanation, visual worked examples and methods to try. **Back to questions** returns to the same question, including any answer you were typing.
-
-**Build the idea** and **Make connections** give learners foundational practice. **Sixth Class** applies those ideas to choosing and using operation strategies in new contexts, as described in the NCCA *Primary Mathematics Curriculum*, Stage 4 Number → Sets and operations (printed p. 22). The worked examples suggest possible methods for learners to compare (pp. 30–31). See the [Curriculum & Design Guide](https://linear.app/ampersandellipsis/document/curriculum-and-design-guide-94c5e082944a).
-
-## Gem milestones
-
-Earn one Gem the first time you correctly answer each quest, side quest or practice question, including Number Bonds. On the homepage, **Overall Gem score** shows your total and milestone progress. In **Help & settings**, open **For an adult · Set Gem milestones** to choose the thresholds and in-game reward labels. Replaying a section keeps your Gems. Restarting the whole game clears them and keeps your reward settings.
-
-## Review and share anonymous feedback
-
-1. In **Help & settings** under **Feedback & help**, a player can mark each preset topic **Easy**, **Okay** or **Hard**. Opening **Help with this topic** records a request and reveals a hint and a worked example.
-2. An adult opens **For an adult · Review anonymous summary** and reviews the ratings and help requests. If they want to share the summary, they tick the review box and choose **Copy summary**. If clipboard access is unavailable, the app selects the summary for manual copying.
-3. The adult can paste the summary into a [new GitHub issue](https://github.com/Alanampersand/ember-and-echo/issues/new) and submit it manually. Use a title such as “Gem Forge play feedback” and share only the preset summary, without adding personal details.
-
-Feedback stays in this browser profile for this site unless an adult copies and shares it. Feedback records the current ratings and whether help was requested for each preset topic. **Clear saved feedback** removes those choices and clears the summary. Quest progress is stored separately.
-
-## Tips & Tricks
-
-Open **Jump to 10** or **Working with 5s and 10s** on the homepage. Follow an interactive worked example, try a guided question and then practise with fresh questions. The lessons are optional and play separately from the Gem score. The Forge’s tables side quest is linked from the tables lesson.
-
-## Changelog
-
-### 1.9.0 · Mental maths Tips & Tricks
-
-Move gems to bridge through tens, and build the five and ten times tables by adding, doubling and halving equal groups.
-
-### 1.8.0 · Guided Gem Forge tray hints
-
-Add to five trays or remove from ten on the puzzle grid. Check the gems you moved before seeing the equation, then try the strategy with less help on the next batch.
-
-### 1.7.0 · Replay and restart
-
-Replay the Gem Forge or reset either practice section on its own. Restart the whole game from the homepage to clear all activity progress in this browser. Both resets keep saved feedback and reward settings.
-
-### 1.6.0 · Number Bonds and topic lessons
-
-Practise Number Bonds at three levels and open an optional lesson from either Number Bonds or Multiplication & Division.
-
-### 1.3.0 · Game homepage
-
-Choose Multiplication & Division from the new Ember & Echo homepage to play the Gem Forge or answer practice questions. The homepage shows that the overall Gem score is not yet available.
-
-### 1.1.0 · Make groups of 10
-
-Fill rows of 10 one at a time and count the gems left in the trays as ones. The quest saves your filled rows for each batch.
-
-### 0.2.0 · Methods iteration 1
-
-The Gem Forge opens with **Show what you know**. Use **Try another way** to switch to **Build it in steps** or **Fill the gap** on the same batch.
+For code, storage and question authoring, see the [engineering spec](docs/engineering-spec.md).
