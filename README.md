@@ -98,6 +98,7 @@ Follow the dirt trail past the camp signs to choose an activity. On desktop it w
 
 ### Unreleased
 
+- In the Moonlit Dragon Nest, Ember folds a wing over Echo and rests a longer snout on the ledge. Echo’s tail curls from the rump toward the head and flicks to shoo a fly.
 - Press Enter or use the check button to submit an answer. Correct submissions focus the next answer when it’s ready, and incorrect submissions return focus to the question for another try.
 - Follow an uneven dirt trail through Dragon Camp beneath a sandy shoreline.
 - Enter the Make-ten Door with 3 Gems in your balance and solve three challenges with optional ten-frame hints. The door saves your place on the way to Lantern Lookout.
