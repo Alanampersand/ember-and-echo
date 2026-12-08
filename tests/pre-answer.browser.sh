@@ -231,6 +231,7 @@ for (let round = 0; round <= 16; round += 1) {
   for (const pool of jumps) {
     const equation = get('.tip-equation').innerText
     assert(equation !== pool.last && !get('.tip-visual'), 'Independent jumps need fresh, unscaffolded questions')
+    assert(!get('.tip-activity').innerText.includes('undefined'), 'Independent jumps should omit the empty visual')
     if (round < pool.size) {
       assert(!pool.seen.has(equation), 'Jump practice repeated before the pool cycled')
       pool.seen.add(equation)
@@ -295,6 +296,7 @@ agent-browser eval --stdin <<'JS'
         pool.last = equation
       }
       assert(Boolean(get('.tip-array')) === (round === 0), 'Only guided practice should provide a tray array')
+      assert(!get('.tip-activity').innerText.includes('undefined'), 'Independent tables should omit the empty visual')
       assert(!get('.tip-task').innerText.match(new RegExp(`\\b${total}\\b`)), 'Active practice shows the product')
       check(total + 1)
       assert(!get('[data-correct]') && get('[role="status"]').innerText === 'Have another go.',

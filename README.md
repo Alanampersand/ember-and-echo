@@ -77,7 +77,7 @@ Open **Moonlit Dragon Nest** on the camp map or select the moon in the artwork o
 
 ### Unreleased
 
-- Practise with ten more questions each in Multiplication & Division, Number Bonds, Jump to 10 and Working with 5s and 10s.
+- Practise with ten more questions each in Multiplication & Division, Number Bonds, Jump to 10 and Working with 5s and 10s. Tips & Tricks no longer shows stray text above independent questions.
 - Explore Dragon Camp, visit existing lessons and activities, or solve the Make-ten Door to reach Lantern Lookout.
 - Meet Ember and Echo. Echo has a shorter, softer roar. The Moonlit Dragon Nest starts its own music on entry and restores the game’s audio state on exit.
 - The homepage shows both dragons and their greeting buttons after upgrading from an earlier version.

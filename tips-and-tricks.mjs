@@ -42,7 +42,7 @@ function trayArray(size, rows) {
   </div>`
 }
 
-function layout(visual, content) {
+function layout(visual = '', content) {
   return `<div class="tip-activity${visual ? '' : ' tip-activity-text'}">
     ${visual}
     <div class="tip-task">${content}</div>
