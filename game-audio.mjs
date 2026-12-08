@@ -1,33 +1,65 @@
+import { createDragonRoar } from './dragon-roar.mjs'
+
 const keyPrefix = 'ember-and-echo:audio:'
-const preferences = { music: false, effects: false }
+const defaults = { music: false, effects: true }
+const preferences = { ...defaults }
 const controls = new Map()
-const tracks = new Map()
+const effects = new Map()
+let effectContext
 let activeEffect
+let music
 let musicStarted = false
+
+function isEnabled(setting, saved) {
+  return saved === null ? defaults[setting] : saved === 'on'
+}
 
 for (const setting of Object.keys(preferences)) {
   try {
-    preferences[setting] = localStorage.getItem(keyPrefix + setting) === 'on'
+    preferences[setting] = isEnabled(setting, localStorage.getItem(keyPrefix + setting))
   } catch {
-    // Audio can still be enabled for this page when storage is unavailable.
+    // Use the defaults for this page when storage is unavailable.
   }
-}
-
-function getTrack(name) {
-  if (!tracks.has(name)) {
-    const track = new Audio(`assets/audio/${name}.mp3`)
-    track.loop = name === 'lantern-reach'
-    tracks.set(name, track)
-  }
-  return tracks.get(name)
 }
 
 function playMusic() {
   if (!preferences.music || document.hidden) return
-  const track = getTrack('lantern-reach')
-  if (!track.paused) return
-  track.play().then(() => { musicStarted = true }).catch(() => {
+  if (!music) {
+    music = new Audio('assets/audio/lantern-reach.mp3')
+    music.loop = true
+  }
+  if (!music.paused) return
+  music.play().then(() => { musicStarted = true }).catch(() => {
     // The browser may require another gesture before allowing playback.
+  })
+}
+
+function stopEffect() {
+  activeEffect?.stop()
+  activeEffect = undefined
+}
+
+function playEffect(name) {
+  const AudioContext = window.AudioContext || window.webkitAudioContext
+  if (!AudioContext) return
+
+  stopEffect()
+  effectContext ??= new AudioContext()
+  // Start resuming inside the trusted button click, including after an interruption.
+  const resume = effectContext.state !== 'running' ? effectContext.resume() : undefined
+
+  if (!effects.has(name)) effects.set(name, createDragonRoar(effectContext, name))
+  const source = effectContext.createBufferSource()
+  source.buffer = effects.get(name)
+  source.connect(effectContext.destination)
+  source.onended = () => {
+    source.disconnect()
+    if (activeEffect === source) activeEffect = undefined
+  }
+  source.start()
+  activeEffect = source
+  resume?.catch(() => {
+    if (activeEffect === source) stopEffect()
   })
 }
 
@@ -40,9 +72,9 @@ function setPreference(setting, enabled) {
   }
   if (!enabled && setting === 'music') {
     musicStarted = false
-    tracks.get('lantern-reach')?.pause()
+    music?.pause()
   }
-  if (!enabled && setting === 'effects') activeEffect?.pause()
+  if (!enabled && setting === 'effects') stopEffect()
 }
 
 for (const button of document.querySelectorAll('[data-audio-setting]')) {
@@ -68,12 +100,7 @@ if (audioSettings) audioSettings.hidden = false
 for (const button of document.querySelectorAll('[data-sound]')) {
   button.addEventListener('click', event => {
     if (!event.isTrusted || !preferences.effects || document.hidden) return
-    activeEffect?.pause()
-    activeEffect = getTrack(button.dataset.sound)
-    activeEffect.currentTime = 0
-    activeEffect.play().catch(() => {
-      // Playback may be blocked by a browser audio setting.
-    })
+    playEffect(button.dataset.sound)
   })
 }
 
@@ -82,8 +109,8 @@ document.addEventListener('click', event => {
 })
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    tracks.get('lantern-reach')?.pause()
-    activeEffect?.pause()
+    music?.pause()
+    stopEffect()
   } else if (musicStarted) {
     playMusic()
   }
@@ -91,7 +118,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('storage', event => {
   for (const setting of Object.keys(preferences)) {
     if (event.key === null || event.key === keyPrefix + setting) {
-      setPreference(setting, event.newValue === 'on')
+      setPreference(setting, isEnabled(setting, event.newValue))
     }
   }
 })
