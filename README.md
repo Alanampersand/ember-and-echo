@@ -54,13 +54,21 @@ Choose **View lesson** above the questions in Number Bonds or Multiplication & D
 
 Choose **Make-ten Door**, the lantern-lit tunnel on the camp map. Solve the missing-addend puzzle, or open the ten-frame hint and count the empty spaces. The tunnel leads to **Lantern Lookout**, where Ember and Echo are still building. The unlocked trail is saved in this browser and cleared by **Restart game**. The prototype is playable at any Gem balance.
 
+## Settings & Feedback
+
+Open **Menu → Settings & Feedback** from the top right of any game page. Use **Music** in the game header or on the settings page to change the same saved choice. **Sound effects** controls dragon roars and Gem sounds.
+
+Choose **Restart game** under **Game progress** to start over. The confirmation lists the Gems, activity progress and unlocks you’ll lose. A fresh game starts with one Gem and keeps your saved feedback, audio choices and milestone settings.
+
+The settings page uses the same browser storage as the game pages. It shares the audio preference module with them and uses the existing game reset routine to clear progression keys.
+
 ## Gem milestones
 
-Earn one Gem the first time you correctly answer each quest, side quest or practice question, including Number Bonds. On the homepage, **Overall Gem score** shows your total and milestone progress. In **Help & settings**, open **For an adult · Set Gem milestones** to choose the thresholds and in-game reward labels. Replaying a section keeps your Gems. Restarting the whole game clears them and keeps your reward settings.
+Earn one Gem the first time you correctly answer each quest, side quest or practice question, including Number Bonds. On the homepage, **Overall Gem score** shows your total and milestone progress. In **Settings & Feedback**, open **For an adult · Set Gem milestones** to choose the thresholds and in-game reward labels. Replaying a section keeps your Gems. Restarting the whole game clears them and keeps your reward settings.
 
 ## Review and share anonymous feedback
 
-1. In **Help & settings** under **Feedback & help**, a player can mark each preset topic **Easy**, **Okay** or **Hard**. Opening **Help with this topic** records a request and reveals a hint and a worked example.
+1. In **Settings & Feedback** under **Feedback & help**, a player can mark each preset topic **Easy**, **Okay** or **Hard**. Opening **Help with this topic** records a request and reveals a hint and a worked example.
 2. An adult opens **For an adult · Review anonymous summary** and reviews the ratings and help requests. If they want to share the summary, they tick the review box and choose **Copy summary**. If clipboard access is unavailable, the app selects the summary for manual copying.
 3. The adult can paste the summary into a [new GitHub issue](https://github.com/Alanampersand/ember-and-echo/issues/new) and submit it manually. Use a title such as “Gem Forge play feedback” and share only the preset summary, without adding personal details.
 
@@ -80,6 +88,7 @@ Select the moon in the Dragon Camp artwork or at the top of an activity page to 
 
 ### Unreleased
 
+- Open Settings & Feedback from the game menu to manage audio, Gem milestones, saved feedback and game restart. The Music toggle on each game page shares one saved choice.
 - Dragon Camp signs sit below their illustrations and have room for two-line names. The trail winds across the village on desktop and zigzags down a single route on mobile.
 - Watch Ember and Echo breathe gently in the Moonlit Dragon Nest. Echo shoos a fly with a flick of the tail tip. The scene stays still with reduced motion enabled.
 - Follow a winding village trail to illustrated Dragon Camp stops, including the Gem Forge workshop, Number Bonds stone circle, Tips & Tricks stall and lantern-lit Make-ten Door. The moon is the entrance to Moonlit Dragon Nest.

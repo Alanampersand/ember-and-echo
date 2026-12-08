@@ -114,8 +114,11 @@ agent-browser open "$base_url/"
 agent-browser set viewport 1440 900
 helpers
 agent-browser eval "assert(score() === '1 Gem' && !welcome.hidden && welcome.textContent.includes('You start with 1 Gem'), 'The fresh game should show the welcome and one starter Gem')"
-agent-browser click '#game-welcome a[href="#feedback"]'
-agent-browser eval "assert(location.hash === '#feedback', 'The welcome should link to the existing feedback section')"
+agent-browser click '#game-welcome a'
+agent-browser wait '#topics .topic'
+agent-browser eval "if (!location.pathname.endsWith('/settings.html') || location.hash !== '#feedback') throw Error('The welcome should link to feedback on the settings page')"
+agent-browser click '.back-link'
+agent-browser wait '.camp-bonds a'
 agent-browser click '.camp-bonds a'
 agent-browser wait '#practice-answer'
 agent-browser eval "if (document.querySelector('[data-gem-total]').textContent !== '1 Gem') throw Error('The starter Gem must carry into the chosen activity')"
@@ -128,13 +131,19 @@ agent-browser press Space
 agent-browser press Tab
 agent-browser press Enter
 agent-browser eval "assert(reactions.map(({ sprite }) => sprite).join() === 'ember-sprite,echo-sprite,gem-sprite' && effects.join() === '1.08,0.56,0.16', 'Keyboard activation should move each sprite and play its own sound')"
+agent-browser click '.site-menu summary'
+agent-browser click '.site-menu a'
 agent-browser click '[data-audio-setting="effects"]'
-agent-browser eval 'effects.length = 0; reactions.length = 0'
+agent-browser click '.back-link'
+agent-browser wait '#gem-score:not([hidden])'
+helpers
 for action in ember echo gem; do agent-browser click "[data-forge-action=$action]"; done
 agent-browser eval "assert(reactions.map(({ sprite }) => sprite).join() === 'ember-sprite,echo-sprite,gem-sprite' && !effects.length, 'Turning effects off should mute all three sounds and keep the motion')"
+agent-browser click '.site-menu summary'
+agent-browser click '.site-menu a'
 agent-browser click '[data-audio-setting="effects"]'
-agent-browser eval 'window.scrollTo({ top: 0, behavior: "instant" })'
-agent-browser reload
+agent-browser click '.back-link'
+agent-browser wait '#gem-score:not([hidden])'
 helpers
 agent-browser eval "assert(score() === '1 Gem', 'Reload must not grant an extra starter Gem')"
 for _ in {1..4}; do
@@ -226,9 +235,14 @@ for motion in no-preference reduced-motion; do
   done
 done
 
+agent-browser click '.site-menu summary'
+agent-browser click '.site-menu a'
 agent-browser click '#restart-game'
 agent-browser click 'dialog[open] [value="reset"]'
 agent-browser wait --text 'All game progress was cleared'
+agent-browser click '.back-link'
+agent-browser wait '#gem-score:not([hidden])'
+helpers
 agent-browser eval "assert(score() === '1 Gem' && !welcome.hidden && landing.hidden && recoverySave() === null, 'Restart should clear the completed maze and start a fresh game with one Gem')"
 agent-browser reload
 helpers

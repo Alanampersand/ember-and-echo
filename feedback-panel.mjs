@@ -20,7 +20,7 @@ function loadFeedback() {
 
 let feedback = loadFeedback()
 topics.innerHTML = TOPICS.map(topic => `<section class="topic" id="${topic.id}" aria-labelledby="${topic.id}-title">
-  <h4 id="${topic.id}-title">${topic.label}</h4>
+  <h3 id="${topic.id}-title">${topic.label}</h3>
   <fieldset class="ratings">
     <legend class="sr-only">How did ${topic.label.toLowerCase()} feel?</legend>
     ${RATINGS.map(rating => `<label>
