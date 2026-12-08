@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Play maths quests with Cinder and practise at your own pace in Ember &amp; Echo.">
+  <meta name="description" content="Play maths quests with Ember and Echo and practise at your own pace.">
   <title>Ember &amp; Echo · Maths adventures</title>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="game-audio.mjs"></script>
@@ -32,19 +32,19 @@
   <main id="main" class="shell" tabindex="-1">
     <section class="hero" aria-labelledby="title">
       <div class="forge-scene">
-        <img class="forge-backdrop" src="assets/forge-ledge.webp" alt="Cinder and Tern sort glowing gems on a ledge above the Lantern Reach." width="840" height="460">
-        <img class="forge-sprite cinder-sprite" src="assets/forge-cinder.webp" alt="">
-        <img class="forge-sprite tern-sprite" src="assets/forge-tern.webp" alt="">
+        <img class="forge-backdrop" src="assets/forge-ledge.webp" alt="Ember and Echo, the younger dragon, sort glowing gems on a ledge above the Lantern Reach." width="840" height="460">
+        <img class="forge-sprite ember-sprite" src="assets/forge-ember.webp" alt="">
+        <img class="forge-sprite echo-sprite" src="assets/forge-echo.webp" alt="">
         <img class="forge-sprite gem-sprite" src="assets/forge-gem.webp" alt="">
         <button class="moon-button forge-moon" type="button" data-open-nest aria-haspopup="dialog" aria-label="Open Moonlit Dragon Nest" title="Moonlit Dragon Nest" hidden><span class="moon-disc" aria-hidden="true"></span></button>
-        <button class="forge-touch cinder-touch" type="button" data-forge-action="cinder" data-sound="ember" aria-label="Greet Cinder"><span aria-hidden="true">✦</span></button>
-        <button class="forge-touch tern-touch" type="button" data-forge-action="tern" data-sound="echo" aria-label="Greet Tern"><span aria-hidden="true">✦</span></button>
+        <button class="forge-touch ember-touch" type="button" data-forge-action="ember" data-sound="ember" aria-label="Greet Ember"><span aria-hidden="true">✦</span></button>
+        <button class="forge-touch echo-touch" type="button" data-forge-action="echo" data-sound="echo" aria-label="Greet Echo"><span aria-hidden="true">✦</span></button>
         <button class="forge-touch gem-touch" type="button" data-forge-action="gem" aria-label="Tap the decorative gem tray"><span aria-hidden="true">✦</span></button>
       </div>
       <div class="hero-copy">
         <p class="kicker">A maths adventure</p>
         <h1 id="title">Ember &amp; Echo</h1>
-        <p>Join Cinder the dragon, solve maths puzzles and practise at your own pace. Your first quest takes you to the Gem Forge.</p>
+        <p>Join Ember and Echo, the younger dragon, to solve maths puzzles at your own pace. Your first quest takes you to the Gem Forge.</p>
       </div>
     </section>
 
@@ -135,7 +135,8 @@
           <button class="audio-toggle" type="button" aria-pressed="false" data-audio-setting="music">Background music <span aria-hidden="true"></span></button>
           <button class="audio-toggle" type="button" aria-pressed="false" data-audio-setting="effects">Sound effects <span aria-hidden="true"></span></button>
         </div>
-        <p>Greet Cinder or Tern to hear a dragon roar when sound effects are on. If you turn on music, it starts when you interact with the page. Your choices are saved in this browser.</p>
+        <p>With sound effects on, greet Ember or Echo to hear them roar. Echo’s roar is shorter and softer. If you turn on background music, it starts when you interact with the page. Your choices are saved in this browser.</p>
+        <p>The Moonlit Dragon Nest starts its own music when you open it. You can pause it in the nest.</p>
         <p class="status" id="audio-status" role="status"></p>
       </section>
       <button class="text-button" id="open-milestones" type="button" aria-haspopup="dialog" hidden>For an adult · Set Gem milestones</button>

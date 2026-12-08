@@ -1,11 +1,11 @@
 const reactions = {
-  cinder: [
+  ember: [
     { transform: 'none' },
     { transform: 'translateY(-4%) rotate(-5deg)', offset: 0.4 },
     { transform: 'rotate(2deg)', offset: 0.72 },
     { transform: 'none' },
   ],
-  tern: [
+  echo: [
     { transform: 'none' },
     { transform: 'translateY(-3%) rotate(5deg)', offset: 0.4 },
     { transform: 'rotate(-2deg)', offset: 0.72 },

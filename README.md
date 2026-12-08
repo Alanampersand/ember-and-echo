@@ -1,6 +1,6 @@
 # Ember & Echo
 
-The Gem Forge is a browser maths quest for Sixth Class. Help Cinder relight the forge by counting equal groups of gems. Start by selecting trays you already know how to count. On the same batch, you can make smaller groups and add their totals, start from a smaller known fact and fill the gap, or regroup the gems into tens. Hints and worked examples are available throughout, with unlimited tries at the player’s own pace.
+The Gem Forge is a browser maths quest for Sixth Class. Help Ember and Echo, the younger dragon, relight the forge by counting equal groups of gems. Start by selecting trays you already know how to count. On the same batch, you can make smaller groups and add their totals, start from a smaller known fact and fill the gap, or regroup the gems into tens. Hints and worked examples are available throughout, with unlimited tries at the player’s own pace.
 
 The quest supports the NCCA *Primary Mathematics Curriculum*, Stage 4 Number → Sets and operations (printed p. 22). The outcome is to “build on, select and use a range of operation strategies.”
 
@@ -67,9 +67,13 @@ Open **Jump to 10** or **Working with 5s and 10s** on the homepage. Follow an in
 
 ## Moonlit Dragon Nest
 
-Select the moon in the forge artwork or at the top of an activity page to take a quiet break with Cinder and Tern. Nest music follows your saved music setting when you arrive. You can play or pause the nest track during a visit. **Back to game** returns you to the same activity with your work in place.
+Select the moon in the homepage artwork or at the top of an activity page to take a quiet break with Ember and Echo. The nest loop starts when you open the nest, even if background music is off. Use **Pause nest music** or **Play nest music** during your visit. **Back to game** returns you to the same activity with your work and audio state restored. The nest controls leave your saved audio choices intact.
 
 ## Changelog
+
+### Unreleased
+
+- Meet Ember and Echo, the younger dragon with a shorter, softer roar. The Moonlit Dragon Nest starts its own music on entry and restores the game’s audio state on exit.
 
 ### 1.10.0 · Moonlit Dragon Nest
 

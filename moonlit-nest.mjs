@@ -11,9 +11,9 @@ export function createMoonlitNest({ open, close, toggleMusic }) {
       <button class="secondary" type="button" data-back-to-game><span aria-hidden="true">←</span> Back to game</button>
     </header>
     <img class="nest-illustration" src="assets/moonlit-nest.webp" loading="lazy" width="1200" height="640"
-      alt="Cinder and Tern sleep curled together on a mossy ledge above a moonlit lake.">
+      alt="Ember and Echo, the smaller dragon, sleep curled up on a mossy ledge above a moonlit lake.">
     <div class="nest-controls">
-      <p>Rest with Cinder and Tern for as long as you like.</p>
+      <p>Take a quiet break with Ember and Echo, the younger dragon.</p>
       <button class="secondary" type="button" data-nest-music>Play nest music</button>
     </div>
     <p class="status" role="status"></p>

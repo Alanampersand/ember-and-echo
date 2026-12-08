@@ -108,15 +108,15 @@ h3, h4 { line-height: 1.25; }
 .forge-scene::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #2b1b32, #2b1b32e6 15%, transparent 41%); }
 .forge-sprite { position: absolute; pointer-events: none; }
 /* The sprites use the same 840 × 460 coordinates as the original illustration. */
-.cinder-sprite { left: calc(100% * 307 / 840); top: calc(100% * 145 / 460); width: calc(100% * 296 / 840); transform-origin: 56% 94%; }
-.tern-sprite { left: calc(100% * 589 / 840); top: calc(100% * 182 / 460); width: calc(100% * 249 / 840); transform-origin: 47% 94%; }
+.ember-sprite { left: calc(100% * 307 / 840); top: calc(100% * 145 / 460); width: calc(100% * 296 / 840); transform-origin: 56% 94%; }
+.echo-sprite { left: calc(100% * 589 / 840); top: calc(100% * 182 / 460); width: calc(100% * 249 / 840); transform-origin: 47% 94%; }
 .gem-sprite { left: calc(100% * 564 / 840); top: calc(100% * 307 / 460); width: calc(100% * 23 / 840); }
 .forge-touch { z-index: 1; position: absolute; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--gold); }
 .forge-touch span { position: absolute; left: 50%; translate: -50%; inset-block-start: 0; display: grid; place-items: center; width: 27px; height: 27px; border: 1px solid #f8c28780; border-radius: 50%; background: #291d31e6; line-height: 1; }
 .forge-touch:is(:hover, :focus-visible) span { background: var(--gold); color: var(--page); }
 .forge-touch:focus-visible { outline-offset: -3px; }
-.cinder-touch { left: 36%; top: 25%; width: 35%; height: 53%; }
-.tern-touch { left: 71%; top: 34%; width: 29%; height: 45%; }
+.ember-touch { left: 36%; top: 25%; width: 35%; height: 53%; }
+.echo-touch { left: 71%; top: 34%; width: 29%; height: 45%; }
 .gem-touch { left: 62%; top: 67%; width: 14%; height: 22%; }
 .gem-touch span { inset-block: auto 0; }
 .forge-moon {
