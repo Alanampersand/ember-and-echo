@@ -88,10 +88,15 @@ Try the guided questions, then practise with fresh questions. If you switch mode
 
 Select the moon in the Dragon Camp artwork or at the top of an activity page to discover **Moonlit Dragon Nest** and take a quiet break with Ember and Echo. The nest loop starts when you open the nest, even if background music is off. Use **Pause nest music** or **Play nest music** during your visit. **Back to game** returns you to the same activity with your work and audio state restored. The nest controls leave your saved audio choices intact.
 
+## Dragon Camp map
+
+Follow the dirt trail past the camp signs to choose an activity. On desktop it winds across the village, and on mobile it zigzags down one column. The shoreline and the side trail are scenery. The map links and Make-ten Door button are on the illustrated stops.
+
 ## Changelog
 
 ### Unreleased
 
+- Follow an uneven dirt trail through Dragon Camp beneath a sandy shoreline.
 - Enter the Make-ten Door with 3 Gems in your balance and solve three challenges with optional ten-frame hints. The door saves your place on the way to Lantern Lookout.
 - Open Settings & Feedback from the game menu to manage audio, Gem milestones, saved feedback and game restart. The Music toggle on each game page shares one saved choice.
 - Dragon Camp signs sit below their illustrations and have room for two-line names. The trail winds across the village on desktop and zigzags down a single route on mobile.
