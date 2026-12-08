@@ -148,11 +148,13 @@ for (const button of document.querySelectorAll('[data-audio-setting]')) {
 const audioSettings = document.querySelector('.audio-settings')
 if (audioSettings) audioSettings.hidden = false
 
+export function playDragonEffect(event, name) {
+  if (!event.isTrusted || nestActive || !preferences.effects || document.hidden) return
+  playEffect(name)
+}
+
 for (const button of document.querySelectorAll('[data-sound]')) {
-  button.addEventListener('click', event => {
-    if (!event.isTrusted || nestActive || !preferences.effects || document.hidden) return
-    playEffect(button.dataset.sound)
-  })
+  button.addEventListener('click', event => playDragonEffect(event, button.dataset.sound))
 }
 
 document.addEventListener('click', event => {

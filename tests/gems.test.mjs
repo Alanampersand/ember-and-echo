@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createGemStore, isMilestone, MILESTONES_KEY } from '../gems.mjs'
+import { createGemStore, GEM_RECOVERY_KEY, isMilestone, MILESTONES_KEY, TREASURE_GEMS } from '../gems.mjs'
 import { NUMBER_BONDS_KEY, NUMBER_BONDS_QUESTIONS } from '../number-bonds-questions.mjs'
 import { PROGRESS_KEY } from '../progress.mjs'
 import { PRACTICE_KEY } from '../practice-progress.mjs'
@@ -92,4 +92,68 @@ test('unavailable storage still counts unique solves and accepts settings on the
   assert.equal(store.total, 1)
   assert.equal(store.milestones[0].label, 'First spark')
   assert.equal(store.storageError, true)
+})
+
+test('a drop with zero Gems leaves no recovery or treasure to claim', () => {
+  const storage = makeStorage()
+  const store = createGemStore(() => storage)
+  assert.equal(store.dropGem('first'), 'empty')
+  assert.equal(store.recoverGem('first'), 'stale')
+  assert.equal(store.total, 0)
+  assert.equal(storage.getItem(GEM_RECOVERY_KEY), null)
+})
+
+test('a recovery record without its original earned Gem cannot change the score', () => {
+  const storage = makeStorage()
+  for (const record of [{ id: 'missing', token: 'old' }, { id: 'missing', recovered: true }]) {
+    storage.setItem(GEM_RECOVERY_KEY, JSON.stringify(record))
+    const store = createGemStore(() => storage)
+    assert.equal(store.total, 0)
+    assert.equal(store.recovery.state, 'ready')
+  }
+})
+
+test('the last earned Gem stays reserved across tabs and reload until one recovery awards the treasure', () => {
+  const storage = makeStorage()
+  const first = createGemStore(() => storage)
+  first.award('forge:first-batch')
+  assert.equal(first.dropGem('first'), 'dropped')
+  assert.equal(first.total, 0)
+
+  const reloaded = createGemStore(() => storage)
+  assert.equal(reloaded.total, 0)
+  assert.equal(reloaded.dropGem('second'), 'pending')
+  assert.equal(reloaded.recoverGem('wrong token'), 'stale')
+  reloaded.award('forge:first-batch')
+  assert.equal(reloaded.total, 0)
+  reloaded.award('side-quest:five-trays')
+  assert.equal(reloaded.total, 1)
+  assert.equal(reloaded.recoverGem('first'), 'recovered')
+  assert.equal(reloaded.total, 2 + TREASURE_GEMS)
+  assert.equal(first.recoverGem('first'), 'stale')
+  assert.equal(first.dropGem('second'), 'recovered')
+  assert.equal(createGemStore(() => storage).total, 2 + TREASURE_GEMS)
+})
+
+test('a failed write leaves the score and recovery in their previous state and can be retried', () => {
+  const storage = makeStorage()
+  const setItem = storage.setItem
+  let blockWrites = true
+  storage.setItem = (key, value) => {
+    if (key === GEM_RECOVERY_KEY && blockWrites) throw new Error('Storage full')
+    setItem(key, value)
+  }
+  const store = createGemStore(() => storage)
+  store.award('forge:first-batch')
+  assert.equal(store.dropGem('first'), 'unavailable')
+  assert.equal(store.total, 1)
+  blockWrites = false
+  assert.equal(store.dropGem('first'), 'dropped')
+  blockWrites = true
+  assert.equal(store.recoverGem('first'), 'unavailable')
+  assert.equal(store.total, 0)
+  assert.equal(store.recovery.state, 'pending')
+  blockWrites = false
+  assert.equal(store.recoverGem('first'), 'recovered')
+  assert.equal(store.total, 1 + TREASURE_GEMS)
 })
