@@ -1,7 +1,8 @@
 export function createDragonRoar(context, name) {
   const isEcho = name === 'echo'
-  const duration = isEcho ? 0.56 : 1.08
-  const volume = isEcho ? 0.22 : 0.34
+  const isDistressed = name === 'distressed'
+  const duration = isDistressed ? 0.64 : isEcho ? 0.56 : 1.08
+  const volume = isDistressed ? 0.11 : isEcho ? 0.22 : 0.34
   const { sampleRate } = context
   const roar = context.createBuffer(1, Math.round(duration * sampleRate), sampleRate)
   const samples = roar.getChannelData(0)
@@ -16,7 +17,9 @@ export function createDragonRoar(context, name) {
     const time = i / sampleRate
     const progress = i / (samples.length - 1)
     const swell = Math.sin(Math.PI * progress)
-    const pitch = 92 + 29 * swell - 15 * progress
+    const pitch = isDistressed
+      ? 156 + 52 * Math.sin(2 * Math.PI * progress) - 30 * progress
+      : 92 + 29 * swell - 15 * progress
     const flutter = Math.sin(cycle * 22 * time) + 0.35 * Math.sin(cycle * 37 * time)
     phase += cycle * (pitch + 4 * flutter) / sampleRate
 

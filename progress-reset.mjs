@@ -1,4 +1,4 @@
-import { GEM_PREFIX } from './gems.mjs'
+import { GEM_PREFIX, GEM_RECOVERY_KEY } from './gems.mjs'
 import { NUMBER_BONDS_KEY } from './number-bonds-questions.mjs'
 import { PRACTICE_KEY } from './practice-progress.mjs'
 import { PROGRESS_KEY } from './progress.mjs'
@@ -10,6 +10,7 @@ export function clearGameProgress(storage) {
     if (key?.startsWith(GEM_PREFIX)) keys.push(key)
   }
   for (const key of keys) storage.removeItem(key)
+  storage.removeItem(GEM_RECOVERY_KEY)
 }
 
 export function setupProgressReset(button, { title, description }, onConfirm) {

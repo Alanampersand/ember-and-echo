@@ -1,4 +1,4 @@
-import { createGemStore, GEM_PREFIX, isMilestone, MILESTONES_KEY, REWARD_LABEL_LIMIT } from './gems.mjs'
+import { createGemStore, GEM_PREFIX, GEM_RECOVERY_KEY, isMilestone, MILESTONES_KEY, REWARD_LABEL_LIMIT } from './gems.mjs'
 
 const store = createGemStore(() => window.localStorage)
 const panel = document.querySelector('#gem-score')
@@ -110,15 +110,46 @@ function setupEditor(dialog) {
 function refreshScore() {
   store.sync()
   renderScore()
+  document.dispatchEvent(new Event('gem-recovery-change'))
+}
+
+// Serialize recovery and whole-game reset across tabs where Web Locks are available.
+export function withGemRecoveryLock(update) {
+  return navigator.locks ? navigator.locks.request(GEM_RECOVERY_KEY, update) : update()
+}
+
+export function getGemRecovery() {
+  return store.recovery
+}
+
+export function dropGem() {
+  return withGemRecoveryLock(() => {
+    const token = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
+    const result = store.dropGem(token)
+    renderScore()
+    document.dispatchEvent(new Event('gem-recovery-change'))
+    return result
+  })
+}
+
+export function recoverGem(token) {
+  return withGemRecoveryLock(() => {
+    const result = store.recoverGem(token)
+    renderScore()
+    document.dispatchEvent(new Event('gem-recovery-change'))
+    return result
+  })
 }
 
 export function resetGemScore() {
   store.resetAwards()
   renderScore()
+  document.dispatchEvent(new Event('gem-recovery-change'))
+  document.dispatchEvent(new Event('game-progress-reset'))
 }
 
 window.addEventListener('storage', ({ key }) => {
-  if (key === null || key === MILESTONES_KEY || key.startsWith(GEM_PREFIX)) refreshScore()
+  if (key === null || key === GEM_RECOVERY_KEY || key === MILESTONES_KEY || key.startsWith(GEM_PREFIX)) refreshScore()
 })
 window.addEventListener('pageshow', refreshScore)
 const editor = document.querySelector('#milestone-editor')
