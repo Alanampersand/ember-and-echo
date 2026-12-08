@@ -29,7 +29,7 @@ export function setupLostGem(reducedMotion) {
 
   function render() {
     const { state: next } = getGemRecovery()
-    if (next === 'ready') stopFlight?.()
+    if (next !== state) stopFlight?.()
     landing.hidden = next === 'ready'
     bowlGem.style.visibility = next === 'pending' ? 'hidden' : ''
     targetLabel.textContent = next === 'recovered' ? 'Replay the Gem maze' : 'Recover the lost Gem'
@@ -44,7 +44,7 @@ export function setupLostGem(reducedMotion) {
     }
   }
 
-  function animateDrop() {
+  function animateDrop(onLand) {
     const start = bowlGem.getBoundingClientRect()
     const size = Math.max(22, start.width)
     const flight = bowlGem.cloneNode()
@@ -52,7 +52,8 @@ export function setupLostGem(reducedMotion) {
     flight.style.visibility = ''
     flight.style.width = `${size}px`
     document.body.append(flight)
-    landing.classList.add('gem-in-flight')
+    const hiddenDuringFlight = onLand ? bowlGem : landing
+    hiddenDuringFlight.classList.add('gem-in-flight')
 
     const end = target.querySelector('img').getBoundingClientRect()
     const [first, second] = cards.map(card => card.getBoundingClientRect())
@@ -82,14 +83,16 @@ export function setupLostGem(reducedMotion) {
       { borderColor: '', boxShadow: '' },
     ], { duration: 300, delay: duration * points[index === 0 ? 2 : 4][3], easing: 'ease-out' }))
 
-    stopFlight = () => {
+    stopFlight = (landed = false) => {
+      animation.onfinish = null
       animation.cancel()
       for (const impact of impacts) impact.cancel()
       flight.remove()
-      landing.classList.remove('gem-in-flight')
+      hiddenDuringFlight.classList.remove('gem-in-flight')
       stopFlight = undefined
+      if (landed) onLand?.()
     }
-    animation.onfinish = () => stopFlight?.()
+    animation.onfinish = () => stopFlight(true)
   }
 
   function react() {
@@ -127,9 +130,19 @@ export function setupLostGem(reducedMotion) {
     }
   }
 
+  function replayTumble(event) {
+    presses = 0
+    react()
+    playDragonEffect(event, 'distressed')
+    if (reducedMotion.matches) maze.open()
+    else animateDrop(() => maze.open())
+  }
+
   target.addEventListener('click', () => {
     const current = getGemRecovery()
-    if (current.state !== 'ready') maze.open(current.token)
+    if (current.state === 'ready') return
+    stopFlight?.()
+    maze.open(current.token)
   })
   document.addEventListener('gem-recovery-change', render)
   document.addEventListener('game-progress-reset', () => {
@@ -137,19 +150,20 @@ export function setupLostGem(reducedMotion) {
     clue.textContent = ''
   })
   reducedMotion.addEventListener('change', () => {
-    stopFlight?.()
+    stopFlight?.(true)
     for (const dragon of dragons) {
       for (const animation of dragon.getAnimations()) animation.cancel()
     }
   })
-  window.addEventListener('resize', () => stopFlight?.())
+  window.addEventListener('resize', () => stopFlight?.(true))
   render()
 
   return (event, bounce) => {
-    if (state === 'pending' || dropping) return true
-    presses = state === 'recovered' ? presses % 4 + 1 : Math.min(presses + 1, 5)
+    if (state === 'pending' || dropping || stopFlight) return true
+    presses = Math.min(presses + 1, 5)
     if (presses === 5) {
-      void tryDrop(event)
+      if (state === 'recovered') replayTumble(event)
+      else void tryDrop(event)
       return true
     }
     bounce?.(presses)

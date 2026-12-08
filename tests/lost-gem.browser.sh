@@ -14,6 +14,7 @@ window.assert = (condition, message) => {
   if (!condition) throw new Error(message)
 }
 window.score = () => document.querySelector('[data-gem-total]').textContent
+window.recoverySave = () => localStorage.getItem('ember-and-echo:gems:recovery')
 window.landing = document.querySelector('#lost-gem-landing')
 window.clue = document.querySelector('#lost-gem-clue')
 window.maze = document.querySelector('#gem-maze')
@@ -100,14 +101,31 @@ agent-browser click '#gem-maze form button'
 agent-browser reload
 helpers
 agent-browser eval "assert(score() === '6 Gems' && landing.textContent.includes('Replay'), 'Completed recovery or bonus was lost on reload')"
+agent-browser eval 'window.savedRecovery = recoverySave()'
 agent-browser click "$target"
 for key in Right Right Down Down Right Right Up Up Right Right; do agent-browser press "Arrow$key"; done
 agent-browser wait --text 'Maze complete!'
 agent-browser eval "assert(score() === '6 Gems' && !document.querySelector('#gem-maze-bonus').textContent, 'Replay must not add Gems')"
 agent-browser press Escape
-agent-browser scrollintoview "$bowl"
-for _ in {1..5}; do agent-browser click "$bowl"; done
-agent-browser eval "assert(score() === '6 Gems' && !document.querySelector('.gem-drop-flight') && effects.length === 5, 'The recovered bowl should keep clinking without deducting another Gem')"
+for cycle in 1 2; do
+  agent-browser eval 'effects.length = 0; reactions.length = 0'
+  for _ in {1..4}; do
+    agent-browser click "$bowl"
+    agent-browser eval "assert(!maze.open && !document.querySelector('.gem-drop-flight'), 'Replay tumbled before press five')"
+  done
+  agent-browser eval "assert(new Set(reactions.map(({ frames }) => frames[1].transform)).size === 4 && new Set(reactions.map(({ frames }) => frames[3].transform)).size === 4 && effects.join() === '0.16,0.16,0.16,0.16', 'Replay should keep the four varied clinking bounces')"
+  agent-browser click "$bowl"
+  agent-browser eval "assert(!maze.open && document.querySelector('.gem-drop-flight') && getComputedStyle(landing).visibility === 'visible' && effects.at(-1) === 0.64, 'Press five should tumble while leaving the maze entrance available')"
+  agent-browser wait --fn 'maze.open'
+  agent-browser eval "assert(cell() === 0 && maze.querySelector('h2').textContent === 'Replay the Gem maze' && !document.querySelector('.gem-drop-flight') && score() === '6 Gems', 'The tumble shortcut should reopen the maze in replay mode')"
+  if [[ "$cycle" == 2 ]]; then
+    for key in Right Right Down Down Right Right Up Up Right Right; do agent-browser press "Arrow$key"; done
+    agent-browser wait --text 'Maze complete!'
+    agent-browser eval "assert(!document.querySelector('#gem-maze-restored').textContent && !document.querySelector('#gem-maze-bonus').textContent, 'The tumble shortcut must not award recovery or treasure')"
+  fi
+  agent-browser press Escape
+  agent-browser eval "assert(document.activeElement.matches('[data-forge-action=gem]') && score() === '6 Gems' && recoverySave() === savedRecovery, 'Closing a replay should restore focus and leave the recovery save intact')"
+done
 
 agent-browser click '#restart-game'
 agent-browser click 'dialog[open] [value="reset"]'
@@ -138,5 +156,12 @@ agent-browser tap "$target"
 for key in Right Right Down Down Right Right Up Up Right Right; do agent-browser tap "[data-direction=\"$key\"]"; done
 agent-browser wait --text '5 bonus Gems added!'
 agent-browser eval "assert(score() === '6 Gems' && maze.getBoundingClientRect().width <= innerWidth, 'Touch completion or dialog sizing failed')"
+agent-browser tap '#gem-maze form button'
+agent-browser reload
+helpers
+for _ in {1..4}; do agent-browser tap "$bowl"; done
+agent-browser eval "assert(!maze.open && reactions.length === 4 && reactions.every(({ frames }) => frames.every(frame => frame.filter && !frame.transform)), 'Reduced-motion replay should give four stationary flashes before opening the maze')"
+agent-browser tap "$bowl"
+agent-browser eval "assert(maze.open && cell() === 0 && !document.querySelector('.gem-drop-flight') && score() === '6 Gems' && !effects.length, 'Reduced-motion replay should open the maze without a moving Gem or score change and respect muted effects')"
 
 echo 'Lost Gem desktop pointer, keyboard replay, mobile touch, reduced motion, audio and score checks passed'
