@@ -68,6 +68,7 @@ agent-browser reload
 track_audio
 agent-browser focus '[data-open-nest]'
 agent-browser press Enter
+agent-browser eval "assert(document.querySelectorAll('.moonlit-nest').length === 1, 'The homepage should load one instance of the nest and soundtrack')"
 agent-browser wait --fn "nestTrack()?.currentTime > 0"
 agent-browser eval "assert(nestDialog.open && document.activeElement.id === 'moonlit-nest-title', 'Nest heading should receive focus'); assert(!gameTrack(), 'Opening the nest started the game soundtrack')"
 agent-browser press Escape
