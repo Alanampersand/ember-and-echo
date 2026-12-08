@@ -43,7 +43,7 @@ export function setupLostGem(reducedMotion) {
     }
   }
 
-  function animateDrop(onLand) {
+  function animateDrop(hiddenDuringFlight = landing) {
     const start = bowlGem.getBoundingClientRect()
     const size = Math.max(22, start.width)
     const flight = bowlGem.cloneNode()
@@ -51,7 +51,6 @@ export function setupLostGem(reducedMotion) {
     flight.style.visibility = ''
     flight.style.width = `${size}px`
     document.body.append(flight)
-    const hiddenDuringFlight = onLand ? bowlGem : landing
     hiddenDuringFlight.classList.add('gem-in-flight')
 
     const end = target.querySelector('img').getBoundingClientRect()
@@ -82,16 +81,15 @@ export function setupLostGem(reducedMotion) {
       { borderColor: '', boxShadow: '' },
     ], { duration: 300, delay: duration * points[index === 0 ? 2 : 4][3], easing: 'ease-out' }))
 
-    stopFlight = (landed = false) => {
+    stopFlight = () => {
       animation.onfinish = null
       animation.cancel()
       for (const impact of impacts) impact.cancel()
       flight.remove()
       hiddenDuringFlight.classList.remove('gem-in-flight')
       stopFlight = undefined
-      if (landed) onLand?.()
     }
-    animation.onfinish = () => stopFlight(true)
+    animation.onfinish = stopFlight
   }
 
   function react() {
@@ -131,8 +129,7 @@ export function setupLostGem(reducedMotion) {
     presses = 0
     react()
     playDragonEffect(event, 'distressed')
-    if (reducedMotion.matches) maze.open()
-    else animateDrop(() => maze.open())
+    if (!reducedMotion.matches) animateDrop(bowlGem)
   }
 
   target.addEventListener('click', () => {
@@ -147,12 +144,12 @@ export function setupLostGem(reducedMotion) {
     clue.textContent = ''
   })
   reducedMotion.addEventListener('change', () => {
-    stopFlight?.(true)
+    stopFlight?.()
     for (const dragon of dragons) {
       for (const animation of dragon.getAnimations()) animation.cancel()
     }
   })
-  window.addEventListener('resize', () => stopFlight?.(true))
+  window.addEventListener('resize', () => stopFlight?.())
   render()
 
   return (event, bounce) => {

@@ -45,6 +45,14 @@ guide() {
   agent-browser mouse move "$x" "$y"
 }
 
+press_bowl() {
+  if [[ "$1" == 'keyboard' ]]; then
+    agent-browser press Space
+  else
+    agent-browser click "$bowl"
+  fi
+}
+
 agent-browser open "$base_url/"
 agent-browser set viewport 1440 900
 helpers
@@ -113,24 +121,45 @@ for key in Right Right Down Down Right Right Up Up Right Right; do agent-browser
 agent-browser wait --text 'Maze complete!'
 agent-browser eval "assert(score() === '5 Gems' && !document.querySelector('#gem-maze-bonus').textContent, 'Replay must not add Gems')"
 agent-browser press Escape
-for cycle in 1 2; do
-  agent-browser eval 'effects.length = 0; reactions.length = 0'
-  for _ in {1..4}; do
-    agent-browser click "$bowl"
-    agent-browser eval "assert(!maze.open && !document.querySelector('.gem-drop-flight'), 'Replay tumbled before press five')"
+for motion in no-preference reduced-motion; do
+  agent-browser set media dark "$motion"
+  for input in pointer keyboard; do
+    agent-browser focus "$bowl"
+    agent-browser eval 'effects.length = 0; reactions.length = 0; window.tumbleScroll = scrollY'
+    for _ in {1..4}; do
+      press_bowl "$input"
+      agent-browser eval "assert(!maze.open && !document.querySelector('.gem-drop-flight'), 'Replay tumbled before press five')"
+    done
+    agent-browser eval "assert(effects.join() === '0.16,0.16,0.16,0.16', 'Replay should keep the four clinks')"
+    if [[ "$motion" == 'no-preference' ]]; then
+      agent-browser eval "assert(new Set(reactions.map(({ frames }) => frames[1].transform)).size === 4 && new Set(reactions.map(({ frames }) => frames[3].transform)).size === 4, 'Replay should keep the four varied bounces')"
+    else
+      agent-browser eval "assert(reactions.length === 4 && reactions.every(({ frames }) => frames.every(frame => frame.filter && !frame.transform)), 'Reduced-motion replay should keep the four stationary flashes')"
+    fi
+    press_bowl "$input"
+    agent-browser eval "assert(!maze.open && getComputedStyle(landing).visibility === 'visible' && effects.at(-1) === 0.64, 'Press five should leave the maze entrance available')"
+    if [[ "$motion" == 'no-preference' ]]; then
+      agent-browser eval "assert(document.querySelector('.gem-drop-flight'), 'Press five should tumble')"
+      agent-browser wait --fn "!document.querySelector('.gem-drop-flight')"
+    else
+      agent-browser eval "assert(!document.querySelector('.gem-drop-flight'), 'Reduced motion should keep the Gem stationary')"
+    fi
+    agent-browser eval "assert(!maze.open && scrollY === tumbleScroll && document.activeElement.matches('$bowl') && score() === '5 Gems' && recoverySave() === savedRecovery, 'The tumble should leave the player on the homepage with focus, score, and recovery intact')"
+    if [[ "$input" == 'keyboard' ]]; then
+      agent-browser focus "$target"
+      agent-browser press Enter
+    else
+      agent-browser click "$target img"
+    fi
+    agent-browser eval "assert(maze.open && cell() === 0 && maze.querySelector('h2').textContent === 'Replay the Gem maze', 'Activating the fallen Gem should open replay')"
+    if [[ "$input" == 'keyboard' ]]; then
+      for key in Right Right Down Down Right Right Up Up Right Right; do agent-browser press "Arrow$key"; done
+      agent-browser wait --text 'Maze complete!'
+      agent-browser eval "assert(!document.querySelector('#gem-maze-restored').textContent && !document.querySelector('#gem-maze-bonus').textContent, 'Replay must not award recovery or treasure')"
+    fi
+    agent-browser press Escape
+    agent-browser eval "assert(document.activeElement.id === 'open-gem-maze' && score() === '5 Gems' && recoverySave() === savedRecovery, 'Closing a replay should restore focus and leave the recovery save intact')"
   done
-  agent-browser eval "assert(new Set(reactions.map(({ frames }) => frames[1].transform)).size === 4 && new Set(reactions.map(({ frames }) => frames[3].transform)).size === 4 && effects.join() === '0.16,0.16,0.16,0.16', 'Replay should keep the four varied clinking bounces')"
-  agent-browser click "$bowl"
-  agent-browser eval "assert(!maze.open && document.querySelector('.gem-drop-flight') && getComputedStyle(landing).visibility === 'visible' && effects.at(-1) === 0.64, 'Press five should tumble while leaving the maze entrance available')"
-  agent-browser wait --fn 'maze.open'
-  agent-browser eval "assert(cell() === 0 && maze.querySelector('h2').textContent === 'Replay the Gem maze' && !document.querySelector('.gem-drop-flight') && score() === '5 Gems', 'The tumble shortcut should reopen the maze in replay mode')"
-  if [[ "$cycle" == 2 ]]; then
-    for key in Right Right Down Down Right Right Up Up Right Right; do agent-browser press "Arrow$key"; done
-    agent-browser wait --text 'Maze complete!'
-    agent-browser eval "assert(!document.querySelector('#gem-maze-restored').textContent && !document.querySelector('#gem-maze-bonus').textContent, 'The tumble shortcut must not award recovery or treasure')"
-  fi
-  agent-browser press Escape
-  agent-browser eval "assert(document.activeElement.matches('[data-forge-action=gem]') && score() === '5 Gems' && recoverySave() === savedRecovery, 'Closing a replay should restore focus and leave the recovery save intact')"
 done
 
 agent-browser click '#restart-game'
@@ -175,9 +204,25 @@ agent-browser eval "assert(score() === '4 Gems' && !document.querySelector('#gem
 agent-browser tap '#gem-maze form button'
 agent-browser reload
 helpers
-for _ in {1..4}; do agent-browser tap "$bowl"; done
-agent-browser eval "assert(!maze.open && reactions.length === 4 && reactions.every(({ frames }) => frames.every(frame => frame.filter && !frame.transform)), 'Reduced-motion replay should give four stationary flashes before opening the maze')"
-agent-browser tap "$bowl"
-agent-browser eval "assert(maze.open && cell() === 0 && !document.querySelector('.gem-drop-flight') && score() === '4 Gems' && !effects.length, 'Reduced-motion replay should open the maze without a moving Gem or score change and respect muted effects')"
+agent-browser eval 'window.savedRecovery = recoverySave()'
+for motion in reduced-motion no-preference; do
+  agent-browser set media dark "$motion"
+  agent-browser eval 'window.scrollTo({ top: 0, behavior: "instant" })'
+  for _ in {1..4}; do
+    agent-browser tap "$bowl"
+    agent-browser eval "assert(!maze.open && !document.querySelector('.gem-drop-flight'), 'Touch replay tumbled before press five')"
+  done
+  agent-browser tap "$bowl"
+  if [[ "$motion" == 'no-preference' ]]; then
+    agent-browser eval "assert(!maze.open && document.querySelector('.gem-drop-flight'), 'The fifth tap should tumble on the homepage')"
+    agent-browser wait --fn "!document.querySelector('.gem-drop-flight')"
+  else
+    agent-browser eval "assert(!document.querySelector('.gem-drop-flight'), 'Reduced-motion touch should keep the Gem stationary')"
+  fi
+  agent-browser eval "assert(!maze.open && scrollY === 0 && score() === '4 Gems' && recoverySave() === savedRecovery && !effects.length, 'A fifth tap should stay on the homepage with score, recovery, and muted effects intact')"
+  agent-browser tap "$target img"
+  agent-browser eval "assert(maze.open && cell() === 0 && maze.querySelector('h2').textContent === 'Replay the Gem maze', 'Tapping the fallen Gem should open replay')"
+  agent-browser tap '#gem-maze form button'
+done
 
 echo 'Lost Gem desktop pointer, keyboard replay, mobile touch, reduced motion, audio and score checks passed'
