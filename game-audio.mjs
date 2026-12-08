@@ -1,6 +1,6 @@
 import { createDragonRoar } from './dragon-roar.mjs?v=startled-dragons'
 import { createGemClink } from './gem-clink.mjs'
-import { createMoonlitNest } from './moonlit-nest.mjs?v=nest-wing'
+import { createMoonlitNest } from './moonlit-nest.mjs?v=nest-flick'
 
 const keyPrefix = 'ember-and-echo:audio:'
 const defaults = { music: false, effects: true }

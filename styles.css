@@ -458,21 +458,18 @@ dialog p { margin-block: 10px 15px; color: var(--muted); }
   .nest-ambient > :nth-child(2) .nest-star { animation-delay: -2.5s; }
   .nest-ambient > :nth-child(3) .nest-star { animation-delay: -4s; }
 
-  .nest-scene[data-motion] .nest-ember-breath { transform-origin: 392px 377px; animation: nest-breath 5.5s ease-in-out infinite; }
-  .nest-scene[data-motion] .nest-echo-breath { transform-origin: 588px 447px; animation: nest-breath 6.4s 1s ease-in-out infinite; }
+  .nest-scene[data-motion] .nest-ember-breath { transform-origin: 0 463px; animation: nest-breath 6s ease-in-out infinite; }
+  .nest-scene[data-motion] .nest-echo-breath { transform-origin: 0 463px; animation: nest-breath 6.8s -1.4s ease-in-out infinite; }
   .nest-scene[data-motion] .nest-grass { transform-origin: 133px 506px; animation: nest-grass 6s ease-in-out infinite; }
   .nest-scene[data-motion] .nest-grass-small { transform-origin: 171px 495px; animation-delay: -1.1s; }
 
   .nest-scene[data-swat] { --swat-duration: 3.8s; }
   .nest-scene[data-swat="ember"] .nest-ember-tail {
-    --tail-lift: 23deg;
     transform-origin: 510px 439px;
     animation: nest-tail var(--swat-duration) ease-in-out both;
   }
   .nest-scene[data-swat="echo"] .nest-echo-tail {
-    --tail-lift: -25deg;
-    transform-origin: 569px 468px;
-    animation: nest-tail var(--swat-duration) ease-in-out both;
+    animation: nest-echo-flick var(--swat-duration) ease-in-out both;
   }
   .nest-scene[data-swat="ember"] .nest-swat-ember .nest-fly,
   .nest-scene[data-swat="echo"] .nest-swat-echo .nest-fly {
@@ -493,8 +490,8 @@ dialog p { margin-block: 10px 15px; color: var(--muted); }
     59% { opacity: .16; }
   }
   @keyframes nest-breath {
-    0%, 100% { transform: scale(1); }
-    44% { transform: scale(1.012, 1.028); }
+    0%, 100% { transform: scaleY(1); }
+    44% { transform: scaleY(1.018); }
   }
   @keyframes nest-grass {
     0%, 100% { transform: skewX(-3deg); }
@@ -502,7 +499,12 @@ dialog p { margin-block: 10px 15px; color: var(--muted); }
   }
   @keyframes nest-tail {
     0%, 49%, 80%, 100% { transform: rotate(0); }
-    62% { transform: rotate(var(--tail-lift)); }
+    62% { transform: rotate(23deg); }
+  }
+  @keyframes nest-echo-flick {
+    0%, 49%, 80%, 100% { d: var(--echo-tail-rest); }
+    /* Keep the contour along the ledge fixed and bend just the curled tip. */
+    62% { d: path("M552 454C602 459 667 441 688 421C700 408 704 388 695 366C716 375 728 404 711 429C687 463 607 483 552 470Q541 466 552 454Z"); }
   }
   @keyframes nest-fly {
     0% { opacity: 0; transform: translate(74px, -70px); }

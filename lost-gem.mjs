@@ -1,4 +1,4 @@
-import { playDragonEffect, playGemClink } from './game-audio.mjs?v=nest-wing'
+import { playDragonEffect, playGemClink } from './game-audio.mjs?v=nest-flick'
 import { createGemMaze } from './gem-maze.mjs?v=lost-gem-maze'
 import { dropGem, getGemRecovery, recoverGem } from './gem-score.mjs?v=starter'
 
