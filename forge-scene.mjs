@@ -1,4 +1,4 @@
-import { setupLostGem } from './lost-gem.mjs?v=forge-clink'
+import { setupLostGem } from './lost-gem.mjs?v=gem-replay'
 
 const reactions = {
   ember: [
