@@ -96,6 +96,7 @@ Follow the dirt trail past the camp signs to choose an activity. On desktop it w
 
 ### Unreleased
 
+- Trees along the Dragon Camp beach now show their full silhouettes.
 - Follow an uneven dirt trail through Dragon Camp beneath a sandy shoreline.
 - Enter the Make-ten Door with 3 Gems in your balance and solve three challenges with optional ten-frame hints. The door saves your place on the way to Lantern Lookout.
 - Open Settings & Feedback from the game menu to manage audio, Gem milestones, saved feedback and game restart. The Music toggle on each game page shares one saved choice.
