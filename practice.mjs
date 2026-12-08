@@ -36,7 +36,7 @@ function saveProgress() {
   }
 }
 
-function renderQuestion(focusQuestion = false) {
+function renderQuestion(focus = '', checkedPrevious = false) {
   const level = PRACTICE_LEVELS.find(({ id }) => id === progress.level)
   const questions = bank[level.id]
   const state = progress.levels[level.id]
@@ -44,6 +44,7 @@ function renderQuestion(focusQuestion = false) {
   const question = questions[index]
   const solved = state.solved.includes(question.id)
   const whole = Number.isInteger(question.answer)
+  const status = solved ? 'Correct!' : checkedPrevious ? 'Previous answer was correct.' : ''
 
   panel.querySelector('#practice-level-description').textContent = numberBonds
     ? NUMBER_BONDS_DESCRIPTIONS[level.id]
@@ -56,13 +57,13 @@ function renderQuestion(focusQuestion = false) {
       <div class="answer-actions">
         <input class="number-input" id="practice-answer" type="number" min="0" step="${whole ? '1' : 'any'}"
           inputmode="${whole ? 'numeric' : 'decimal'}" autocomplete="off" required
-          aria-describedby="practice-answer-status" ${solved ? `value="${question.answer}" readonly` : ''}>
+          aria-describedby="practice-question practice-answer-status" ${solved ? `value="${question.answer}" readonly` : ''}>
         <button class="primary" type="submit" ${solved ? 'disabled' : ''}>Check answer</button>
       </div>
       <div class="actions practice-actions">
         <button class="secondary" id="practice-next" type="button">Next question <span aria-hidden="true">→</span></button>
       </div>
-      <p class="status" id="practice-answer-status" role="status">${solved ? 'Correct!' : ''}</p>
+      <p class="status" id="practice-answer-status" role="status">${status}</p>
       <button class="secondary" id="practice-retry" type="button" ${solved ? '' : 'hidden'}>Try again</button>
     </form>
   </div>
@@ -97,7 +98,7 @@ function renderQuestion(focusQuestion = false) {
   })
   form.addEventListener('submit', event => {
     event.preventDefault()
-    if (input.readOnly) return
+    if (input.readOnly || !form.isConnected) return
     const answer = input.valueAsNumber
     retry.hidden = false
     if (!input.validity.valid) {
@@ -111,7 +112,14 @@ function renderQuestion(focusQuestion = false) {
     } else {
       awardGem(`${numberBonds ? 'number-bonds' : 'practice'}:${question.id}`)
       state.solved.push(question.id)
+      const unanswered = [...questions.slice(index + 1), ...questions.slice(0, index)]
+        .find(({ id }) => !state.solved.includes(id))
+      if (unanswered) state.current = unanswered.id
       saveProgress()
+      if (unanswered) {
+        renderQuestion('#practice-answer', true)
+        return
+      }
       feedback.textContent = 'Correct!'
       input.removeAttribute('aria-invalid')
       input.value = question.answer
@@ -139,9 +147,9 @@ function renderQuestion(focusQuestion = false) {
   next.addEventListener('click', () => {
     state.current = questions[(index + 1) % questions.length].id
     saveProgress()
-    renderQuestion(true)
+    renderQuestion('#practice-question')
   })
-  if (focusQuestion) stage.querySelector('#practice-question').focus()
+  if (focus) stage.querySelector(focus).focus()
 }
 
 function mountArray(container, rows, columns) {
@@ -213,7 +221,7 @@ setupProgressReset(panel.querySelector('#reset-practice'), {
     storageStatus.textContent = 'You can start again here, but this browser couldn’t clear your saved practice progress.'
   }
   levels.value = progress.level
-  renderQuestion(true)
+  renderQuestion('#practice-question')
 })
 watchProgressReset(storageKey, () => {
   storageStatus.textContent = ''

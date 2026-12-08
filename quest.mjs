@@ -32,7 +32,7 @@ function saveProgress() {
   }
 }
 
-function renderStage(focusHeading = false) {
+function renderStage(focus = '') {
   const { currentStep, batches } = progress
   const batch = BATCHES[currentStep]
   const unlocked = unlockedStep(batches)
@@ -150,7 +150,7 @@ function renderStage(focusHeading = false) {
     </div>`
     wireBatch(batch, state)
   }
-  if (focusHeading) document.querySelector('#stage-title').focus()
+  if (focus) (stage.querySelector(focus) ?? stage.querySelector('#stage-title')).focus()
 }
 
 function regroupingRow(gems, size, number, isTenRow) {
@@ -394,13 +394,13 @@ function wireBatch(batch, state) {
   gapInput.addEventListener('input', clearGapStatus)
   gapForm.addEventListener('submit', event => {
     event.preventDefault()
-    if (gapForm.hidden) return
+    if (guide?.active || gapForm.hidden) return
     const result = checkAnswer(work.gap, gapInput.valueAsNumber)
     if (result === 'correct') {
       work.gapSubtotal = gapInput.valueAsNumber
       gapHelp = false
       saveWork()
-      goToGapGrid.focus()
+      answerForm.elements.answer.focus()
       return
     }
     gapStatus.textContent = result === 'invalid' ? 'Enter a whole number of gems.'
@@ -423,7 +423,7 @@ function wireBatch(batch, state) {
   updateWork()
 
   if (state.outcome) {
-    document.querySelector('#next-step').addEventListener('click', () => goTo(progress.currentStep + 1))
+    document.querySelector('#next-step').addEventListener('click', () => goTo(progress.currentStep + 1, true))
     return
   }
 
@@ -442,10 +442,13 @@ function wireBatch(batch, state) {
   document.querySelector('#show-worked').addEventListener('click', () => showWorked('worked'))
   const answer = document.querySelector('#answer')
   const answerStatus = document.querySelector('#answer-status')
-  answer.addEventListener('input', () => { answerStatus.textContent = '' })
+  answer.addEventListener('input', () => {
+    answerStatus.textContent = ''
+    answer.removeAttribute('aria-invalid')
+  })
   answerForm.addEventListener('submit', event => {
     event.preventDefault()
-    if (answerForm.hidden) return
+    if (guide.active || answerForm.hidden || state.outcome) return
     const result = checkAnswer(trays, answer.valueAsNumber)
     if (result === 'correct') {
       awardGem(batch.id)
@@ -455,14 +458,15 @@ function wireBatch(batch, state) {
     answerStatus.textContent = result === 'invalid'
       ? 'Enter a whole number of gems.'
       : 'Have another go. You can use the grid or ask for a hint.'
+    answer.setAttribute('aria-invalid', 'true')
     answer.focus()
   })
 }
 
-function goTo(step) {
+function goTo(step, focusAnswer = false) {
   progress.currentStep = step
   saveProgress()
-  renderStage(true)
+  renderStage(focusAnswer ? '#answer-form:not([hidden]) #answer' : '#stage-title')
 }
 
 steps.forEach((button, index) => button.addEventListener('click', () => goTo(index)))
@@ -480,7 +484,7 @@ setupProgressReset(document.querySelector('#replay-forge'), {
   } catch {
     progressStatus.textContent = 'You can replay the Gem Forge here, but this browser couldn’t clear its saved progress.'
   }
-  renderStage(true)
+  renderStage('#stage-title')
 })
 watchProgressReset(PROGRESS_KEY, () => {
   progressStatus.textContent = ''

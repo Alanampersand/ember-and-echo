@@ -27,8 +27,8 @@ agent-browser tap '.topic-lesson [type="submit"]'
 
 agent-browser fill '#practice-answer' 4
 agent-browser tap '#practice-answer-form [type="submit"]'
-agent-browser wait --text 'Correct!'
-agent-browser tap '#practice-next'
+agent-browser wait --text 'Previous answer was correct.'
+agent-browser eval "if (document.activeElement.id !== 'practice-answer' || document.activeElement.value) throw Error('A correct answer should focus the blank next answer')"
 
 agent-browser open "$base_url/#camp-map"
 agent-browser tap '#open-maths-door'
@@ -38,7 +38,7 @@ agent-browser tap '#maths-door-locked a[href*="number-bonds"]'
 agent-browser wait '#practice-answer'
 agent-browser fill '#practice-answer' 8
 agent-browser tap '#practice-answer-form [type="submit"]'
-agent-browser wait --text 'Correct!'
+agent-browser wait --text 'Previous answer was correct.'
 
 agent-browser open "$base_url/#camp-map"
 agent-browser tap '#open-maths-door'
@@ -47,6 +47,7 @@ agent-browser eval "if (document.querySelector('[data-gem-total]').textContent !
 agent-browser fill '#maths-door-answer' 3
 agent-browser tap '#maths-door-form [type="submit"]'
 agent-browser wait --text 'Stage 2 of 3'
+agent-browser eval "if (document.activeElement.id !== 'maths-door-answer' || document.activeElement.value) throw Error('The next stage should focus its blank answer')"
 
 # A pending recovery temporarily reserves a Gem in the displayed economy.
 agent-browser eval --stdin <<'JS'
@@ -59,7 +60,8 @@ agent-browser eval --stdin <<'JS'
   }
   if (await recoverGem(getGemRecovery().token) !== 'recovered') throw Error('Could not recover the Gem')
   if (document.querySelector('#maths-door-puzzle').hidden
-    || !document.querySelector('#maths-door-stage').textContent.startsWith('Stage 2 of 3')) {
+    || !document.querySelector('#maths-door-stage').textContent.startsWith('Stage 2 of 3')
+    || document.activeElement.id !== 'maths-door-stage') {
     throw Error('Meeting the threshold again should restore the saved stage')
   }
 })()

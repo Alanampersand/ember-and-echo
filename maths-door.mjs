@@ -86,7 +86,7 @@ function renderStage(index) {
   looseGems.hidden = !stage.loose
 }
 
-function renderDoor() {
+function renderDoor(focusAnswer = false) {
   const balance = getGemBalance()
   const unlocked = progress === stages.length
   const gated = !unlocked && balance < threshold
@@ -109,7 +109,7 @@ function renderDoor() {
     markerDescription.textContent = unlocked ? 'Visit the dragons at work' : 'Solve three challenges to open the tunnel'
   }
   if (!puzzle.hidden) renderStage(progress)
-  if (dialog.open) (puzzle.hidden ? heading : stageHeading).focus()
+  if (dialog.open) (puzzle.hidden ? heading : focusAnswer ? answer : stageHeading).focus()
 }
 
 function refreshDoor() {
@@ -140,7 +140,7 @@ form.addEventListener('submit', event => {
   event.preventDefault()
   const attemptedStage = view
   refreshDoor()
-  if (view !== attemptedStage || puzzle.hidden) return
+  if (!dialog.open || view !== attemptedStage || puzzle.hidden) return
 
   const value = answer.value.trim()
   const wholeNumber = /^[0-9]+$/.test(value)
@@ -163,7 +163,7 @@ form.addEventListener('submit', event => {
     sessionProgress = progress
     saveStatus.textContent = 'Your door progress is saved for this visit only.'
   }
-  renderDoor()
+  renderDoor(true)
 })
 
 function refreshAfterReset() {
@@ -174,7 +174,7 @@ function refreshAfterReset() {
 }
 
 document.addEventListener('game-progress-reset', refreshAfterReset)
-document.addEventListener('gem-balance-change', renderDoor)
+document.addEventListener('gem-balance-change', () => renderDoor())
 window.addEventListener('pageshow', refreshDoor)
 window.addEventListener('storage', event => {
   if (event.key === null || (event.key === MATHS_DOOR_KEY && event.newValue === null)) refreshAfterReset()

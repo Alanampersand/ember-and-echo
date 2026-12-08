@@ -82,11 +82,11 @@ agent-browser eval "if (document.activeElement.id !== 'maths-door-answer') throw
 agent-browser press 3
 agent-browser press Enter
 agent-browser eval --stdin <<'JS'
-if (document.activeElement.id !== 'maths-door-stage'
-  || !document.activeElement.textContent.startsWith('Stage 2 of 3')
-  || document.querySelector('#maths-door-answer').value
+if (document.activeElement.id !== 'maths-door-answer'
+  || !document.querySelector('#maths-door-stage').textContent.startsWith('Stage 2 of 3')
+  || document.activeElement.value
   || document.querySelector('#maths-door-hint').open) {
-  throw Error('Advancing should focus the new stage and clear the attempt')
+  throw Error('Advancing should focus the next answer and clear the attempt')
 }
 JS
 agent-browser press Escape
