@@ -74,13 +74,13 @@
         <h3>Try a new batch</h3>
         <p>Each tray now holds 6 gems. Work out the total for five trays, then double it for ten.</p>
         <div class="side-practice-fields">
-          <label>5 × 6 <input name="five" type="number" min="0" step="1" inputmode="numeric" autocomplete="off" required aria-describedby="five-result"></label>
+          <label>5 × 6 = <input name="five" type="number" min="0" step="1" inputmode="numeric" autocomplete="off" required aria-describedby="five-result"></label>
           <p class="status" id="five-result" role="status"></p>
-          <label>10 × 6 <input name="ten" type="number" min="0" step="1" inputmode="numeric" autocomplete="off" required aria-describedby="ten-result"></label>
-          <p class="status" id="ten-result" role="status"></p>
+          <label hidden>10 × 6 = <input name="ten" type="number" min="0" step="1" inputmode="numeric" autocomplete="off" required aria-describedby="ten-result"></label>
+          <p class="status" id="ten-result" role="status" hidden></p>
         </div>
-        <button class="primary" type="submit">Check both answers</button>
-        <p class="status" id="practice-result" role="status"></p>
+        <button class="primary" type="submit">Check answer</button>
+        <p class="status" id="practice-result" role="status" tabindex="-1"></p>
       </form>
     </dialog>
 

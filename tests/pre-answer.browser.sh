@@ -3,7 +3,8 @@ set -euo pipefail
 
 base_url=${1:-http://localhost:8000}
 export AGENT_BROWSER_SESSION="pre-answer-$$"
-trap 'agent-browser close >/dev/null' EXIT
+close_browser() { agent-browser close >/dev/null 2>&1 || true; }
+trap close_browser EXIT
 
 agent-browser open "$base_url/multiplication-division.html"
 agent-browser eval --stdin <<'JS'
@@ -86,10 +87,25 @@ get('[data-tray-next]').click()
 assert(get('[data-tray-facts]').hidden, 'Doubling reveals the side quest worked equations early')
 get('[data-tray-next]').click()
 assert(!get('#side-practice').hidden && !get('[data-tray-facts]').hidden, 'Explicit reveal should show the worked model and different practice facts')
-get('[name="five"]').value = 29
-get('[name="ten"]').value = 59
-get('#side-practice').requestSubmit()
-assert(!/30|60/.test(get('#side-practice').innerText), 'Side quest feedback gives a practice answer')
+const five = get('[name="five"]')
+const ten = get('[name="ten"]')
+assert(five.value === '' && ten.labels[0].hidden, 'Side quest should start with a blank five-tray question only')
+submit('[name="five"]', 29)
+assert(ten.labels[0].hidden && five.getAttribute('aria-invalid') === 'true' && !/30|60/.test(get('#side-practice').innerText),
+  'Wrong five-tray answer reveals the next equation or gives away an answer')
+submit('[name="five"]', 30)
+assert(five.readOnly && !ten.labels[0].hidden && ten.value === '' && document.activeElement === ten,
+  'A checked five-tray answer should open the blank ten-tray question')
+submit('[name="ten"]', 59)
+assert(ten.getAttribute('aria-invalid') === 'true' && !get('#practice-result').innerText && !get('#ten-result').innerText.includes('60'),
+  'Wrong ten-tray answer reveals the total or completes the side quest')
+submit('[name="ten"]', 60)
+assert(ten.readOnly && get('#practice-result').innerText.startsWith('Side quest complete!'), 'Correct ten-tray answer should finish practice')
+get('#side-quest').close()
+get('#open-side-quest').click()
+get('[data-tray-next]').click()
+get('[data-tray-next]').click()
+assert(five.value === '' && !five.readOnly && ten.labels[0].hidden, 'Reopening the side quest should reset the answer steps')
 get('#side-quest').close()
 'Both Forge batches, all methods and the side quest passed'
 JS
@@ -173,142 +189,298 @@ import(numberBonds ? './number-bonds-questions.mjs' : './practice-questions.mjs'
 JS
 done
 
-agent-browser open "$base_url/tips-and-tricks.html#jump-to-10"
-agent-browser eval --stdin <<'JS'
-const get = selector => document.querySelector('[data-module]:not([hidden])').querySelector(selector)
-const assert = (condition, message) => { if (!condition) throw new Error(message) }
-const click = selector => get(selector).click()
-const stage = phase => click(`.tip-phases [data-phase="${phase}"]`)
-const check = value => {
-  const input = get('[name="answer"]')
-  assert(input.value === '', 'Answer field was prefilled')
-  input.value = value
-  input.form.requestSubmit()
-}
-const expectUnanswered = answer => {
-  const copy = [...get('.tip-task').children].filter(item => !item.matches('.tip-position'))
-    .map(item => item.innerText).join(' ')
-  assert(!get('[data-correct]') && !copy.match(new RegExp(`\\b${answer}\\b`)),
-    `Active practice exposes ${answer}`)
-}
-const incorrect = answer => {
-  expectUnanswered(answer)
-  check(-1)
-  assert(get('[role="status"]').textContent === 'Enter a whole number.', 'Invalid answer feedback is missing')
-  const input = get('[name="answer"]')
-  input.value = 0
-  input.form.requestSubmit()
-  assert(get('[role="status"]').textContent === 'Have another go.', 'Wrong answer feedback is missing')
-  expectUnanswered(answer)
-  input.value = ''
-}
-const saved = JSON.stringify(localStorage)
-
-assert(get('.tip-frame').querySelectorAll('.gem').length === 9,
-  'Worked jump should start with nine gems in one frame')
-click('[data-action="move"]')
-assert(get('.tip-fact').innerText === '9 + 6 = 10 + 5 = 15', 'Worked jump should move one gem and combine the parts')
-click('[data-action="extend"]')
-click('[data-action="move"]')
-assert(get('.tip-fact').innerText === '18 + 6 = 20 + 4 = 24', 'Worked jump should extend to the next multiple of ten')
-
-stage('guided')
-for (const [gap, remainder, total] of [[2, 4, 14], [3, 5, 35]]) {
-  assert(!get('.tip-fact'), 'Guided jump shows an unchecked subtotal')
-  incorrect(gap)
-  check(gap)
-  assert(get('.tip-frame-cell:not(:has(.gem))') === null, 'Checking the gap should fill the final frame')
-  expectUnanswered(remainder)
-  check(remainder)
-  incorrect(total)
-  check(total)
-  assert(get('[data-correct]').innerText.endsWith(String(total)), 'Correct jump should show the completed equation')
-  click('[data-action="next"]')
-}
-click('[data-phase="independent"]:not(.tip-phases button)')
-const jumps = [16, 15, 15].map(size => ({ size, seen: new Set(), last: null }))
-for (let round = 0; round <= 16; round += 1) {
-  for (const pool of jumps) {
-    const equation = get('.tip-equation').innerText
-    assert(equation !== pool.last && !get('.tip-visual'), 'Independent jumps need fresh, unscaffolded questions')
-    assert(!get('.tip-activity').innerText.includes('undefined'), 'Independent jumps should omit the empty visual')
-    if (round < pool.size) {
-      assert(!pool.seen.has(equation), 'Jump practice repeated before the pool cycled')
-      pool.seen.add(equation)
-    } else {
-      assert(pool.seen.has(equation), 'Jump practice did not cycle through its pool')
-    }
-    pool.last = equation
-    const [start, add] = equation.split(' + ').map(Number)
-    assert(start + add > Math.ceil(start / 10) * 10, 'Independent jump should cross the next ten')
-    expectUnanswered(start + add)
-    check(start + add)
-    click('[data-action="next"]')
-  }
-  click('[data-phase="independent"]:not(.tip-phases button)')
-}
-assert(JSON.stringify(localStorage) === saved, 'Jump lesson changed stored game data')
-'Jump to 10 worked examples and practice passed'
-JS
-
-agent-browser open "$base_url/tips-and-tricks.html#working-with-5s-and-10s"
-agent-browser eval --stdin <<'JS'
+close_browser
+for viewport in '1440 900' '320 800'; do
+  read -r width height <<< "$viewport"
+  export AGENT_BROWSER_SESSION="pre-answer-$$-$width"
+  agent-browser set viewport "$width" "$height"
+  for topic in number-bonds multiplication-division; do
+    agent-browser open "$base_url/"
+    topic_link="a[href=\"$topic.html#practice\"]"
+    agent-browser scrollintoview "$topic_link"
+    agent-browser click "$topic_link"
+    agent-browser eval --stdin <<'JS'
 (() => {
-  const get = selector => document.querySelector('[data-module]:not([hidden])').querySelector(selector)
+  const get = selector => document.querySelector(selector)
+  const all = selector => [...document.querySelectorAll(selector)]
   const assert = (condition, message) => { if (!condition) throw new Error(message) }
-  const click = selector => get(selector).click()
-  const check = value => {
-    const input = get('[name="answer"]')
-    assert(input.value === '', 'Answer field was prefilled')
-    input.value = value
-    input.form.requestSubmit()
-  }
-  const saved = JSON.stringify(localStorage)
-  for (let size = 1; size <= 12; size += 1) {
-    assert(get('.tip-fact').innerText === `5 × ${size} = ${5 * size}`, 'Five-times-table fact is wrong')
-    click('[data-action="switch-rows"]')
-    assert(get('.tip-fact').innerText === `10 × ${size} = ${10 * size}`, 'Ten-times-table fact is wrong')
-    assert(get('.tip-array').getAttribute('aria-label') === `10 rows with ${size} gems in each row`,
-      'Doubling must keep the same number of gems in each row')
-    click('[data-action="switch-rows"]')
-    click('[data-action="add"]')
-  }
-  assert(get('[data-action="add"]').getAttribute('aria-disabled') === 'true', 'Worked table should stop at 12')
-  assert(get('a[href="multiplication-division.html#quest"]'), 'The Forge side quest link is missing')
-
-  click('.tip-phases [data-phase="guided"]')
-  const pools = [8, 8, 7, 7].map(size => ({ size, seen: new Set(), last: null }))
-  for (let round = 0; round <= 9; round += 1) {
-    for (let index = 0; index < 4; index += 1) {
-      const equation = get('.tip-equation').innerText
-      const [rows, size] = equation.split(' × ').map(Number)
-      const total = rows * size
-      assert(rows === [5, 10, 10, 5][index], 'Practice should build both tables and transfer both ways')
-      const pool = pools[index]
-      if (round > 0) {
-        assert(equation !== pool.last, 'Independent practice repeated a fact on consecutive draws')
-        if (round <= pool.size) {
-          assert(!pool.seen.has(equation), 'Practice repeated a fact before the pool cycled')
-          pool.seen.add(equation)
-        } else {
-          assert(pool.seen.has(equation), 'Table practice did not cycle through its pool')
-        }
-        pool.last = equation
-      }
-      assert(Boolean(get('.tip-array')) === (round === 0), 'Only guided practice should provide a tray array')
-      assert(!get('.tip-activity').innerText.includes('undefined'), 'Independent tables should omit the empty visual')
-      assert(!get('.tip-task').innerText.match(new RegExp(`\\b${total}\\b`)), 'Active practice shows the product')
-      check(total + 1)
-      assert(!get('[data-correct]') && get('[role="status"]').innerText === 'Have another go.',
-        'Incorrect response should leave the product hidden')
-      get('[name="answer"]').value = ''
-      check(total)
-      assert(get('[data-correct]').innerText.endsWith(String(total)), 'Correct response should show the earned product')
-      click('[data-action="next"]')
+  const sameRow = gems => new Set(gems.map(gem => Math.round(gem.getBoundingClientRect().top))).size === 1
+  const checkRows = (selector, count) => {
+    const rows = all(selector)
+    assert(rows.length > 0, `No rows rendered in ${selector}`)
+    for (const row of rows) {
+      const gems = [...row.querySelectorAll('.gem')]
+      assert(gems.length === count && sameRow(gems) && gems.every(gem => gem.offsetWidth > 0),
+        `Expected a horizontal row of ${count} gems in ${selector}`)
     }
-    click('[data-phase="independent"]:not(.tip-phases button)')
   }
-  assert(JSON.stringify(localStorage) === saved, 'Tables lesson changed stored game data')
-  return 'Working with 5s and 10s worked tables and practice passed'
+  const topic = get('#practice').dataset.topic
+  assert(!get('.topic-lesson').open && !get('#practice-review').open, 'Lessons and worked solutions should open on request')
+  get('[data-open-lesson]').click()
+  if (topic === 'number-bonds') {
+    const cells = all('.lesson-ten-frame > span')
+    assert(cells.length === 10 && sameRow(cells.slice(0, 5)) && sameRow(cells.slice(5)) && !sameRow(cells),
+      'Number Bonds lesson should show a two-by-five ten-frame')
+  } else {
+    checkRows('.lesson-array > div', 4)
+  }
+  get('.topic-lesson').close()
+  assert(get('#practice-answer').value === '' && !get('#practice-review').open, 'Optional lesson should leave the current answer blank')
+
+  if (topic === 'multiplication-division') {
+    const level = get('#practice-level')
+    level.value = 'idea'
+    level.dispatchEvent(new Event('change'))
+    get('#practice-review summary').click()
+    const first = get('.practice-row')
+    const rowCount = all('.practice-row').length
+    const columns = first.querySelectorAll('.gem').length
+    checkRows('.practice-row', columns)
+    first.click()
+    get('.practice-array > button').click()
+    assert(all('.practice-row').length === columns, 'Turning the review array should swap rows and columns')
+    checkRows('.practice-row', rowCount)
+    checkRows('#gem-grid .tray:not([hidden])', 8)
+
+    const method = get('#method')
+    method.value = 'tens'
+    method.dispatchEvent(new Event('change'))
+    get('#fill-ten').click()
+    checkRows('#tens-rows .regrouping-row', 10)
+    assert(get('#remaining-trays').getBoundingClientRect().top >= get('#tens-rows').getBoundingClientRect().bottom
+      || get('#remaining-trays').getBoundingClientRect().left >= get('#tens-rows').getBoundingClientRect().right,
+    'Gem Forge tens and remaining trays should be visually separate')
+    get('#open-side-quest').click()
+    get('[data-tray-next]').click()
+    checkRows('.tray-model-group:not([hidden]) .tray', 8)
+    assert(get('[data-tray-facts]').hidden, 'Adding five trays should leave the worked equations hidden')
+    get('[data-tray-next]').click()
+    assert(get('[name="ten"]').labels[0].hidden && get('#side-quest').scrollWidth === get('#side-quest').clientWidth,
+      'Side quest should fit horizontally and start at the five-tray question')
+    get('#side-quest').close()
+  }
+  return `${topic} sibling layouts passed at ${innerWidth}px`
 })()
 JS
+  done
+  for module in jump-to-10 working-with-5s-and-10s; do
+    agent-browser open "$base_url/"
+    agent-browser scrollintoview 'a[href="tips-and-tricks.html"]'
+    agent-browser click 'a[href="tips-and-tricks.html"]'
+    agent-browser click ".tip-navigation a[href=\"#$module\"]"
+    agent-browser eval --stdin <<'JS'
+(() => {
+  const active = document.querySelector('[data-module]:not([hidden])')
+  const get = selector => active.querySelector(selector)
+  const all = selector => [...active.querySelectorAll(selector)]
+  const assert = (condition, message) => { if (!condition) throw new Error(message) }
+  const click = selector => get(selector).click()
+  const stage = phase => click(`.tip-phases [data-phase="${phase}"]`)
+  const next = () => click('[data-action="next"]')
+  const refresh = () => click('.tip-task [data-phase="independent"]')
+  const form = () => get('.tip-answer')
+  const submit = value => {
+    form().elements.answer.value = value
+    form().requestSubmit()
+  }
+  const copy = () => get('.tip-task').innerText
+  const saved = JSON.stringify(localStorage)
+
+  function unanswered(solution) {
+    assert(!get('[data-correct]') && !get('.tip-solution')?.open && !copy().includes(solution),
+      `Work reveals ${solution} before a correct answer`)
+  }
+
+  function solve(prompt, answer, solution, later = []) {
+    const input = form().elements.answer
+    assert(input.value === '' && input.labels[0].innerText === prompt, `Expected a blank field for "${prompt}"`)
+    unanswered(solution)
+    for (const equation of later) assert(!copy().includes(equation), `Shows ${equation} too soon`)
+    for (const value of [-1, answer + 1]) {
+      submit(value)
+      assert(form().elements.answer === input && input.getAttribute('aria-invalid') === 'true',
+        'Incorrect attempt advanced or was not marked invalid')
+      assert(get('[role="status"]').textContent === (value === -1 ? 'Enter a whole number.' : 'Have another go.'),
+        'Incorrect feedback is missing or gives away the answer')
+      unanswered(solution)
+      for (const equation of later) assert(!copy().includes(equation), `Shows ${equation} too soon`)
+    }
+    submit(answer)
+  }
+
+  function checkReveal(solution) {
+    const input = form().elements.answer
+    unanswered(solution)
+    click('.tip-solution summary')
+    assert(get('.tip-solution').open && get('.tip-solution').innerText.includes(solution), 'Explicit solution is missing')
+    assert(form().elements.answer === input && input.value === '' && !get('[data-correct]'),
+      'Opening the worked solution should not check or advance the exercise')
+    click('.tip-solution summary')
+    unanswered(solution)
+  }
+
+  const rect = element => element.getBoundingClientRect()
+  const distinct = (elements, axis) => new Set(elements.map(element => Math.round(rect(element)[axis]))).size
+
+  function checkFit() {
+    assert(document.documentElement.scrollWidth === innerWidth, 'Page overflows the viewport horizontally')
+    for (const card of all('.tip-visual, .tip-task')) {
+      assert(card.scrollWidth === card.clientWidth, 'Tips & Tricks card overflows horizontally')
+    }
+  }
+
+  function checkFrames(frameCount, filled, looseCount) {
+    checkFit()
+    const frames = all('.tip-frame')
+    assert(frames.length === frameCount && all('.tip-frame .gem').length === filled, 'Unexpected gems in ten-frames')
+    for (const frame of frames) {
+      const cells = [...frame.children]
+      assert(cells.length === 10 && distinct(cells, 'x') === 5 && distinct(cells, 'y') === 2,
+        'Ten-frame must render as two rows of five')
+      assert(cells.every(cell => rect(cell).width > 0 && rect(cell).height > 0), 'Ten-frame has collapsed cells')
+    }
+    const loose = all('.tip-loose .gem')
+    assert(loose.length === looseCount && distinct(loose, 'x') === Math.min(looseCount, 5),
+      'Loose gems must render in a separate group of up to five per row')
+    assert(rect(get('.tip-loose')).top >= rect(get('.tip-frames')).bottom, 'Loose gems overlap the ten-frames')
+  }
+
+  function solveJump(start, add, mode, afterGap) {
+    const target = Math.ceil(start / 10) * 10
+    const gap = target - start
+    const left = add - gap
+    const total = start + add
+    const solution = `${start} + ${add} = ${target} + ${left} = ${total}`
+    const bridge = `${start} + ${gap} =`
+    const subtract = `${add} − ${gap} =`
+    const combine = `${target} + ${left} =`
+    unanswered(solution)
+    if (mode !== 'independent') checkFrames(target / 10, start, add)
+    else assert(!get('.tip-visual'), 'Independent jump has a visual scaffold')
+
+    if (mode === 'worked') {
+      assert(!form(), 'Worked jump asks for a result before moving')
+      click('[data-action="move"]')
+      checkReveal(solution)
+    } else {
+      solve(`How many gems would bring ${start} up to the next multiple of ten?`, gap, solution, [bridge, subtract, combine])
+      afterGap?.()
+    }
+    if (mode !== 'independent') checkFrames(target / 10, target, left)
+    solve(bridge, target, solution, [`${bridge} ${target}`, subtract, combine])
+    assert(copy().includes(`${bridge} ${target}`), 'Checked bridge is missing')
+    solve(subtract, left, solution, [`${subtract} ${left}`, combine])
+    assert(copy().includes(`${subtract} ${left}`), 'Checked remainder is missing')
+    solve(combine, total, solution)
+    assert(get('[data-correct]')?.innerText === `Correct! ${solution}`, 'Correct jump should show the completed equation')
+  }
+
+  function checkArray(rows, size) {
+    checkFit()
+    const bankRows = all('.tip-array-row')
+    assert(bankRows.length === rows && get('.tip-array').getAttribute('aria-label') === `${rows} rows with ${size} gems in each row`,
+      'Array should show and name the correct number of rows and gems')
+    for (const bank of all('.tip-array-bank')) {
+      const trays = [...bank.querySelectorAll('.tip-array-row')]
+      assert(trays.length === 5 && distinct(trays, 'y') === 5, 'Each bank should show five distinct rows')
+      assert(bank.scrollWidth === bank.clientWidth, 'A tray or label overflows its bank')
+    }
+    for (const row of bankRows) {
+      const gems = [...row.children]
+      assert(gems.length === size && distinct(gems, 'y') === 1 && distinct(gems, 'x') === size,
+        'Each array row must render its gems side by side')
+      assert(gems.every(gem => rect(gem).width > 0 && rect(gem).height > 0), 'Array row has collapsed gems')
+    }
+  }
+
+  const expectPool = (pool, equation, round) => {
+    assert(equation !== pool.last, 'Independent practice repeated a fact on consecutive draws')
+    if (round < pool.size) {
+      assert(!pool.seen.has(equation), 'Practice repeated a fact before the pool cycled')
+      pool.seen.add(equation)
+    } else {
+      assert(pool.seen.has(equation), 'Practice drew outside its pool after cycling')
+    }
+    pool.last = equation
+  }
+  const pools = sizes => sizes.map(size => ({ size, seen: new Set(), last: null }))
+
+  if (active.dataset.module === 'jump-to-10') {
+    solveJump(9, 6, 'worked')
+    click('[data-action="extend"]')
+    solveJump(18, 6, 'worked')
+    click('.tip-task [data-phase="guided"]')
+    for (const [start, add] of [[8, 6], [27, 8]]) {
+      solveJump(start, add, 'guided', () => {
+        stage('worked')
+        click('.tip-task [data-phase="guided"]')
+        assert(get('.tip-equation').innerText === `${start} + ${add}`, 'Returning to Guided restarted the question')
+      })
+      next()
+    }
+    refresh()
+    const jumps = pools([16, 15, 15])
+    for (let round = 0; round <= 16; round += 1) {
+      for (const pool of jumps) {
+        const equation = get('.tip-equation').innerText
+        const [start, add] = equation.split(' + ').map(Number)
+        expectPool(pool, equation, round)
+        assert(start + add > Math.ceil(start / 10) * 10, 'Independent jump should cross the next ten')
+        assert(!copy().includes('undefined'), 'Independent jump rendered a missing visual')
+        solveJump(start, add, 'independent')
+        next()
+      }
+      refresh()
+    }
+  } else {
+    checkArray(5, 1)
+    checkReveal('5 × 1 = 5')
+    for (let size = 1; size <= 12; size += 1) {
+      for (const rows of [5, 10]) {
+        const prompt = `${rows} × ${size} =`
+        const solution = `${prompt} ${rows * size}`
+        checkArray(rows, size)
+        unanswered(solution)
+        solve(prompt, rows * size, solution)
+        assert(get('[data-correct]')?.innerText === `Correct! ${solution}`, 'Worked table product is wrong')
+        click('[data-action="switch-rows"]')
+      }
+      click('[data-action="add"]')
+    }
+    assert(get('[data-action="add"]').getAttribute('aria-disabled') === 'true', 'Worked table should stop at 12')
+    click('[data-action="remove"]')
+    checkArray(5, 11)
+    unanswered('5 × 11 = 55')
+    assert(get('a[href="multiplication-division.html#quest"]'), 'The Forge side quest link is missing')
+
+    stage('guided')
+    const tables = pools([8, 8, 7, 7])
+    for (let round = -1; round <= 8; round += 1) {
+      for (let index = 0; index < 4; index += 1) {
+        const equation = get('.tip-equation').innerText
+        const [rows, size] = equation.split(' × ').map(Number)
+        const total = rows * size
+        const solution = `${equation} = ${total}`
+        assert(rows === [5, 10, 10, 5][index], 'Practice should build both tables and transfer both ways')
+        if (round < 0) checkArray(index === 3 ? 10 : rows, size)
+        else {
+          expectPool(tables[index], equation, round)
+          assert(!get('.tip-array') && !copy().includes('undefined'), 'Independent table should omit visuals')
+        }
+        assert(!copy().match(new RegExp(`\\b${total}\\b`)), 'Active practice shows the product')
+        solve('How many gems is that?', total, solution)
+        assert(get('[data-correct]')?.innerText === `Correct! ${solution}`, 'Correct response should show the earned product')
+        next()
+      }
+      refresh()
+    }
+  }
+  stage('guided')
+  assert(get('h3').innerText === 'Guided attempt complete' && !form(), 'Returning to Guided repeated completed questions')
+  assert(JSON.stringify(localStorage) === saved, 'Tips & Tricks changed stored game data')
+  return `${active.dataset.module} layout and answer checks passed at ${innerWidth}px`
+})()
+JS
+  done
+  close_browser
+done
