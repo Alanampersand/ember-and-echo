@@ -6,7 +6,7 @@ The quest supports the NCCA *Primary Mathematics Curriculum*, Stage 4 Number →
 
 ## Play locally
 
-Serve the repository over HTTP and open `http://localhost:8000` in a browser. Choose **Multiplication & Division** on the game homepage to open the Gem Forge or practise questions. No installation or build step is needed if you have Python 3.
+Serve the repository over HTTP and open `http://localhost:8000` in a browser. From **Dragon Camp**, choose **The Gem Forge** to play the quest or **Multiplication & Division** for lessons and practice. No installation or build step is needed if you have Python 3.
 
 ```sh
 python3 -m http.server 8000
@@ -49,6 +49,10 @@ Choose **View lesson** above the questions in Number Bonds or Multiplication & D
 
 **Build the idea** and **Make connections** give learners foundational practice. **Sixth Class** applies those ideas to choosing and using operation strategies in new contexts, as described in the NCCA *Primary Mathematics Curriculum*, Stage 4 Number → Sets and operations (printed p. 22). The worked examples suggest possible methods for learners to compare (pp. 30–31). See the [Curriculum & Design Guide](https://linear.app/ampersandellipsis/document/curriculum-and-design-guide-94c5e082944a).
 
+## Make-ten Door
+
+Choose **Make-ten Door** on the camp map. Solve the missing-addend puzzle, or open the ten-frame hint and count the empty spaces. The trail opens to **Lantern Lookout**, where Ember and Echo are still building. The unlocked trail is saved in this browser and cleared by **Restart game**. The prototype is playable at any Gem balance.
+
 ## Gem milestones
 
 Earn one Gem the first time you correctly answer each quest, side quest or practice question, including Number Bonds. On the homepage, **Overall Gem score** shows your total and milestone progress. In **Help & settings**, open **For an adult · Set Gem milestones** to choose the thresholds and in-game reward labels. Replaying a section keeps your Gems. Restarting the whole game clears them and keeps your reward settings.
@@ -63,16 +67,17 @@ Feedback stays in this browser profile for this site unless an adult copies and 
 
 ## Tips & Tricks
 
-Open **Jump to 10** or **Working with 5s and 10s** on the homepage. Follow an interactive worked example, try a guided question and then practise with fresh questions. The lessons are optional and play separately from the Gem score. The Forge’s tables side quest is linked from the tables lesson.
+Open **Tips & Tricks** from Dragon Camp, then choose **Jump to 10** or **Working with 5s and 10s**. Follow an interactive worked example, try a guided question and then practise with fresh questions. The lessons are optional and play separately from the Gem score. The Forge’s tables side quest is linked from the tables lesson.
 
 ## Moonlit Dragon Nest
 
-Select the moon in the homepage artwork or at the top of an activity page to take a quiet break with Ember and Echo. The nest loop starts when you open the nest, even if background music is off. Use **Pause nest music** or **Play nest music** during your visit. **Back to game** returns you to the same activity with your work and audio state restored. The nest controls leave your saved audio choices intact.
+Open **Moonlit Dragon Nest** on the camp map or select the moon in the artwork or at the top of an activity page to take a quiet break with Ember and Echo. The nest loop starts when you open the nest, even if background music is off. Use **Pause nest music** or **Play nest music** during your visit. **Back to game** returns you to the same activity with your work and audio state restored. The nest controls leave your saved audio choices intact.
 
 ## Changelog
 
 ### Unreleased
 
+- Explore Dragon Camp, visit existing lessons and activities, or solve the Make-ten Door to reach Lantern Lookout.
 - Meet Ember and Echo. Echo has a shorter, softer roar. The Moonlit Dragon Nest starts its own music on entry and restores the game’s audio state on exit.
 - The homepage shows both dragons and their greeting buttons after upgrading from an earlier version.
 

@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Play maths quests with Ember and Echo and practise at your own pace.">
-  <title>Ember &amp; Echo · Maths adventures</title>
+  <title>Dragon Camp · Ember &amp; Echo</title>
   <!-- Refresh the homepage modules and their recovery dependencies together. -->
   <link rel="stylesheet" href="styles.css?v=lost-gem-maze">
   <script type="module" src="game-audio.mjs?v=forge-clink"></script>
   <script type="module" src="forge-scene.mjs?v=lost-gem-maze"></script>
-  <script type="module" src="game-progress.mjs?v=starter"></script>
+  <script type="module" src="game-progress.mjs?v=dragon-camp"></script>
   <script type="module" src="feedback-panel.mjs"></script>
   <script>
     // Keep links to the original activity sections working.
@@ -21,6 +21,8 @@
     window.addEventListener('hashchange', openOriginalActivityLink)
     openOriginalActivityLink()
   </script>
+  <link rel="stylesheet" href="dragon-camp.css">
+  <script type="module" src="maths-door.mjs"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -43,97 +45,119 @@
         <button class="forge-touch gem-touch" type="button" data-forge-action="gem" aria-label="Tap the Gem bowl"><span aria-hidden="true">✦</span></button>
       </div>
       <div class="hero-copy">
-        <p class="kicker">A maths adventure</p>
-        <h1 id="title">Ember &amp; Echo</h1>
-        <p>Join Ember and Echo to solve maths puzzles at your own pace. Your first quest takes you to the Gem Forge.</p>
+        <h1 id="title">Dragon Camp</h1>
+        <p>Follow the lantern trail to practise maths, play with Ember and Echo, or take a quiet break.</p>
+        <a class="primary" href="#camp-map">Explore the camp <span aria-hidden="true">↓</span></a>
       </div>
     </section>
     <p id="lost-gem-clue" class="lost-gem-clue" role="status"></p>
 
-    <div class="home-overview">
-      <section aria-labelledby="subjects-title">
-        <h2 id="subjects-title">Subject areas</h2>
-        <div class="panel game-welcome" id="game-welcome" hidden>
-          <h3>Welcome to Ember &amp; Echo</h3>
-          <p>Play maths puzzles with two dragons. Pick a subject below, then open the Gem Forge or choose a practice level to start.</p>
-          <p>You start with <strong>1 Gem</strong>. Solve questions to earn more.</p>
-          <p>Your <a href="#feedback">feedback</a> stays in this browser. An adult can review the summary and share it in a GitHub issue for Ember &amp; Echo.</p>
-        </div>
-        <ul class="subject-list">
-          <li>
-            <a class="panel subject-card" href="multiplication-division.html" aria-labelledby="multiplication-division-title" aria-describedby="multiplication-division-description">
-              <span class="subject-icon" aria-hidden="true">× ÷</span>
+    <nav id="camp-map" class="camp-map home-overview" aria-labelledby="camp-map-title" tabindex="-1">
+      <header class="camp-map-heading">
+        <h2 id="camp-map-title">Camp map</h2>
+        <p>Lessons and practice are open to everyone.</p>
+      </header>
+      <div class="camp-village">
+        <svg class="camp-trail" viewBox="0 0 1040 344" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <defs><path id="camp-trail-line" d="M-30 71 Q80 27 170 62 T520 87 T875 64 Q1000 28 996 100 Q1005 148 835 158 C652 170 362 150 188 165 Q34 170 62 245 Q85 275 171 247 T510 228 T875 264 Q960 275 1075 224"/></defs>
+          <use class="camp-trail-edge" href="#camp-trail-line"/>
+          <use class="camp-trail-lights" href="#camp-trail-line"/>
+        </svg>
+        <ul class="camp-stops">
+          <li class="camp-stop camp-multiplication">
+            <a class="panel camp-marker subject-card" href="multiplication-division.html#practice" aria-labelledby="multiplication-division-title" aria-describedby="multiplication-division-description">
+              <span class="camp-emblem" aria-hidden="true">× ÷</span>
               <div>
                 <h3 id="multiplication-division-title">Multiplication &amp; Division</h3>
-                <p id="multiplication-division-description">Relight the Gem Forge and practise with arrays, equal groups and sharing.</p>
+                <p id="multiplication-division-description">Lessons and practice</p>
               </div>
-              <span class="subject-arrow" aria-hidden="true">→</span>
+              <span class="camp-arrow" aria-hidden="true">↗</span>
             </a>
           </li>
-          <li>
-            <a class="panel subject-card" href="number-bonds.html" aria-labelledby="number-bonds-title" aria-describedby="number-bonds-description">
-              <span class="subject-icon" aria-hidden="true">+ −</span>
+          <li class="camp-stop camp-bonds">
+            <a class="panel camp-marker subject-card" href="number-bonds.html#practice" aria-labelledby="number-bonds-title" aria-describedby="number-bonds-description">
+              <span class="camp-emblem" aria-hidden="true">+ −</span>
               <div>
                 <h3 id="number-bonds-title">Number Bonds</h3>
-                <p id="number-bonds-description">Find missing parts, make round numbers and use those facts to solve problems.</p>
+                <p id="number-bonds-description">Lessons and practice</p>
               </div>
-              <span class="subject-arrow" aria-hidden="true">→</span>
+              <span class="camp-arrow" aria-hidden="true">↗</span>
             </a>
           </li>
+          <li class="camp-stop camp-tips" id="tips-and-tricks">
+            <a class="panel camp-marker" href="tips-and-tricks.html" aria-labelledby="tips-title" aria-describedby="tips-description">
+              <span class="camp-emblem" aria-hidden="true">✦</span>
+              <div>
+                <h3 id="tips-title">Tips &amp; Tricks</h3>
+                <p id="tips-description">Jump to 10 and work with 5s and 10s</p>
+              </div>
+              <span class="camp-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li class="camp-stop camp-forge">
+            <a class="panel camp-marker" href="multiplication-division.html#quest" aria-labelledby="forge-title" aria-describedby="forge-description">
+              <span class="camp-emblem" aria-hidden="true"><img src="assets/forge-gem.webp" alt="" width="23" height="26"></span>
+              <div>
+                <h3 id="forge-title">The Gem Forge</h3>
+                <p id="forge-description">Count Gems to relight the forge</p>
+              </div>
+              <span class="camp-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li class="camp-stop camp-nest">
+            <button class="panel camp-marker" type="button" data-open-nest aria-haspopup="dialog" aria-labelledby="camp-nest-title" aria-describedby="camp-nest-description" hidden>
+              <span class="camp-emblem" aria-hidden="true"><span class="moon-disc"></span></span>
+              <span>
+                <strong id="camp-nest-title" class="camp-marker-title">Moonlit Dragon Nest</strong>
+                <span id="camp-nest-description" class="camp-marker-description">Take a quiet break</span>
+              </span>
+              <span class="camp-arrow" aria-hidden="true">↗</span>
+            </button>
+          </li>
+          <li class="camp-stop camp-door" hidden>
+            <button class="panel camp-marker" type="button" id="open-maths-door" aria-haspopup="dialog" aria-labelledby="camp-door-title" aria-describedby="camp-door-description">
+              <span class="camp-emblem" aria-hidden="true"><span class="door-icon"></span></span>
+              <span>
+                <strong id="camp-door-title" class="camp-marker-title">Make-ten Door</strong>
+                <span id="camp-door-description" class="camp-marker-description">Solve a puzzle to open the trail</span>
+              </span>
+              <span class="camp-arrow" aria-hidden="true">↗</span>
+            </button>
+          </li>
         </ul>
-      </section>
-
-      <div class="home-progress">
-        <section id="gem-score" class="panel gem-score" aria-labelledby="score-title" tabindex="-1" hidden>
-          <div class="gem-score-heading">
-            <span class="gem" aria-hidden="true"></span>
-            <div>
-              <h2 id="score-title">Overall Gem score</h2>
-              <p data-gem-total></p>
-            </div>
-          </div>
-          <div id="gem-milestone">
-            <p id="gem-milestone-name"></p>
-            <progress id="gem-milestone-progress" aria-labelledby="gem-milestone-name"></progress>
-            <p id="gem-milestone-count"></p>
-          </div>
-          <p id="gem-milestone-status" hidden></p>
-          <ul id="gem-milestones-reached" aria-label="Reached milestones" hidden></ul>
-          <p class="status" data-gem-storage-status role="status"></p>
-        </section>
-        <section class="panel game-progress" aria-labelledby="game-progress-title" hidden>
-          <h2 id="game-progress-title">Game progress</h2>
-          <button class="text-button" id="restart-game" type="button" aria-haspopup="dialog" hidden>Restart game</button>
-          <p class="status" id="game-progress-status" role="status"></p>
-        </section>
       </div>
+    </nav>
+
+    <div class="panel game-welcome" id="game-welcome" hidden>
+      <h2>Welcome to Ember &amp; Echo</h2>
+      <p>You start with <strong>1 Gem</strong>. Solve questions to earn more.</p>
+      <p>An adult can review <a href="#feedback">feedback</a> in Help &amp; settings.</p>
     </div>
 
-    <section id="tips-and-tricks" class="home-tips" aria-labelledby="tips-title">
-      <h2 id="tips-title">Tips &amp; Tricks</h2>
-      <ul class="subject-list">
-        <li>
-          <a class="panel subject-card" href="tips-and-tricks.html#jump-to-10" aria-labelledby="jump-title" aria-describedby="jump-description">
-            <span class="subject-icon" aria-hidden="true">+ 10</span>
-            <div>
-              <h3 id="jump-title">Jump to 10</h3>
-              <p id="jump-description">Fill a ten-frame, then add what’s left. Try the same jump to larger tens.</p>
-            </div>
-            <span class="subject-arrow" aria-hidden="true">→</span>
-          </a>
-        </li>
-        <li>
-          <a class="panel subject-card" href="tips-and-tricks.html#working-with-5s-and-10s" aria-labelledby="fives-title" aria-describedby="fives-description">
-            <span class="subject-icon" aria-hidden="true">× 5</span>
-            <div>
-              <h3 id="fives-title">Working with 5s and 10s</h3>
-              <p id="fives-description">Build both tables and use doubling and halving to find related facts.</p>
-            </div>
-            <span class="subject-arrow" aria-hidden="true">→</span>
-          </a>
-        </li>
-      </ul>
-    </section>
+    <div class="home-progress">
+      <section id="gem-score" class="panel gem-score" aria-labelledby="score-title" tabindex="-1" hidden>
+        <div class="gem-score-heading">
+          <span class="gem" aria-hidden="true"></span>
+          <div>
+            <h2 id="score-title">Overall Gem score</h2>
+            <p data-gem-total></p>
+          </div>
+        </div>
+        <div id="gem-milestone">
+          <p id="gem-milestone-name"></p>
+          <progress id="gem-milestone-progress" aria-labelledby="gem-milestone-name"></progress>
+          <p id="gem-milestone-count"></p>
+        </div>
+        <p id="gem-milestone-status" hidden></p>
+        <ul id="gem-milestones-reached" aria-label="Reached milestones" hidden></ul>
+        <p class="status" data-gem-storage-status role="status"></p>
+      </section>
+      <section class="panel game-progress" aria-labelledby="game-progress-title" hidden>
+        <h2 id="game-progress-title">Game progress</h2>
+        <button class="text-button" id="restart-game" type="button" aria-haspopup="dialog" hidden>Restart game</button>
+        <p class="status" id="game-progress-status" role="status"></p>
+      </section>
+    </div>
 
     <section id="help-settings" class="panel help-settings" aria-labelledby="help-settings-title" tabindex="-1">
       <h2 id="help-settings-title">Help &amp; settings</h2>
@@ -206,6 +230,44 @@
       </button>
     </div>
   </main>
+  <dialog id="maths-door" class="maths-door" aria-labelledby="maths-door-title">
+    <header class="maths-door-heading">
+      <h2 id="maths-door-title" tabindex="-1" autofocus>Make-ten Door</h2>
+      <form method="dialog"><button class="secondary" type="submit">Back to camp</button></form>
+    </header>
+    <div id="maths-door-puzzle">
+      <p>Find the missing number to open the trail.</p>
+      <form id="maths-door-form" novalidate>
+        <label for="maths-door-answer">What do you add to 7 to make 10?</label>
+        <div class="maths-door-actions">
+          <span class="maths-door-equation" aria-hidden="true">7 +</span>
+          <input class="number-input" id="maths-door-answer" type="text" inputmode="numeric" autocomplete="off" aria-describedby="maths-door-status">
+          <span class="maths-door-equation" aria-hidden="true">= 10</span>
+          <button class="primary" type="submit">Check answer</button>
+        </div>
+        <p class="status" id="maths-door-status" role="status"></p>
+      </form>
+      <details class="maths-door-hint" id="maths-door-hint">
+        <summary>Ten-frame hint</summary>
+        <p>Seven spaces hold a Gem. Count the empty spaces to see how many more Gems make ten.</p>
+        <div class="lesson-ten-frame" role="img" aria-label="Ten-frame. First row: all five spaces filled. Second row: two filled spaces, then empty spaces.">
+          <span><span class="gem"></span></span><span><span class="gem"></span></span><span><span class="gem"></span></span><span><span class="gem"></span></span><span><span class="gem"></span></span>
+          <span><span class="gem"></span></span><span><span class="gem"></span></span><span></span><span></span><span></span>
+        </div>
+      </details>
+    </div>
+    <section id="maths-door-lookout" aria-labelledby="lookout-title" hidden>
+      <p class="maths-door-solved"><strong>Trail open</strong> <span>7 + 3 = 10</span></p>
+      <div class="lookout-construction" aria-hidden="true">
+        <div class="lookout-scaffold"></div>
+        <img class="lookout-ember" src="assets/forge-ember.webp" alt="" width="592" height="426">
+        <img class="lookout-echo" src="assets/forge-echo.webp" alt="" width="498" height="350">
+      </div>
+      <h3 id="lookout-title">Dragons at work</h3>
+      <p>Ember and Echo are building a lookout over the Lantern Reach. This is as far as the trail goes for now.</p>
+      <p class="status" id="maths-door-save-status" role="status"></p>
+    </section>
+  </dialog>
   <dialog id="gem-maze" class="gem-maze" aria-labelledby="gem-maze-title">
     <header class="gem-maze-heading">
       <h2 id="gem-maze-title" tabindex="-1">The Lost Gem</h2>
