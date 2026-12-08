@@ -51,7 +51,7 @@ agent-browser wait --text 'Stage 2 of 3'
 # A pending recovery temporarily reserves a Gem in the displayed economy.
 agent-browser eval --stdin <<'JS'
 (async () => {
-  const { dropGem, getGemRecovery, recoverGem } = await import(new URL('./gem-score.mjs?v=starter', location.href))
+  const { dropGem, getGemRecovery, recoverGem } = await import(new URL('./gem-score.mjs?v=settings', location.href))
   if (await dropGem() !== 'dropped') throw Error('Could not reserve a Gem')
   if (!document.querySelector('#maths-door-puzzle').hidden
     || document.querySelector('[data-gem-total]').textContent !== '2 Gems') {

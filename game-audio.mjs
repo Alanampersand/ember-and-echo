@@ -1,6 +1,6 @@
-import { createDragonRoar } from './dragon-roar.mjs?v=lost-gem'
+import { createDragonRoar } from './dragon-roar.mjs?v=startled-dragons'
 import { createGemClink } from './gem-clink.mjs'
-import { createMoonlitNest } from './moonlit-nest.mjs?v=nest-scene'
+import { createMoonlitNest } from './moonlit-nest.mjs?v=nest-flick'
 
 const keyPrefix = 'ember-and-echo:audio:'
 const defaults = { music: false, effects: true }
@@ -20,11 +20,13 @@ function isEnabled(setting, saved) {
   return saved === null ? defaults[setting] : saved === 'on'
 }
 
-for (const setting of Object.keys(preferences)) {
-  try {
-    preferences[setting] = isEnabled(setting, localStorage.getItem(keyPrefix + setting))
-  } catch {
-    // Use the defaults for this page when storage is unavailable.
+function syncPreferences() {
+  for (const setting of Object.keys(preferences)) {
+    try {
+      setPreference(setting, isEnabled(setting, localStorage.getItem(keyPrefix + setting)))
+    } catch {
+      // Keep this page's current choices when storage is unavailable.
+    }
   }
 }
 
@@ -132,9 +134,9 @@ function setPreference(setting, enabled) {
   if (!enabled && setting === 'effects') stopEffect()
 }
 
+const status = document.querySelector('[data-audio-status]')
 for (const button of document.querySelectorAll('[data-audio-setting]')) {
   const setting = button.dataset.audioSetting
-  const status = document.querySelector('#audio-status')
   controls.set(setting, button)
   setPreference(setting, preferences[setting])
   button.addEventListener('click', event => {
@@ -148,7 +150,9 @@ for (const button of document.querySelectorAll('[data-audio-setting]')) {
       status.textContent = 'Your audio choices could only be applied to this page.'
     }
   })
+  button.hidden = false
 }
+syncPreferences()
 const audioSettings = document.querySelector('.audio-settings')
 if (audioSettings) audioSettings.hidden = false
 
@@ -189,4 +193,7 @@ window.addEventListener('storage', event => {
       setPreference(setting, isEnabled(setting, event.newValue))
     }
   }
+})
+window.addEventListener('pageshow', event => {
+  if (event.persisted) syncPreferences()
 })

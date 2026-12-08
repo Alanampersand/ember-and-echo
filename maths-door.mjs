@@ -1,4 +1,4 @@
-import { getGemBalance } from './gem-score.mjs?v=starter'
+import { getGemBalance } from './gem-score.mjs?v=settings'
 import { GEMS_PER_TEN } from './maths.mjs'
 import { MATHS_DOOR_KEY } from './progress-reset.mjs?v=dragon-camp'
 
@@ -106,7 +106,7 @@ function renderDoor() {
   heading.textContent = unlocked ? 'Lantern Lookout' : 'Make-ten Door'
   markerTitle.textContent = heading.textContent
   if (!gated) {
-    markerDescription.textContent = unlocked ? 'Visit the dragons at work' : 'Solve three challenges to open the trail'
+    markerDescription.textContent = unlocked ? 'Visit the dragons at work' : 'Solve three challenges to open the tunnel'
   }
   if (!puzzle.hidden) renderStage(progress)
   if (dialog.open) (puzzle.hidden ? heading : stageHeading).focus()

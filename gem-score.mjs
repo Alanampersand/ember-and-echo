@@ -10,7 +10,7 @@ const welcome = document.querySelector('#game-welcome')
 function renderScore() {
   const count = store.total
   const score = `${count} ${count === 1 ? 'Gem' : 'Gems'}`
-  if (total.textContent !== score) {
+  if (total && total.textContent !== score) {
     total.textContent = score
     document.dispatchEvent(new Event('gem-balance-change'))
   }

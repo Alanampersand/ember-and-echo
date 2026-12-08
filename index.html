@@ -5,23 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Play maths quests with Ember and Echo and practise at your own pace.">
   <title>Dragon Camp · Ember &amp; Echo</title>
-  <!-- Refresh the homepage modules and their recovery dependencies together. -->
-  <link rel="stylesheet" href="styles.css?v=lost-gem-maze">
-  <script type="module" src="game-audio.mjs?v=forge-clink"></script>
-  <script type="module" src="forge-scene.mjs?v=lost-gem-maze"></script>
-  <script type="module" src="game-progress.mjs?v=dragon-camp"></script>
-  <script type="module" src="feedback-panel.mjs"></script>
+  <!-- Keep the audio module URL in sync with the import in lost-gem.mjs. -->
+  <link rel="stylesheet" href="styles.css?v=settings">
+  <script type="module" src="game-audio.mjs?v=settings"></script>
+  <script type="module" src="forge-scene.mjs?v=settings"></script>
   <script>
-    // Keep links to the original activity sections working.
-    function openOriginalActivityLink() {
+    // Keep links to the original activity and settings sections working.
+    function openOriginalSectionLink() {
       if (['#quest', '#practice'].includes(location.hash)) {
         location.replace('multiplication-division.html' + location.hash)
+      } else if (location.hash === '#help-settings') {
+        location.replace('settings.html')
+      } else if (location.hash === '#feedback') {
+        location.replace('settings.html#feedback')
       }
     }
-    window.addEventListener('hashchange', openOriginalActivityLink)
-    openOriginalActivityLink()
+    window.addEventListener('hashchange', openOriginalSectionLink)
+    openOriginalSectionLink()
   </script>
-  <link rel="stylesheet" href="dragon-camp.css">
+  <link rel="stylesheet" href="dragon-camp.css?v=settings">
   <script type="module" src="maths-door.mjs"></script>
 </head>
 <body>
@@ -29,17 +31,30 @@
   <header class="masthead">
     <div class="shell masthead-inner">
       <a class="brand" href="./" aria-current="page"><span class="gem brand-gem" aria-hidden="true"></span> Ember <span>&amp;</span> Echo</a>
-      <a class="header-link" href="#help-settings">Help &amp; settings <span aria-hidden="true">↘</span></a>
+      <div class="masthead-controls">
+        <button class="audio-toggle" type="button" aria-pressed="false" data-audio-setting="music" hidden>Music <span aria-hidden="true"></span></button>
+        <details class="site-menu">
+          <summary>Menu</summary>
+          <a href="settings.html">Settings &amp; Feedback</a>
+        </details>
+      </div>
     </div>
+    <p class="shell status" data-audio-status role="status"></p>
   </header>
   <main id="main" class="shell" tabindex="-1">
     <section class="hero" aria-labelledby="title">
       <div class="forge-scene">
         <img class="forge-backdrop" src="assets/forge-ledge.webp" alt="Ember and Echo sort glowing gems on a ledge above the Lantern Reach." width="840" height="460">
-        <img class="forge-sprite ember-sprite" src="assets/forge-ember.webp" alt="">
-        <img class="forge-sprite echo-sprite" src="assets/forge-echo.webp" alt="">
+        <div class="forge-sprite ember-sprite" aria-hidden="true">
+          <img src="assets/forge-ember.webp" alt="" width="592" height="426">
+          <img class="forge-startled" src="assets/forge-ember-startled.webp" alt="" width="592" height="426">
+        </div>
+        <div class="forge-sprite echo-sprite" aria-hidden="true">
+          <img src="assets/forge-echo.webp" alt="" width="498" height="350">
+          <img class="forge-startled" src="assets/forge-echo-startled.webp" alt="" width="498" height="350">
+        </div>
         <img class="forge-sprite gem-sprite" src="assets/forge-gem.webp" alt="">
-        <button class="moon-button forge-moon" type="button" data-open-nest aria-haspopup="dialog" aria-label="Open Moonlit Dragon Nest" title="Moonlit Dragon Nest" hidden><span class="moon-disc" aria-hidden="true"></span></button>
+        <button id="camp-moon" class="moon-button forge-moon" type="button" data-open-nest aria-haspopup="dialog" aria-label="Open Moonlit Dragon Nest" title="Moonlit Dragon Nest" hidden><span class="moon-disc" aria-hidden="true"></span></button>
         <button class="forge-touch ember-touch" type="button" data-forge-action="ember" data-sound="ember" aria-label="Greet Ember"><span aria-hidden="true">✦</span></button>
         <button class="forge-touch echo-touch" type="button" data-forge-action="echo" data-sound="echo" aria-label="Greet Echo"><span aria-hidden="true">✦</span></button>
         <button class="forge-touch gem-touch" type="button" data-forge-action="gem" aria-label="Tap the Gem bowl"><span aria-hidden="true">✦</span></button>
@@ -58,70 +73,67 @@
         <p>Lessons and practice are open to everyone.</p>
       </header>
       <div class="camp-village">
-        <svg class="camp-trail" viewBox="0 0 1040 344" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <defs><path id="camp-trail-line" d="M-30 71 Q80 27 170 62 T520 87 T875 64 Q1000 28 996 100 Q1005 148 835 158 C652 170 362 150 188 165 Q34 170 62 245 Q85 275 171 247 T510 228 T875 264 Q960 275 1075 224"/></defs>
+        <svg class="camp-trail camp-trail-desktop" viewBox="0 0 1040 560" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <defs><path id="camp-trail-line" d="M-15 64C67 69 113 102 183 108S402 178 520 165 751 102 857 108C975 112 1020 190 1003 270S932 363 857 388C746 422 686 361 570 385S321 445 183 435C98 429 46 461-15 506"/></defs>
           <use class="camp-trail-edge" href="#camp-trail-line"/>
-          <use class="camp-trail-lights" href="#camp-trail-line"/>
+          <use class="camp-trail-ground" href="#camp-trail-line"/>
+          <use class="camp-trail-stones" href="#camp-trail-line"/>
+        </svg>
+        <svg class="camp-trail camp-trail-mobile" viewBox="0 0 500 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <defs><path id="camp-mobile-line" vector-effect="non-scaling-stroke" d="M75-15C79 53 124 64 170 100S363 233 330 300 139 434 170 500 361 636 330 700 139 836 170 900 96 973 78 1015"/></defs>
+          <use class="camp-trail-edge" href="#camp-mobile-line"/>
+          <use class="camp-trail-ground" href="#camp-mobile-line"/>
+          <use class="camp-trail-stones" href="#camp-mobile-line"/>
         </svg>
         <ul class="camp-stops">
           <li class="camp-stop camp-multiplication">
-            <a class="panel camp-marker subject-card" href="multiplication-division.html#practice" aria-labelledby="multiplication-division-title" aria-describedby="multiplication-division-description">
-              <span class="camp-emblem" aria-hidden="true">× ÷</span>
-              <div>
+            <a class="camp-marker subject-card" href="multiplication-division.html#practice" aria-labelledby="multiplication-division-title" aria-describedby="multiplication-division-description">
+              <img class="camp-art" src="assets/camp/hall.svg" alt="" width="260" height="150">
+              <div class="camp-sign">
                 <h3 id="multiplication-division-title">Multiplication &amp; Division</h3>
                 <p id="multiplication-division-description">Lessons and practice</p>
+                <span class="camp-arrow" aria-hidden="true">↗</span>
               </div>
-              <span class="camp-arrow" aria-hidden="true">↗</span>
             </a>
           </li>
           <li class="camp-stop camp-bonds">
-            <a class="panel camp-marker subject-card" href="number-bonds.html#practice" aria-labelledby="number-bonds-title" aria-describedby="number-bonds-description">
-              <span class="camp-emblem" aria-hidden="true">+ −</span>
-              <div>
-                <h3 id="number-bonds-title">Number Bonds</h3>
+            <a class="camp-marker subject-card" href="number-bonds.html#practice" aria-labelledby="camp-bonds-title" aria-describedby="number-bonds-description">
+              <img class="camp-art" src="assets/camp/bonds.svg" alt="" width="260" height="150">
+              <div class="camp-sign">
+                <h3 id="camp-bonds-title">Number Bonds</h3>
                 <p id="number-bonds-description">Lessons and practice</p>
+                <span class="camp-arrow" aria-hidden="true">↗</span>
               </div>
-              <span class="camp-arrow" aria-hidden="true">↗</span>
             </a>
           </li>
           <li class="camp-stop camp-tips" id="tips-and-tricks">
-            <a class="panel camp-marker" href="tips-and-tricks.html" aria-labelledby="tips-title" aria-describedby="tips-description">
-              <span class="camp-emblem" aria-hidden="true">✦</span>
-              <div>
+            <a class="camp-marker" href="tips-and-tricks.html" aria-labelledby="tips-title" aria-describedby="tips-description">
+              <img class="camp-art" src="assets/camp/stall.svg" alt="" width="260" height="150">
+              <div class="camp-sign">
                 <h3 id="tips-title">Tips &amp; Tricks</h3>
                 <p id="tips-description">Jump to 10 and work with 5s and 10s</p>
+                <span class="camp-arrow" aria-hidden="true">↗</span>
               </div>
-              <span class="camp-arrow" aria-hidden="true">↗</span>
             </a>
           </li>
           <li class="camp-stop camp-forge">
-            <a class="panel camp-marker" href="multiplication-division.html#quest" aria-labelledby="forge-title" aria-describedby="forge-description">
-              <span class="camp-emblem" aria-hidden="true"><img src="assets/forge-gem.webp" alt="" width="23" height="26"></span>
-              <div>
+            <a class="camp-marker" href="multiplication-division.html#quest" aria-labelledby="forge-title" aria-describedby="forge-description">
+              <img class="camp-art" src="assets/camp/forge.svg" alt="" width="260" height="150">
+              <div class="camp-sign">
                 <h3 id="forge-title">The Gem Forge</h3>
                 <p id="forge-description">Count Gems to relight the forge</p>
+                <span class="camp-arrow" aria-hidden="true">↗</span>
               </div>
-              <span class="camp-arrow" aria-hidden="true">↗</span>
             </a>
           </li>
-          <li class="camp-stop camp-nest">
-            <button class="panel camp-marker" type="button" data-open-nest aria-haspopup="dialog" aria-labelledby="camp-nest-title" aria-describedby="camp-nest-description" hidden>
-              <span class="camp-emblem" aria-hidden="true"><span class="moon-disc"></span></span>
-              <span>
-                <strong id="camp-nest-title" class="camp-marker-title">Moonlit Dragon Nest</strong>
-                <span id="camp-nest-description" class="camp-marker-description">Take a quiet break</span>
-              </span>
-              <span class="camp-arrow" aria-hidden="true">↗</span>
-            </button>
-          </li>
           <li class="camp-stop camp-door" hidden>
-            <button class="panel camp-marker" type="button" id="open-maths-door" aria-haspopup="dialog" aria-labelledby="camp-door-title" aria-describedby="camp-door-description">
-              <span class="camp-emblem" aria-hidden="true"><span class="door-icon"></span></span>
-              <span>
+            <button class="camp-marker" type="button" id="open-maths-door" aria-haspopup="dialog" aria-labelledby="camp-door-title" aria-describedby="camp-door-description">
+              <img class="camp-art" src="assets/camp/tunnel.svg" alt="" width="260" height="150">
+              <span class="camp-sign">
                 <strong id="camp-door-title" class="camp-marker-title">Make-ten Door</strong>
-                <span id="camp-door-description" class="camp-marker-description">Solve three challenges to open the trail</span>
+                <span id="camp-door-description" class="camp-marker-description">Solve three challenges to open the tunnel</span>
+                <span class="camp-arrow" aria-hidden="true">→</span>
               </span>
-              <span class="camp-arrow" aria-hidden="true">↗</span>
             </button>
           </li>
         </ul>
@@ -131,98 +143,27 @@
     <div class="panel game-welcome" id="game-welcome" hidden>
       <h2>Welcome to Ember &amp; Echo</h2>
       <p>You start with <strong>1 Gem</strong>. Solve questions to earn more.</p>
-      <p>An adult can review <a href="#feedback">feedback</a> in Help &amp; settings.</p>
+      <p>An adult can review <a href="settings.html#feedback">feedback</a> in Settings &amp; Feedback.</p>
     </div>
 
-    <div class="home-progress">
-      <section id="gem-score" class="panel gem-score" aria-labelledby="score-title" tabindex="-1" hidden>
-        <div class="gem-score-heading">
-          <span class="gem" aria-hidden="true"></span>
-          <div>
-            <h2 id="score-title">Overall Gem score</h2>
-            <p data-gem-total></p>
-          </div>
+    <section id="gem-score" class="panel gem-score" aria-labelledby="score-title" tabindex="-1" hidden>
+      <div class="gem-score-heading">
+        <span class="gem" aria-hidden="true"></span>
+        <div>
+          <h2 id="score-title">Overall Gem score</h2>
+          <p data-gem-total></p>
         </div>
-        <div id="gem-milestone">
-          <p id="gem-milestone-name"></p>
-          <progress id="gem-milestone-progress" aria-labelledby="gem-milestone-name"></progress>
-          <p id="gem-milestone-count"></p>
-        </div>
-        <p id="gem-milestone-status" hidden></p>
-        <ul id="gem-milestones-reached" aria-label="Reached milestones" hidden></ul>
-        <p class="status" data-gem-storage-status role="status"></p>
-      </section>
-      <section class="panel game-progress" aria-labelledby="game-progress-title" hidden>
-        <h2 id="game-progress-title">Game progress</h2>
-        <button class="text-button" id="restart-game" type="button" aria-haspopup="dialog" hidden>Restart game</button>
-        <p class="status" id="game-progress-status" role="status"></p>
-      </section>
-    </div>
-
-    <section id="help-settings" class="panel help-settings" aria-labelledby="help-settings-title" tabindex="-1">
-      <h2 id="help-settings-title">Help &amp; settings</h2>
-      <section class="audio-settings" aria-labelledby="audio-title" hidden>
-        <h3 id="audio-title">Audio</h3>
-        <div class="audio-controls">
-          <button class="audio-toggle" type="button" aria-pressed="false" data-audio-setting="music">Background music <span aria-hidden="true"></span></button>
-          <button class="audio-toggle" type="button" aria-pressed="false" data-audio-setting="effects">Sound effects <span aria-hidden="true"></span></button>
-        </div>
-        <p>With sound effects on, greet Ember or Echo to hear them roar. Echo’s roar is shorter and softer. If you turn on background music, it starts when you interact with the page. Your choices are saved in this browser.</p>
-        <p>The Moonlit Dragon Nest starts its own music when you open it. You can pause it in the nest.</p>
-        <p class="status" id="audio-status" role="status"></p>
-      </section>
-      <button class="text-button" id="open-milestones" type="button" aria-haspopup="dialog" hidden>For an adult · Set Gem milestones</button>
-      <section id="feedback" class="feedback" aria-labelledby="feedback-title" tabindex="-1">
-        <div class="feedback-heading">
-          <h3 id="feedback-title">Feedback &amp; help</h3>
-          <p>How did each topic feel? Pick a rating or open help whenever you like. Your choices are stored in this browser.</p>
-        </div>
-        <div id="topics" class="topics"></div>
-        <p id="storage-status" class="status" role="status"></p>
-        <details class="adult">
-          <summary>For an adult · Review anonymous summary</summary>
-          <div class="adult-content">
-            <p>Review these preset ratings and help requests together. If you choose to share them, copy the summary and paste it into a new issue in the Ember &amp; Echo repository yourself.</p>
-            <pre id="report" tabindex="0"></pre>
-            <label class="review"><input id="reviewed" type="checkbox"> I’ve reviewed this summary and want to copy it.</label>
-            <button class="secondary" id="copy-report" type="button" disabled>Copy summary</button>
-            <p id="copy-status" class="status" role="status"></p>
-          </div>
-        </details>
-        <button class="text-button" id="clear-feedback" type="button">Clear saved feedback</button>
-        <dialog id="clear-dialog" aria-labelledby="clear-title">
-          <form method="dialog">
-            <h2 id="clear-title">Clear saved feedback?</h2>
-            <p>This clears the topic ratings and help requests from this browser.</p>
-            <div class="actions">
-              <button class="secondary" value="cancel" autofocus>Keep feedback</button>
-              <button class="primary" value="clear">Clear feedback</button>
-            </div>
-          </form>
-        </dialog>
-      </section>
-
-      <dialog id="milestone-editor" aria-labelledby="milestone-editor-title">
-        <h2 id="milestone-editor-title" tabindex="-1" autofocus>Set Gem milestones</h2>
-        <p>Choose how many Gems unlock each in-game reward label. These settings are saved in this browser.</p>
-        <form id="milestone-form">
-          <div id="milestone-entries"></div>
-          <button class="text-button" id="add-milestone" type="button">Add a milestone</button>
-          <p class="status" id="milestone-error" role="status"></p>
-          <div class="actions">
-            <button class="primary" type="submit">Save milestones</button>
-            <button class="secondary" id="cancel-milestones" type="button">Cancel</button>
-          </div>
-        </form>
-        <template id="milestone-entry">
-          <div class="milestone-entry">
-            <label>Gem threshold <input class="number-input" name="threshold" type="number" min="1" step="1" required></label>
-            <label>Reward label <input name="label" type="text" required></label>
-            <button class="text-button" type="button">Remove</button>
-          </div>
-        </template>
-      </dialog>
+      </div>
+      <div id="gem-milestone">
+        <p id="gem-milestone-name"></p>
+        <progress id="gem-milestone-progress" aria-labelledby="gem-milestone-name"></progress>
+        <p id="gem-milestone-count"></p>
+      </div>
+      <p id="gem-milestone-status" hidden></p>
+      <ul id="gem-milestones-reached" aria-label="Reached milestones" hidden></ul>
+      <p class="status" data-gem-storage-status role="status"></p>
     </section>
+
     <div id="lost-gem-landing" class="lost-gem-landing" hidden>
       <button class="secondary" id="open-gem-maze" type="button" aria-haspopup="dialog">
         <img src="assets/forge-gem.webp" alt="" width="23" height="26">

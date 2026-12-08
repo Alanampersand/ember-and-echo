@@ -15,19 +15,46 @@ agent-browser reload
 agent-browser wait '#open-maths-door'
 
 agent-browser eval --stdin <<'JS'
-const expected = ['Multiplication & Division', 'Number Bonds', 'Tips & Tricks', 'The Gem Forge', 'Moonlit Dragon Nest', 'Make-ten Door']
+const expected = ['Multiplication & Division', 'Number Bonds', 'Tips & Tricks', 'The Gem Forge', 'Make-ten Door']
 const stops = [...document.querySelectorAll('.camp-marker')]
+window.checkStopSigns = () => {
+  for (const stop of stops) {
+    const art = stop.querySelector('.camp-art')
+    const sign = stop.querySelector('.camp-sign')
+    const signBounds = sign.getBoundingClientRect()
+    const title = document.getElementById(stop.getAttribute('aria-labelledby'))
+    const text = document.createRange()
+    text.selectNodeContents(title)
+    if (signBounds.top < art.getBoundingClientRect().bottom || [...text.getClientRects()].some(line =>
+      line.left < signBounds.left || line.right > signBounds.right || line.bottom > signBounds.bottom)) {
+      throw Error('Each stop should have an unclipped sign beneath its art')
+    }
+    for (const part of [art, sign]) {
+      part.scrollIntoView({ block: 'center', behavior: 'instant' })
+      const { x, y, width, height } = part.getBoundingClientRect()
+      if (document.elementFromPoint(x + width / 2, y + height / 2)?.closest('.camp-marker') !== stop) {
+        throw Error('The artwork and sign should activate the same stop')
+      }
+    }
+  }
+}
 if (stops.map(stop => document.getElementById(stop.getAttribute('aria-labelledby')).textContent).join() !== expected.join()) {
   throw Error('The camp should list only playable stops, in learning-to-exploration order')
 }
-if (new Set(stops.map(stop => stop.getBoundingClientRect().x)).size !== 3) {
-  throw Error('Desktop stops should be spread across the village')
+const [hall, bonds, tips, forge, door] = stops.map(stop => stop.getBoundingClientRect())
+if (!(hall.x < bonds.x && bonds.x < tips.x && tips.x === forge.x && forge.x > door.x
+  && hall.top < bonds.top && tips.top < forge.top)) {
+  throw Error('The desktop trail should wind across the top row and back along the lower row')
+}
+checkStopSigns()
+if (document.querySelectorAll('[data-open-nest]').length !== 1 || !document.querySelector('.forge-moon[data-open-nest]')) {
+  throw Error('The hero moon should be the only entrance to the nest')
 }
 if (document.querySelector('[data-gem-total]').textContent !== '3 Gems') throw Error('Expected a visit with 3 Gems')
 JS
 
 agent-browser focus '#camp-map'
-for id in multiplication-division-title number-bonds-title tips-title forge-title camp-nest-title camp-door-title; do
+for id in multiplication-division-title camp-bonds-title tips-title forge-title camp-door-title; do
   agent-browser press Tab
   agent-browser eval "if (document.activeElement.getAttribute('aria-labelledby') !== '$id') throw Error('Unexpected keyboard stop')"
 done
@@ -64,17 +91,21 @@ if (document.activeElement.id !== 'maths-door-stage'
 JS
 agent-browser press Escape
 
-agent-browser set device 'iPhone 14'
+agent-browser set viewport 320 800
 agent-browser set media dark reduced-motion
 agent-browser eval --stdin <<'JS'
 const mobileStops = [...document.querySelectorAll('.camp-marker')].map(stop => stop.getBoundingClientRect())
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches
-  || document.documentElement.scrollWidth !== innerWidth || new Set(mobileStops.map(stop => stop.x)).size !== 1
-  || stops.some((stop, index) => stop.height < 44 || (index && stop.top < stops[index - 1].bottom))) {
-  throw Error('Mobile stops should form one touch-sized path without horizontal scrolling')
+  || document.documentElement.scrollWidth !== innerWidth
+  || mobileStops[0].x >= mobileStops[1].x
+  || mobileStops.some((stop, index) => stop.x !== mobileStops[index % 2].x)
+  || mobileStops.some((stop, index) => stop.width < 44 || stop.height < 44 || (index && stop.top < mobileStops[index - 1].bottom))) {
+  throw Error('Mobile stops should zigzag down one touch-sized path without horizontal scrolling')
 }
+checkStopSigns()
 JS
 
+agent-browser set device 'iPhone 14'
 agent-browser eval "document.querySelector('#open-maths-door').addEventListener('pointerdown', event => { window.doorPointer = event.pointerType }, { once: true })"
 agent-browser tap '#open-maths-door'
 agent-browser eval "if (window.doorPointer !== 'touch') throw Error('Expected tap to activate the door with touch input')"
@@ -112,9 +143,14 @@ agent-browser reload
 agent-browser tap '#open-maths-door'
 agent-browser wait --text 'Dragons at work'
 agent-browser tap '#maths-door .secondary'
+agent-browser tap '.site-menu summary'
+agent-browser tap '.site-menu a'
 agent-browser tap '#restart-game'
 agent-browser tap '[value="reset"]'
 agent-browser wait --text 'Your new game starts with 1 Gem.'
+agent-browser tap '.back-link'
+agent-browser wait '#open-maths-door'
+agent-browser scrollintoview '#open-maths-door'
 agent-browser tap '#open-maths-door'
 agent-browser wait --text 'You have 1 of 3 Gems'
 agent-browser tap '#maths-door .secondary'
@@ -136,12 +172,13 @@ agent-browser wait --text 'Jump to 10'
 agent-browser tap 'a[href="#working-with-5s-and-10s"]'
 agent-browser wait '.tip-module[data-module="working-with-5s-and-10s"]:not([hidden])'
 agent-browser open "$base_url/#camp-map"
+agent-browser scrollintoview '.camp-forge a'
 agent-browser tap '.camp-forge a'
 agent-browser wait '#quest-title'
 agent-browser open "$base_url/#camp-map"
-agent-browser tap '.camp-nest button'
+agent-browser tap '#camp-moon'
 agent-browser wait 'dialog.moonlit-nest[open]'
 agent-browser tap '[data-back-to-game]'
-agent-browser eval "if (document.activeElement !== document.querySelector('.camp-nest button')) throw Error('The nest should return to its camp stop')"
+agent-browser eval "if (document.activeElement.id !== 'camp-moon') throw Error('The nest should return to the moon')"
 
 echo "Camp map, free learning, touch, reduced motion, retry and lookout progress checks passed"

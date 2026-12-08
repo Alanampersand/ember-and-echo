@@ -52,6 +52,16 @@ window.checkLayout = () => {
 }
 window.effects = []
 window.reactions = []
+window.impacts = []
+window.checkDragonReaction = () => {
+  const dragons = reactions.slice(-2)
+  assert(dragons.map(({ sprite }) => sprite).join() === 'ember-sprite,echo-sprite', 'Both dragons should react')
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    assert(dragons.every(({ frames }) => frames.every(frame => frame.filter && !frame.transform && !frame['--startled'])), 'Reduced motion should keep both dragons stationary')
+  } else {
+    assert(dragons.every(({ frames }) => frames.some(frame => frame['--startled'] === '1') && frames.at(-1)['--startled'] === '0'), 'Both dragons should show their startled pose and then settle')
+  }
+}
 const start = AudioBufferSourceNode.prototype.start
 AudioBufferSourceNode.prototype.start = function () {
   effects.push(this.buffer.duration)
@@ -60,6 +70,7 @@ AudioBufferSourceNode.prototype.start = function () {
 const animate = Element.prototype.animate
 Element.prototype.animate = function (frames, options) {
   if (this.matches('.forge-sprite')) reactions.push({ sprite: this.classList[1], frames })
+  if (this.matches('.camp-map .subject-card')) impacts.push(this)
   return animate.call(this, frames, options)
 }
 JS
@@ -103,9 +114,12 @@ agent-browser open "$base_url/"
 agent-browser set viewport 1440 900
 helpers
 agent-browser eval "assert(score() === '1 Gem' && !welcome.hidden && welcome.textContent.includes('You start with 1 Gem'), 'The fresh game should show the welcome and one starter Gem')"
-agent-browser click '#game-welcome a[href="#feedback"]'
-agent-browser eval "assert(location.hash === '#feedback', 'The welcome should link to the existing feedback section')"
-agent-browser click '.camp-map a[aria-labelledby="number-bonds-title"]'
+agent-browser click '#game-welcome a'
+agent-browser wait '#topics .topic'
+agent-browser eval "if (!location.pathname.endsWith('/settings.html') || location.hash !== '#feedback') throw Error('The welcome should link to feedback on the settings page')"
+agent-browser click '.back-link'
+agent-browser wait '.camp-bonds a'
+agent-browser click '.camp-bonds a'
 agent-browser wait '#practice-answer'
 agent-browser eval "if (document.querySelector('[data-gem-total]').textContent !== '1 Gem') throw Error('The starter Gem must carry into the chosen activity')"
 agent-browser open "$base_url/"
@@ -117,13 +131,19 @@ agent-browser press Space
 agent-browser press Tab
 agent-browser press Enter
 agent-browser eval "assert(reactions.map(({ sprite }) => sprite).join() === 'ember-sprite,echo-sprite,gem-sprite' && effects.join() === '1.08,0.56,0.16', 'Keyboard activation should move each sprite and play its own sound')"
+agent-browser click '.site-menu summary'
+agent-browser click '.site-menu a'
 agent-browser click '[data-audio-setting="effects"]'
-agent-browser eval 'effects.length = 0; reactions.length = 0'
+agent-browser click '.back-link'
+agent-browser wait '#gem-score:not([hidden])'
+helpers
 for action in ember echo gem; do agent-browser click "[data-forge-action=$action]"; done
 agent-browser eval "assert(reactions.map(({ sprite }) => sprite).join() === 'ember-sprite,echo-sprite,gem-sprite' && !effects.length, 'Turning effects off should mute all three sounds and keep the motion')"
+agent-browser click '.site-menu summary'
+agent-browser click '.site-menu a'
 agent-browser click '[data-audio-setting="effects"]'
-agent-browser eval 'window.scrollTo({ top: 0, behavior: "instant" })'
-agent-browser reload
+agent-browser click '.back-link'
+agent-browser wait '#gem-score:not([hidden])'
 helpers
 agent-browser eval "assert(score() === '1 Gem', 'Reload must not grant an extra starter Gem')"
 for _ in {1..4}; do
@@ -134,7 +154,8 @@ agent-browser eval "assert(new Set(reactions.map(({ frames }) => frames[1].trans
 agent-browser click "$bowl"
 agent-browser wait --text 'One Gem fell out'
 agent-browser eval "assert(welcome.hidden && JSON.parse(recoverySave()).deducted === true, 'The starter Gem should be reserved on the first drop')"
-agent-browser eval "assert(score() === '0 Gems' && scrollY === 0, 'Drop should deduct one Gem without scrolling'); assert(document.querySelector('.gem-drop-flight'), 'The Gem did not roll'); assert([...document.querySelectorAll('.ember-sprite, .echo-sprite, .home-overview .subject-card')].every(element => element.getAnimations().length), 'Missing dragon or card reaction'); assert(effects.join() === '0.16,0.16,0.16,0.16,0.64', 'The fifth press should play the distressed sound after four clinks')"
+agent-browser eval "assert(score() === '0 Gems' && scrollY === 0, 'Drop should deduct one Gem without scrolling'); assert(document.querySelector('.gem-drop-flight'), 'The Gem did not roll'); assert(impacts.length === 2 && [...document.querySelectorAll('.camp-map .subject-card')].every(card => impacts.includes(card)), 'Both subject cards should react to the tumble'); assert(effects.join() === '0.16,0.16,0.16,0.16,0.64', 'The fifth press should play the distressed sound after four clinks')"
+agent-browser eval 'checkDragonReaction()'
 agent-browser click "$bowl"
 agent-browser wait --fn "!document.querySelector('.gem-drop-flight')"
 agent-browser eval "assert(score() === '0 Gems' && effects.length === 5 && landing.getBoundingClientRect().top > innerHeight, 'Repeat tap changed the drop or the target is already visible')"
@@ -189,6 +210,7 @@ for motion in no-preference reduced-motion; do
     fi
     press_bowl "$input"
     agent-browser eval "assert(!maze.open && getComputedStyle(landing).visibility === 'visible' && effects.at(-1) === 0.64, 'Press five should leave the maze entrance available')"
+    agent-browser eval 'checkDragonReaction()'
     if [[ "$motion" == 'no-preference' ]]; then
       agent-browser eval "assert(document.querySelector('.gem-drop-flight'), 'Press five should tumble')"
       agent-browser wait --fn "!document.querySelector('.gem-drop-flight')"
@@ -213,9 +235,14 @@ for motion in no-preference reduced-motion; do
   done
 done
 
+agent-browser click '.site-menu summary'
+agent-browser click '.site-menu a'
 agent-browser click '#restart-game'
 agent-browser click 'dialog[open] [value="reset"]'
 agent-browser wait --text 'All game progress was cleared'
+agent-browser click '.back-link'
+agent-browser wait '#gem-score:not([hidden])'
+helpers
 agent-browser eval "assert(score() === '1 Gem' && !welcome.hidden && landing.hidden && recoverySave() === null, 'Restart should clear the completed maze and start a fresh game with one Gem')"
 agent-browser reload
 helpers
@@ -242,6 +269,7 @@ agent-browser eval "assert(reactions.map(({ sprite }) => sprite).join() === 'emb
 for _ in {2..5}; do agent-browser tap "$bowl"; done
 agent-browser wait --text 'One Gem fell out'
 agent-browser eval "assert(score() === '0 Gems' && scrollY === 0 && !landing.hidden && !document.querySelector('.gem-drop-flight') && !effects.length, 'Reduced-motion touch drop should leave a stationary target and respect muted effects')"
+agent-browser eval 'checkDragonReaction()'
 agent-browser reload
 helpers
 agent-browser eval "assert(score() === '0 Gems' && !landing.hidden && JSON.parse(recoverySave()).deducted === false, 'Reload should preserve the decorative drop')"

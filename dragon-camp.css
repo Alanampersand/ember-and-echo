@@ -20,14 +20,13 @@
 .camp-village {
   position: relative;
   isolation: isolate;
-  padding: clamp(22px, 4vw, 48px);
-  border: 1px solid #644956;
+  padding: clamp(20px, 3vw, 40px);
+  border: 1px solid #516157;
   border-radius: 20px;
   background:
-    radial-gradient(ellipse at 15% 25%, #6a414541, transparent 46%),
-    radial-gradient(ellipse at 85% 54%, #64516b80, transparent 43%),
-    radial-gradient(ellipse at 45% 106%, #483b5760, transparent 56%),
-    #231e2d;
+    url("assets/camp/terrain.svg") center / 100% 100% no-repeat,
+    radial-gradient(ellipse at 52% 70%, #394b42, transparent 74%),
+    #233333;
 }
 
 .camp-trail {
@@ -36,60 +35,80 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  overflow: hidden;
   border-radius: inherit;
   fill: none;
+  pointer-events: none;
 }
 
-.camp-trail-edge { stroke: #9d72524a; stroke-width: 18; }
-.camp-trail-lights {
-  stroke: #e8ab70a1;
-  stroke-width: 3;
+.camp-trail-mobile { display: none; }
+.camp-trail-edge { stroke: #30332b; stroke-width: 24; }
+.camp-trail-ground { stroke: #8d7358; stroke-width: 17; }
+.camp-trail-stones {
+  stroke: #baa280;
+  stroke-width: 2.5;
   stroke-linecap: round;
-  stroke-dasharray: 1 10;
+  stroke-dasharray: 1 11 3 19;
 }
 
 .camp-stops {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
-  gap: 32px clamp(18px, 4vw, 48px);
+  gap: 28px clamp(18px, 4vw, 52px);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.camp-stop { --camp-accent: #f8c287; min-width: 0; }
-.camp-bonds { --camp-accent: #d9bdf0; }
-.camp-tips { --camp-accent: #f5d793; }
-.camp-forge { --camp-accent: #ffab8e; }
-.camp-nest { --camp-accent: #c4caff; }
-.camp-door { --camp-accent: #edca9a; }
+.camp-stop { --camp-accent: #f0c797; min-width: 0; }
+.camp-multiplication { --camp-accent: #aecfc4; }
+.camp-bonds { --camp-accent: #c5d5a4; }
+.camp-forge { --camp-accent: #ffb69a; }
 
 .camp-map .camp-marker {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 0;
   width: 100%;
-  min-height: 84px;
-  padding: 12px;
-  border-color: #715568;
-  border-radius: 13px;
-  background: #281e2e;
-  box-shadow: 0 5px 12px #130e1a80;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
   color: var(--cream);
   text-align: start;
   text-decoration: none;
 }
 
-.camp-map .camp-marker:hover {
+.camp-art {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+}
+
+.camp-sign {
+  position: relative;
+  width: 100%;
+  max-width: 260px;
+  padding: 10px 32px 10px 12px;
+  border: 1px solid #9c785c;
+  border-radius: 9px;
+  background: linear-gradient(#49342c, #352820);
+  box-shadow: inset 0 0 0 2px #2b211c, 0 3px 0 #182423;
+  overflow-wrap: anywhere;
+}
+
+.camp-marker:is(:hover, :focus-visible) .camp-sign {
   border-color: var(--camp-accent);
-  background: #38273e;
+  background: #513a2d;
 }
 
 .camp-map .camp-marker h3, .camp-marker-title {
   display: block;
-  font: 1.24rem / 1.15 var(--serif);
+  font: clamp(1.1rem, 1.45vw, 1.32rem) / 1.15 var(--serif);
 }
 
 .camp-map .camp-marker p, .camp-marker-description {
@@ -97,81 +116,63 @@
   margin-block-start: 4px;
   color: var(--muted);
   font-size: .87rem;
+  line-height: 1.3;
 }
 
-.camp-emblem {
-  display: grid;
-  width: 42px;
-  aspect-ratio: 1;
-  place-items: center;
-  border: 1px solid #72556e;
-  border-radius: 50%;
-  background: #3b293e;
-  color: var(--camp-accent);
-  font-weight: 700;
-}
-
-.camp-arrow { color: var(--camp-accent); }
-
-.door-icon {
-  position: relative;
-  width: 19px;
-  height: 25px;
-  border: 2px solid currentColor;
-  border-radius: 10px 10px 2px 2px;
-  background: repeating-linear-gradient(90deg, #583b43 0 3px, #41303f 3px 5px);
-}
-
-.door-icon::after {
+.camp-arrow {
   position: absolute;
-  inset: 53% 3px auto auto;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: currentColor;
-  content: "";
+  inset-block-start: 8px;
+  inset-inline-end: 12px;
+  color: var(--camp-accent);
 }
 
 .game-welcome h2 { font-size: 1.45rem; }
-.home-progress { margin-block: 18px 30px; }
+#gem-score { margin-block: 18px 30px; }
 
 @media (min-width: 901px) {
   .forge-scene { width: 64%; }
-  .camp-bonds, .camp-door { margin-block-start: 26px; }
-  .camp-forge { margin-block-start: 13px; }
-  .home-progress { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+  .camp-bonds { margin-block-start: 40px; }
+  /* The trail turns at the right edge and leads back across the lower row. */
+  .camp-forge { grid-area: 2 / 3; }
+  .camp-door { grid-area: 2 / 1; margin-block-start: 24px; }
 }
 
 @media (max-width: 900px) {
-  .camp-trail { display: none; }
+  .camp-village {
+    --camp-inset: 12px;
+    --camp-route-width: 520px;
+    padding: var(--camp-inset);
+    background: radial-gradient(ellipse at center, #3b4b41, #233333 75%);
+  }
+
+  .camp-trail-desktop { display: none; }
+  .camp-trail-mobile {
+    display: block;
+    inset: var(--camp-inset);
+    width: calc(100% - 2 * var(--camp-inset));
+    max-width: var(--camp-route-width);
+    height: calc(100% - 2 * var(--camp-inset));
+    margin-inline: auto;
+  }
+
+  .camp-trail-mobile .camp-trail-edge { stroke-width: 16; }
+  .camp-trail-mobile .camp-trail-ground { stroke-width: 11; }
+  .camp-trail-mobile .camp-trail-stones { stroke-width: 2; }
+
   .camp-stops {
-    position: relative;
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    padding-inline-start: 17px;
+    grid-auto-rows: 1fr;
+    gap: 24px;
+    max-width: var(--camp-route-width);
+    margin-inline: auto;
   }
 
-  .camp-stops::before {
-    position: absolute;
-    inset: 0 auto 0 2px;
-    border-inline-start: 2px dotted #d0a279;
-    content: "";
-  }
+  /* These widths put the stop centres at 34% and 66% along the mobile trail. */
+  .camp-stop { width: 68%; }
+  .camp-stop:nth-child(even) { justify-self: end; }
 
-  .camp-stop { position: relative; }
-  .camp-stop:has(.camp-marker[hidden]) { display: none; }
-
-  .camp-stop::before {
-    position: absolute;
-    top: 50%;
-    left: -18px;
-    width: 9px;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--camp-accent);
-    box-shadow: 0 0 0 3px #38293a;
-    content: "";
-  }
+  .camp-sign { padding: 9px 24px 9px 10px; }
+  .camp-arrow { inset-inline-end: 8px; }
 }
 
 .maths-door {

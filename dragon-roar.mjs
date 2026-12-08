@@ -2,7 +2,8 @@ export function createDragonRoar(context, name) {
   const isEcho = name === 'echo'
   const isDistressed = name === 'distressed'
   const duration = isDistressed ? 0.64 : isEcho ? 0.56 : 1.08
-  const volume = isDistressed ? 0.11 : isEcho ? 0.22 : 0.34
+  const volume = isDistressed ? 0.10 : isEcho ? 0.22 : 0.34
+  const highHarmonic = isDistressed ? 0.06 : 0.10
   const { sampleRate } = context
   const roar = context.createBuffer(1, Math.round(duration * sampleRate), sampleRate)
   const samples = roar.getChannelData(0)
@@ -18,14 +19,14 @@ export function createDragonRoar(context, name) {
     const progress = i / (samples.length - 1)
     const swell = Math.sin(Math.PI * progress)
     const pitch = isDistressed
-      ? 156 + 52 * Math.sin(2 * Math.PI * progress) - 30 * progress
+      ? 168 + 75 * Math.sin(cycle * progress ** 0.75) - 24 * progress
       : 92 + 29 * swell - 15 * progress
     const flutter = Math.sin(cycle * 22 * time) + 0.35 * Math.sin(cycle * 37 * time)
     phase += cycle * (pitch + 4 * flutter) / sampleRate
 
     // Low, slightly rough harmonics give both roars the same voice.
     const voice = 0.32 * Math.sin(phase) + 0.23 * Math.sin(2 * phase)
-      + 0.15 * Math.sin(3 * phase + flutter) + 0.10 * Math.sin(5 * phase)
+      + 0.15 * Math.sin(3 * phase + flutter) + highHarmonic * Math.sin(5 * phase)
     const growl = voice * (0.46 + 0.54 * swell) * (0.82 + 0.18 * flutter)
 
     // Filtered breath swells around the growl and trails off like a puff of flame.
