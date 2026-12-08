@@ -1,7 +1,9 @@
 import { GAME_PROGRESS_KEYS, GEM_PREFIX, GEM_RECOVERY_KEY, STARTER_GEM_KEY } from './gems.mjs?v=starter'
 
+export const MATHS_DOOR_KEY = 'ember-and-echo:maths-door'
+
 export function restartGameProgress(storage) {
-  const keys = [...GAME_PROGRESS_KEYS, GEM_RECOVERY_KEY]
+  const keys = [...GAME_PROGRESS_KEYS, GEM_RECOVERY_KEY, MATHS_DOOR_KEY]
   for (let index = 0; index < storage.length; index += 1) {
     const key = storage.key(index)
     if (key?.startsWith(GEM_PREFIX)) keys.push(key)

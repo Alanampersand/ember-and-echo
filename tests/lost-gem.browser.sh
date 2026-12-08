@@ -20,9 +20,48 @@ window.landing = document.querySelector('#lost-gem-landing')
 window.clue = document.querySelector('#lost-gem-clue')
 window.maze = document.querySelector('#gem-maze')
 window.board = document.querySelector('#gem-maze-board')
+window.viewport = board.parentElement
 window.cell = () => [...board.children].findIndex(cell => cell.querySelector('img[src$="forge-ember.webp"]'))
+const columns = Number(board.style.getPropertyValue('--maze-columns'))
+const paths = [...board.children].map(cell => cell.classList.contains('maze-path'))
+window.goal = paths.length - 1
+const steps = (index) => [
+  ['Right', index % columns < columns - 1 ? index + 1 : -1],
+  ['Down', index + columns],
+  ['Left', index % columns > 0 ? index - 1 : -1],
+  ['Up', index - columns],
+].filter(([, next]) => paths[next])
+window.route = (start, end) => {
+  const queue = [start]
+  const routes = new Map([[start, []]])
+  for (const index of queue) {
+    if (index === end) return routes.get(index)
+    for (const [key, next] of steps(index)) {
+      if (routes.has(next)) continue
+      queue.push(next)
+      routes.set(next, [...routes.get(index), { key, next }])
+    }
+  }
+}
+window.checkLayout = () => {
+  const indices = paths.flatMap((path, index) => path ? [index] : [])
+  const degrees = indices.map(index => steps(index).length)
+  assert(indices.length === 246 && indices.every(index => route(0, index)), 'All 246 paths should be reachable from the entrance')
+  assert(degrees.filter(degree => degree === 1).length > 3, 'The maze should have dead ends')
+  assert(degrees.some(degree => degree > 2) && degrees.reduce((sum, degree) => sum + degree, 0) / 2 >= indices.length, 'The maze should have forks and loops')
+}
 window.effects = []
 window.reactions = []
+window.impacts = []
+window.checkDragonReaction = () => {
+  const dragons = reactions.slice(-2)
+  assert(dragons.map(({ sprite }) => sprite).join() === 'ember-sprite,echo-sprite', 'Both dragons should react')
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    assert(dragons.every(({ frames }) => frames.every(frame => frame.filter && !frame.transform && !frame['--startled'])), 'Reduced motion should keep both dragons stationary')
+  } else {
+    assert(dragons.every(({ frames }) => frames.some(frame => frame['--startled'] === '1') && frames.at(-1)['--startled'] === '0'), 'Both dragons should show their startled pose and then settle')
+  }
+}
 const start = AudioBufferSourceNode.prototype.start
 AudioBufferSourceNode.prototype.start = function () {
   effects.push(this.buffer.duration)
@@ -31,6 +70,7 @@ AudioBufferSourceNode.prototype.start = function () {
 const animate = Element.prototype.animate
 Element.prototype.animate = function (frames, options) {
   if (this.matches('.forge-sprite')) reactions.push({ sprite: this.classList[1], frames })
+  if (this.matches('.camp-map .subject-card')) impacts.push(this)
   return animate.call(this, frames, options)
 }
 JS
@@ -43,6 +83,23 @@ guide() {
     return Math.round(rect.x + rect.width / 2) + ' ' + Math.round(rect.y + rect.height / 2)
   })()" | tr -d '"')"
   agent-browser mouse move "$x" "$y"
+}
+
+solve() {
+  local input=$1 end=${2:-goal} steps step
+  if [[ "$input" == 'pointer' ]]; then
+    steps=$(agent-browser eval "route(cell(), $end).map(({ next }) => next).join(' ')" | tr -d '"')
+    for step in $steps; do guide "$step"; done
+  else
+    steps=$(agent-browser eval "route(cell(), $end).map(({ key }) => key).join(' ')" | tr -d '"')
+    for step in $steps; do
+      if [[ "$input" == 'touch' ]]; then
+        agent-browser tap "[data-direction=\"$step\"]"
+      else
+        agent-browser press "Arrow$step"
+      fi
+    done
+  fi
 }
 
 press_bowl() {
@@ -59,7 +116,7 @@ helpers
 agent-browser eval "assert(score() === '1 Gem' && !welcome.hidden && welcome.textContent.includes('You start with 1 Gem'), 'The fresh game should show the welcome and one starter Gem')"
 agent-browser click '#game-welcome a[href="#feedback"]'
 agent-browser eval "assert(location.hash === '#feedback', 'The welcome should link to the existing feedback section')"
-agent-browser click '.home-overview a[href="number-bonds.html"]'
+agent-browser click '.camp-map a[aria-labelledby="number-bonds-title"]'
 agent-browser wait '#practice-answer'
 agent-browser eval "if (document.querySelector('[data-gem-total]').textContent !== '1 Gem') throw Error('The starter Gem must carry into the chosen activity')"
 agent-browser open "$base_url/"
@@ -88,8 +145,8 @@ agent-browser eval "assert(new Set(reactions.map(({ frames }) => frames[1].trans
 agent-browser click "$bowl"
 agent-browser wait --text 'One Gem fell out'
 agent-browser eval "assert(welcome.hidden && JSON.parse(recoverySave()).deducted === true, 'The starter Gem should be reserved on the first drop')"
-agent-browser eval "assert(score() === '0 Gems' && scrollY === 0, 'Drop should deduct one Gem without scrolling'); assert(document.querySelector('.gem-drop-flight'), 'The Gem did not roll'); assert([...document.querySelectorAll('.ember-sprite, .echo-sprite, .home-overview .subject-card')].every(element => element.getAnimations().length), 'Missing dragon or card reaction'); assert(effects.join() === '0.16,0.16,0.16,0.16,0.64', 'The fifth press should play the distressed sound after four clinks')"
-agent-browser eval "const startled = reactions.slice(-2); assert(startled.map(({ sprite }) => sprite).join() === 'ember-sprite,echo-sprite' && startled.every(({ frames }) => frames.some(frame => frame['--startled'] === '1') && frames.at(-1)['--startled'] === '0'), 'Both dragons should show their startled pose and then settle')"
+agent-browser eval "assert(score() === '0 Gems' && scrollY === 0, 'Drop should deduct one Gem without scrolling'); assert(document.querySelector('.gem-drop-flight'), 'The Gem did not roll'); assert(impacts.length === 2 && [...document.querySelectorAll('.camp-map .subject-card')].every(card => impacts.includes(card)), 'Both subject cards should react to the tumble'); assert(effects.join() === '0.16,0.16,0.16,0.16,0.64', 'The fifth press should play the distressed sound after four clinks')"
+agent-browser eval 'checkDragonReaction()'
 agent-browser click "$bowl"
 agent-browser wait --fn "!document.querySelector('.gem-drop-flight')"
 agent-browser eval "assert(score() === '0 Gems' && effects.length === 5 && landing.getBoundingClientRect().top > innerHeight, 'Repeat tap changed the drop or the target is already visible')"
@@ -106,10 +163,15 @@ agent-browser click "$target"
 agent-browser press Escape
 agent-browser eval "assert(!maze.open && document.activeElement.id === 'open-gem-maze' && score() === '0 Gems', 'Escape did not leave the recovery pending and return focus')"
 agent-browser click "$target"
+agent-browser eval 'checkLayout()'
 guide 0
-guide 14
+guide 46
 agent-browser eval "assert(cell() === 0, 'Pointer crossed a wall')"
-for index in 2 16 18 4 6; do guide "$index"; done
+guide 2
+agent-browser eval "assert(cell() === 2, 'A straight pointer pass should cross more than one tile')"
+solve pointer 46
+agent-browser eval "assert(maze.open && !document.querySelector('#gem-maze-play').hidden && score() === '0 Gems' && document.querySelector('#gem-maze-discovery').textContent === 'A bit of shiny quartz', 'A lookalike should be discoverable without triggering recovery')"
+solve pointer
 agent-browser wait --text '4 bonus Gems added!'
 agent-browser eval "assert(score() === '5 Gems' && document.querySelector('#gem-maze-restored').textContent.includes('1 Gem restored'), 'Recovery and treasure must update the score and appear separately')"
 agent-browser click '#gem-maze form button'
@@ -118,7 +180,7 @@ helpers
 agent-browser eval "assert(score() === '5 Gems' && landing.textContent.includes('Replay'), 'Completed recovery or bonus was lost on reload')"
 agent-browser eval 'window.savedRecovery = recoverySave()'
 agent-browser click "$target"
-for key in Right Right Down Down Right Right Up Up Right Right; do agent-browser press "Arrow$key"; done
+solve keyboard
 agent-browser wait --text 'Maze complete!'
 agent-browser eval "assert(score() === '5 Gems' && !document.querySelector('#gem-maze-bonus').textContent, 'Replay must not add Gems')"
 agent-browser press Escape
@@ -139,6 +201,7 @@ for motion in no-preference reduced-motion; do
     fi
     press_bowl "$input"
     agent-browser eval "assert(!maze.open && getComputedStyle(landing).visibility === 'visible' && effects.at(-1) === 0.64, 'Press five should leave the maze entrance available')"
+    agent-browser eval 'checkDragonReaction()'
     if [[ "$motion" == 'no-preference' ]]; then
       agent-browser eval "assert(document.querySelector('.gem-drop-flight'), 'Press five should tumble')"
       agent-browser wait --fn "!document.querySelector('.gem-drop-flight')"
@@ -154,7 +217,7 @@ for motion in no-preference reduced-motion; do
     fi
     agent-browser eval "assert(maze.open && cell() === 0 && maze.querySelector('h2').textContent === 'Replay the Gem maze', 'Activating the fallen Gem should open replay')"
     if [[ "$input" == 'keyboard' ]]; then
-      for key in Right Right Down Down Right Right Up Up Right Right; do agent-browser press "Arrow$key"; done
+      solve keyboard
       agent-browser wait --text 'Maze complete!'
       agent-browser eval "assert(!document.querySelector('#gem-maze-restored').textContent && !document.querySelector('#gem-maze-bonus').textContent, 'Replay must not award recovery or treasure')"
     fi
@@ -192,7 +255,7 @@ agent-browser eval "assert(reactions.map(({ sprite }) => sprite).join() === 'emb
 for _ in {2..5}; do agent-browser tap "$bowl"; done
 agent-browser wait --text 'One Gem fell out'
 agent-browser eval "assert(score() === '0 Gems' && scrollY === 0 && !landing.hidden && !document.querySelector('.gem-drop-flight') && !effects.length, 'Reduced-motion touch drop should leave a stationary target and respect muted effects')"
-agent-browser eval "const startled = reactions.slice(-2); assert(startled.map(({ sprite }) => sprite).join() === 'ember-sprite,echo-sprite' && startled.every(({ frames }) => frames.every(frame => frame.filter && !frame.transform && !frame['--startled'])), 'Both dragons should react without changing pose in reduced motion')"
+agent-browser eval 'checkDragonReaction()'
 agent-browser reload
 helpers
 agent-browser eval "assert(score() === '0 Gems' && !landing.hidden && JSON.parse(recoverySave()).deducted === false, 'Reload should preserve the decorative drop')"
@@ -200,7 +263,11 @@ agent-browser tap "$target"
 agent-browser tap '#gem-maze form button'
 agent-browser eval "assert(!maze.open && score() === '0 Gems', 'Back to game should leave the mobile recovery pending')"
 agent-browser tap "$target"
-for key in Right Right Down Down Right Right Up Up Right Right; do agent-browser tap "[data-direction=\"$key\"]"; done
+agent-browser tap '#gem-maze-board > :nth-child(3)'
+agent-browser eval "assert(cell() === 2, 'Tapping a path tile should guide Ember')"
+solve touch 292
+agent-browser eval "assert(viewport.scrollLeft > 0 && viewport.scrollTop > 0 && viewport.clientWidth < board.offsetWidth, 'The viewport should follow Ember across the larger maze on a phone'); assert(maze.getAnimations({ subtree: true }).length === 0, 'Navigating the maze should be instant in reduced motion')"
+solve touch
 agent-browser wait --text '4 bonus Gems added!'
 agent-browser eval "assert(score() === '4 Gems' && !document.querySelector('#gem-maze-restored').textContent && maze.getBoundingClientRect().width <= innerWidth, 'Touch completion or dialog sizing failed')"
 agent-browser tap '#gem-maze form button'
@@ -226,5 +293,9 @@ for motion in reduced-motion no-preference; do
   agent-browser eval "assert(maze.open && cell() === 0 && maze.querySelector('h2').textContent === 'Replay the Gem maze', 'Tapping the fallen Gem should open replay')"
   agent-browser tap '#gem-maze form button'
 done
+
+agent-browser set viewport 320 568
+agent-browser tap "$target"
+agent-browser eval "assert(document.querySelector('.gem-maze-directions').getBoundingClientRect().bottom <= innerHeight && viewport.getBoundingClientRect().right <= innerWidth, 'The maze and its controls should fit a 320 × 568 viewport')"
 
 echo 'Lost Gem desktop pointer, keyboard replay, mobile touch, reduced motion, audio and score checks passed'

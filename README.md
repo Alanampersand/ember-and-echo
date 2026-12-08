@@ -6,7 +6,7 @@ The quest supports the NCCA *Primary Mathematics Curriculum*, Stage 4 Number →
 
 ## Play locally
 
-Serve the repository over HTTP and open `http://localhost:8000` in a browser. Choose **Multiplication & Division** on the game homepage to open the Gem Forge or practise questions. No installation or build step is needed if you have Python 3.
+Serve the repository over HTTP and open `http://localhost:8000` in a browser. From **Dragon Camp**, choose **The Gem Forge** to play the quest or **Multiplication & Division** for lessons and practice. No installation or build step is needed if you have Python 3.
 
 ```sh
 python3 -m http.server 8000
@@ -28,26 +28,31 @@ In the main puzzles, open **5 and 10 trays · Visual hint** to count the batch f
 - **Make connections** links multiplication and division through missing factors, partitioning and related facts.
 - **Sixth Class** uses multi-step problems, decimals, unit rates and remainders.
 
-Each level has 18 questions. **Try again** clears the current answer and result. **Next question** moves on, and the bank starts over after the last question. After a correct answer, **Explore another way** shows two worked methods and, for questions with a gem array, lets you split and turn the array.
+Build the idea has 22 questions. Make connections and Sixth Class have 21 each. **Try again** clears the current answer and result. **Next question** moves on, and the bank starts over after the last question. After a correct answer, **Explore another way** shows two worked methods and, for questions with a gem array, lets you split and turn the array.
 
 The browser saves the selected level, each level’s current question and correct results. Practice has its own save, separate from quest progress and feedback.
 
 ## Review questions before adding them
 
 1. Write down what the learner must work out. Include the final answer and any subtotals the exercise asks them to find. Mark the facts supplied by the prompt and check whether they accidentally give away the answer, including through an equivalent fact or a result that can simply be copied.
-2. Keep visual structure such as trays, rows, number lines and given operands. Show a learner-entered subtotal after it has been checked. Keep computed results and fully labeled solution diagrams behind an explicit worked explanation. Use different numbers in stand-alone lessons when their examples would solve a practice item.
-3. Check the first view, selections and intermediate steps, optional hints, accessible names and status messages, wrong attempts, retries and resumed work. A hint can suggest a strategy or show what to count while leaving the learner to perform the calculation.
-4. Add a larger batch of questions only after each item passes this review and each new shared path has been exercised in the browser. Run `node --test tests/practice.test.mjs` to catch simple numeric leaks in bank copy. Review equivalent facts, written-out numbers and answers that can be read directly from a label or diagram.
+2. Use visuals such as trays, rows and number lines to show what to count. Moving or regrouping objects must leave the target arithmetic for the learner. Ask learners to enter and check each subtotal before showing the next equation, and show the final result after a correct solve. Put any worked solution behind a separate, explicit reveal. Use different numbers in stand-alone lessons when their examples would solve a practice item.
+3. Start from the game homepage and review the rendered desktop and mobile layouts. Verify the visual groups, empty answer fields, and the text visible before answering and after each action. Check optional hints, accessible names and status messages, wrong attempts, retries and resumed work.
+4. Expand a question set after its shared paths pass the layout and pre-answer review. Run `node --test tests/practice.test.mjs` to catch simple numeric leaks in bank copy. Review equivalent facts, written-out numbers and answers that can be copied from a label or diagram.
+5. Follow the [contributor guidance](AGENTS.md) to check sibling activities when a shared teaching, interaction or visual pattern has a defect.
 
-With the game running locally and `agent-browser` installed, run `bash tests/pre-answer.browser.sh` to exercise the Forge, side quest and both practice banks.
+With the game running locally and `agent-browser` installed, run `bash tests/pre-answer.browser.sh` to exercise the Forge, side quest, practice banks and both Tips & Tricks modules.
 
 ## Number Bonds and topic lessons
 
-Choose **Number Bonds** on the game homepage to practise finding missing parts, bridging through tens and solving problems with money and measures. It uses the same three practice levels and saves its progress separately in the browser.
+Choose **Number Bonds** on the game homepage to practise finding missing parts, bridging through tens and solving problems with money and measures. It uses the same three practice levels and question counts, and saves its progress separately in the browser.
 
 Choose **View lesson** above the questions in Number Bonds or Multiplication & Division for an explanation, visual worked examples and methods to try. **Back to questions** returns to the same question, including any answer you were typing.
 
 **Build the idea** and **Make connections** give learners foundational practice. **Sixth Class** applies those ideas to choosing and using operation strategies in new contexts, as described in the NCCA *Primary Mathematics Curriculum*, Stage 4 Number → Sets and operations (printed p. 22). The worked examples suggest possible methods for learners to compare (pp. 30–31). See the [Curriculum & Design Guide](https://linear.app/ampersandellipsis/document/curriculum-and-design-guide-94c5e082944a).
+
+## Make-ten Door
+
+Choose **Make-ten Door** on the camp map. Solve the missing-addend puzzle, or open the ten-frame hint and count the empty spaces. The trail opens to **Lantern Lookout**, where Ember and Echo are still building. The unlocked trail is saved in this browser and cleared by **Restart game**. The prototype is playable at any Gem balance.
 
 ## Gem milestones
 
@@ -63,16 +68,22 @@ Feedback stays in this browser profile for this site unless an adult copies and 
 
 ## Tips & Tricks
 
-Open **Jump to 10** or **Working with 5s and 10s** on the homepage. Follow an interactive worked example, try a guided question and then practise with fresh questions. The lessons are optional and play separately from the Gem score. The Forge’s tables side quest is linked from the tables lesson.
+Open **Tips & Tricks** from Dragon Camp, then choose **Jump to 10** or **Working with 5s and 10s**. In Jump to 10, fill the ten-frame, then check the bridge to ten, the loose Gems left and the final addition in order. In Working with 5s and 10s, change the array and check the product. Each worked example has a separate **See worked solution** control.
+
+Try the guided questions, then practise with fresh questions. If you switch modes, the guided attempt keeps your place while the page is open. The lessons are optional and play separately from the Gem score. The Forge’s tables side quest is linked from the tables lesson and asks for the five-tray total before the ten-tray total.
 
 ## Moonlit Dragon Nest
 
-Select the moon in the homepage artwork or at the top of an activity page to take a quiet break with Ember and Echo. The nest loop starts when you open the nest, even if background music is off. Use **Pause nest music** or **Play nest music** during your visit. **Back to game** returns you to the same activity with your work and audio state restored. The nest controls leave your saved audio choices intact.
+Open **Moonlit Dragon Nest** on the camp map or select the moon in the artwork or at the top of an activity page to take a quiet break with Ember and Echo. The nest loop starts when you open the nest, even if background music is off. Use **Pause nest music** or **Play nest music** during your visit. **Back to game** returns you to the same activity with your work and audio state restored. The nest controls leave your saved audio choices intact.
 
 ## Changelog
 
 ### Unreleased
 
+- Ember and Echo look up with wide eyes and give a quiet yelp when the Gem falls from the bowl.
+- Jump to 10 shows two-by-five ten-frames with a separate loose-Gem group and checks each calculation in order. Working with 5s and 10s waits for a checked product after array changes, guided attempts keep their place when switching modes, and the Gem Forge side quest checks the five-tray total before showing the ten-tray question.
+- Practise with ten more questions each in Multiplication & Division, Number Bonds, Jump to 10 and Working with 5s and 10s. Tips & Tricks no longer shows stray text above independent questions.
+- Explore Dragon Camp, visit existing lessons and activities, or solve the Make-ten Door to reach Lantern Lookout.
 - Meet Ember and Echo. Echo has a shorter, softer roar. The Moonlit Dragon Nest starts its own music on entry and restores the game’s audio state on exit.
 - The homepage shows both dragons and their greeting buttons after upgrading from an earlier version.
 
