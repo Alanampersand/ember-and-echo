@@ -67,6 +67,31 @@ h3, h4 { line-height: 1.25; }
 .header-link { display: inline-flex; gap: 10px; align-items: center; min-height: 42px; padding: 7px 15px; border: 1px solid var(--line); border-radius: 9px; color: var(--cream); text-decoration: none; font-size: .91rem; font-weight: 700; }
 .header-link span { color: var(--peach); }
 .header-link:hover, .secondary:hover, .steps button:not(:disabled):hover, .subject-card:hover { background: #38273e; }
+.masthead-with-moon .header-link { margin-inline-start: auto; }
+.moon-button {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.moon-disc {
+  inline-size: 25px;
+  aspect-ratio: 1;
+  border: 1px solid #fff2d6;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 64% 33%, #b8838080 0 12%, transparent 15%),
+    radial-gradient(circle at 35% 61%, #b8838080 0 16%, transparent 19%),
+    linear-gradient(140deg, #fff3cf, #e9ac8c);
+  box-shadow: 0 0 12px #f7be8f80;
+}
+.moon-button:is(:hover, :focus-visible) .moon-disc { box-shadow: 0 0 0 3px #fff0db50, 0 0 22px #ffdab7; }
 .hero {
   position: relative;
   isolation: isolate;
@@ -94,6 +119,17 @@ h3, h4 { line-height: 1.25; }
 .tern-touch { left: 71%; top: 34%; width: 29%; height: 45%; }
 .gem-touch { left: 62%; top: 67%; width: 14%; height: 22%; }
 .gem-touch span { inset-block: auto 0; }
+.forge-moon {
+  position: absolute;
+  z-index: 2;
+  left: 78.3%;
+  top: 27.5%;
+  translate: -50% -50%;
+  inline-size: max(44px, 9.4%);
+  block-size: auto;
+  aspect-ratio: 1;
+}
+.forge-moon .moon-disc { inline-size: 94%; }
 .hero-copy { position: absolute; inset-inline-start: 0; width: 51%; padding: 30px clamp(25px, 5vw, 56px); }
 .kicker { color: var(--peach); font-size: .74rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
 .kicker span { margin-inline-end: 5px; }
@@ -261,6 +297,28 @@ h3, h4 { line-height: 1.25; }
 dialog { max-width: min(480px, calc(100% - 32px)); padding: 22px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel); color: var(--cream); }
 dialog::backdrop { background: #120d18c9; }
 dialog p { margin-block: 10px 15px; color: var(--muted); }
+.moonlit-nest {
+  width: min(960px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100% - 24px);
+  padding: clamp(14px, 2.5vw, 26px);
+  border-color: #625677;
+  background: #211e34;
+}
+.moonlit-nest::backdrop { background: #100d1ce8; }
+.nest-heading, .nest-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.nest-heading { margin-bottom: 16px; }
+.nest-heading h2 { font-size: clamp(1.75rem, 4vw, 2.6rem); }
+.nest-illustration { display: block; width: 100%; height: auto; border: 1px solid #625677; border-radius: 9px; }
+.nest-controls { margin-top: 16px; }
+.moonlit-nest p { margin: 0; }
+.moonlit-nest .status:not(:empty) { margin-top: 8px; }
 .side-quest { width: min(630px, calc(100% - 32px)); max-width: none; max-height: calc(100% - 32px); padding: clamp(15px, 3vw, 24px); }
 .side-quest-header { display: flex; gap: 12px; justify-content: space-between; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
 .side-quest-header .kicker { color: var(--peach); margin: 0 0 5px; }
@@ -306,6 +364,7 @@ dialog p { margin-block: 10px 15px; color: var(--muted); }
 
 @media (max-width: 520px) {
   .masthead-inner { min-height: 63px; }
+  .masthead-with-moon { gap: 5px; }
   .brand { gap: 4px; font-size: 1.04rem; white-space: nowrap; }
   .brand .brand-gem { width: 16px; height: 17px; margin-inline-end: 2px; }
   .header-link { font-size: .81rem; padding-inline: 8px; gap: 4px; }

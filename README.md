@@ -65,7 +65,15 @@ Feedback stays in this browser profile for this site unless an adult copies and 
 
 Open **Jump to 10** or **Working with 5s and 10s** on the homepage. Follow an interactive worked example, try a guided question and then practise with fresh questions. The lessons are optional and play separately from the Gem score. The Forge’s tables side quest is linked from the tables lesson.
 
+## Moonlit Dragon Nest
+
+Select the moon in the forge artwork or at the top of an activity page to take a quiet break with Cinder and Tern. Nest music follows your saved music setting when you arrive. You can play or pause the nest track during a visit. **Back to game** returns you to the same activity with your work in place.
+
 ## Changelog
+
+### 1.10.0 · Moonlit Dragon Nest
+
+Take a quiet break with two sleeping dragons and an original lo-fi loop, then return to your activity with your progress and Gems as you left them.
 
 ### 1.9.0 · Mental maths Tips & Tricks
 
