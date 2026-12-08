@@ -6,9 +6,9 @@
   <meta name="description" content="Play maths quests with Ember and Echo and practise at your own pace.">
   <title>Ember &amp; Echo · Maths adventures</title>
   <!-- Refresh the homepage modules and their recovery dependencies together. -->
-  <link rel="stylesheet" href="styles.css?v=starter">
+  <link rel="stylesheet" href="styles.css?v=lost-gem-maze">
   <script type="module" src="game-audio.mjs?v=forge-clink"></script>
-  <script type="module" src="forge-scene.mjs?v=explicit-replay"></script>
+  <script type="module" src="forge-scene.mjs?v=lost-gem-maze"></script>
   <script type="module" src="game-progress.mjs?v=starter"></script>
   <script type="module" src="feedback-panel.mjs"></script>
   <script>
@@ -212,8 +212,14 @@
       <form method="dialog"><button class="secondary">Back to game</button></form>
     </header>
     <div id="gem-maze-play">
-      <p id="gem-maze-instructions">Guide Ember to the Gem. Move your cursor, drag on the maze, or use the arrow keys or buttons.</p>
-      <div id="gem-maze-board" class="gem-maze-board" role="group" aria-label="Maze board" aria-describedby="gem-maze-instructions" tabindex="0"></div>
+      <p id="gem-maze-instructions">The lost Gem rolled deep into the lower-right of the cave. Move your cursor, drag, or use the arrow keys or buttons.</p>
+      <div class="gem-maze-viewport">
+        <div id="gem-maze-board" class="gem-maze-board" role="group" aria-label="Maze board" aria-describedby="gem-maze-instructions" tabindex="0"></div>
+      </div>
+      <div class="gem-maze-caption" aria-hidden="true">
+        <span id="gem-maze-discovery"></span>
+        <span id="gem-maze-location"></span>
+      </div>
       <p id="gem-maze-position" class="sr-only" role="status"></p>
       <div class="gem-maze-directions" role="group" aria-label="Move Ember">
         <button class="secondary" data-direction="Left" type="button" aria-label="Move left">←</button>

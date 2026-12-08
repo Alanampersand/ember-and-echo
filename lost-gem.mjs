@@ -1,5 +1,5 @@
 import { playDragonEffect, playGemClink } from './game-audio.mjs?v=forge-clink'
-import { createGemMaze } from './gem-maze.mjs?v=starter'
+import { createGemMaze } from './gem-maze.mjs?v=lost-gem-maze'
 import { dropGem, getGemRecovery, recoverGem } from './gem-score.mjs?v=starter'
 
 const pendingClue = 'Oh no! One Gem fell out of the bowl. Look for its glow at the bottom of the page.'
