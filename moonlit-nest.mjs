@@ -1,4 +1,4 @@
-import { createNestScene, nestArtwork } from './moonlit-nest-scene.mjs'
+import { createNestScene, nestArtwork } from './moonlit-nest-scene.mjs?v=nest-wing'
 
 export function createMoonlitNest({ open, close, toggleMusic }) {
   const triggers = document.querySelectorAll('[data-open-nest]')

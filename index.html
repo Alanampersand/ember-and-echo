@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Play maths quests with Ember and Echo and practise at your own pace.">
   <title>Dragon Camp · Ember &amp; Echo</title>
-  <!-- Refresh the homepage modules and their recovery dependencies together. -->
-  <link rel="stylesheet" href="styles.css?v=startled-dragons">
-  <script type="module" src="game-audio.mjs?v=startled-dragons"></script>
-  <script type="module" src="forge-scene.mjs?v=startled-dragons"></script>
+  <!-- Keep the audio module URL in sync with the import in lost-gem.mjs. -->
+  <link rel="stylesheet" href="styles.css?v=nest-wing">
+  <script type="module" src="game-audio.mjs?v=nest-wing"></script>
+  <script type="module" src="forge-scene.mjs?v=nest-wing"></script>
   <script type="module" src="game-progress.mjs?v=dragon-camp"></script>
   <script type="module" src="feedback-panel.mjs"></script>
   <script>
@@ -45,7 +45,7 @@
           <img class="forge-startled" src="assets/forge-echo-startled.webp" alt="" width="498" height="350">
         </div>
         <img class="forge-sprite gem-sprite" src="assets/forge-gem.webp" alt="">
-        <button class="moon-button forge-moon" type="button" data-open-nest aria-haspopup="dialog" aria-label="Open Moonlit Dragon Nest" title="Moonlit Dragon Nest" hidden><span class="moon-disc" aria-hidden="true"></span></button>
+        <button id="camp-moon" class="moon-button forge-moon" type="button" data-open-nest aria-haspopup="dialog" aria-label="Open Moonlit Dragon Nest" title="Moonlit Dragon Nest" hidden><span class="moon-disc" aria-hidden="true"></span></button>
         <button class="forge-touch ember-touch" type="button" data-forge-action="ember" data-sound="ember" aria-label="Greet Ember"><span aria-hidden="true">✦</span></button>
         <button class="forge-touch echo-touch" type="button" data-forge-action="echo" data-sound="echo" aria-label="Greet Echo"><span aria-hidden="true">✦</span></button>
         <button class="forge-touch gem-touch" type="button" data-forge-action="gem" aria-label="Tap the Gem bowl"><span aria-hidden="true">✦</span></button>
@@ -111,14 +111,14 @@
             </a>
           </li>
           <li class="camp-stop camp-nest">
-            <button class="panel camp-marker" type="button" data-open-nest aria-haspopup="dialog" aria-labelledby="camp-nest-title" aria-describedby="camp-nest-description" hidden>
+            <a class="panel camp-marker" href="#camp-moon" aria-labelledby="camp-nest-title" aria-describedby="camp-nest-description">
               <span class="camp-emblem" aria-hidden="true"><span class="moon-disc"></span></span>
               <span>
                 <strong id="camp-nest-title" class="camp-marker-title">Moonlit Dragon Nest</strong>
-                <span id="camp-nest-description" class="camp-marker-description">Take a quiet break</span>
+                <span id="camp-nest-description" class="camp-marker-description">Find the moon above the Gem bowl</span>
               </span>
               <span class="camp-arrow" aria-hidden="true">↗</span>
-            </button>
+            </a>
           </li>
           <li class="camp-stop camp-door" hidden>
             <button class="panel camp-marker" type="button" id="open-maths-door" aria-haspopup="dialog" aria-labelledby="camp-door-title" aria-describedby="camp-door-description">
