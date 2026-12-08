@@ -7,7 +7,10 @@ trap 'agent-browser close >/dev/null' EXIT
 
 agent-browser open "$base_url/"
 agent-browser set viewport 1440 900
-agent-browser eval "localStorage.setItem('ember-and-echo:gems:starter', '0')"
+agent-browser eval --stdin <<'JS'
+localStorage.setItem('ember-and-echo:gems:earned:number-bonds:missing-10-6', '1')
+localStorage.setItem('ember-and-echo:gems:earned:number-bonds:missing-10-2', '1')
+JS
 agent-browser reload
 agent-browser wait '#open-maths-door'
 
@@ -20,7 +23,7 @@ if (stops.map(stop => document.getElementById(stop.getAttribute('aria-labelledby
 if (new Set(stops.map(stop => stop.getBoundingClientRect().x)).size !== 3) {
   throw Error('Desktop stops should be spread across the village')
 }
-if (document.querySelector('[data-gem-total]').textContent !== '0 Gems') throw Error('Expected a zero-Gem visit')
+if (document.querySelector('[data-gem-total]').textContent !== '3 Gems') throw Error('Expected a visit with 3 Gems')
 JS
 
 agent-browser focus '#camp-map'
@@ -39,7 +42,7 @@ agent-browser wait --text 'Try again.'
 agent-browser eval --stdin <<'JS'
 if (document.activeElement.id !== 'maths-door-answer' || localStorage.getItem('ember-and-echo:maths-door')
   || !document.querySelector('#maths-door-stage').textContent.startsWith('Stage 1 of 3')
-  || document.querySelector('[data-gem-total]').textContent !== '0 Gems') {
+  || document.querySelector('[data-gem-total]').textContent !== '3 Gems') {
   throw Error('A retry should return to the answer without changing progress or Gems')
 }
 JS
@@ -100,7 +103,7 @@ agent-browser wait --text 'Dragons at work'
 agent-browser eval --stdin <<'JS'
 const dialog = document.querySelector('#maths-door')
 if (document.activeElement.textContent !== 'Lantern Lookout' || dialog.scrollWidth > dialog.clientWidth
-  || dialog.getAnimations({ subtree: true }).length || document.querySelector('[data-gem-total]').textContent !== '0 Gems') {
+  || dialog.getAnimations({ subtree: true }).length || document.querySelector('[data-gem-total]').textContent !== '3 Gems') {
   throw Error('The lookout should open without overflow, motion or a Gem charge')
 }
 JS
@@ -113,7 +116,7 @@ agent-browser tap '#restart-game'
 agent-browser tap '[value="reset"]'
 agent-browser wait --text 'Your new game starts with 1 Gem.'
 agent-browser tap '#open-maths-door'
-agent-browser wait '#maths-door-answer'
+agent-browser wait --text 'You have 1 of 3 Gems'
 agent-browser tap '#maths-door .secondary'
 
 agent-browser eval "localStorage.setItem('ember-and-echo:gems:starter', '0')"

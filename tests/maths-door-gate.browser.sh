@@ -1,18 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "${1:?Pass the URL of a test copy with data-entry-gems=\"3\" on the maths-door dialog}"
-base_url=${1%/}
+base_url=${1:-http://127.0.0.1:8000}
+base_url=${base_url%/}
 export AGENT_BROWSER_SESSION="maths-door-gate-$$"
 trap 'agent-browser close >/dev/null' EXIT
 
 agent-browser open "$base_url/#camp-map"
 agent-browser wait '#open-maths-door'
-agent-browser eval "localStorage.setItem('ember-and-echo:gems:starter', '0')"
-agent-browser reload
 agent-browser focus '#open-maths-door'
 agent-browser press Enter
-agent-browser wait --text 'You have 0 of 3 Gems'
+agent-browser wait --text 'You have 1 of 3 Gems'
 agent-browser eval "if (!document.querySelector('#maths-door-puzzle').hidden) throw Error('The puzzle should be unavailable below the threshold')"
 
 agent-browser click '#maths-door-locked a[href*="jump-to-10"]'
@@ -27,17 +25,25 @@ agent-browser tap '[data-open-lesson]'
 agent-browser wait --text 'Find the missing part of 8'
 agent-browser tap '.topic-lesson [type="submit"]'
 
-for value in 4 8 2; do
-  agent-browser fill '#practice-answer' "$value"
-  agent-browser tap '#practice-answer-form [type="submit"]'
-  agent-browser wait --text 'Correct!'
-  agent-browser tap '#practice-next'
-done
+agent-browser fill '#practice-answer' 4
+agent-browser tap '#practice-answer-form [type="submit"]'
+agent-browser wait --text 'Correct!'
+agent-browser tap '#practice-next'
+
+agent-browser open "$base_url/#camp-map"
+agent-browser tap '#open-maths-door'
+agent-browser wait --text 'You have 2 of 3 Gems'
+agent-browser eval "if (!document.querySelector('#maths-door-puzzle').hidden) throw Error('One earned Gem and the starter Gem should leave the door locked')"
+agent-browser tap '#maths-door-locked a[href*="number-bonds"]'
+agent-browser wait '#practice-answer'
+agent-browser fill '#practice-answer' 8
+agent-browser tap '#practice-answer-form [type="submit"]'
+agent-browser wait --text 'Correct!'
 
 agent-browser open "$base_url/#camp-map"
 agent-browser tap '#open-maths-door'
 agent-browser wait --text 'Stage 1 of 3'
-agent-browser eval "if (document.querySelector('[data-gem-total]').textContent !== '3 Gems') throw Error('Three correct Number Bonds answers should meet the threshold exactly')"
+agent-browser eval "if (document.querySelector('[data-gem-total]').textContent !== '3 Gems') throw Error('Two correct answers plus the starter Gem should meet the threshold with all 3 Gems still in the balance')"
 agent-browser fill '#maths-door-answer' 3
 agent-browser tap '#maths-door-form [type="submit"]'
 agent-browser wait --text 'Stage 2 of 3'

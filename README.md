@@ -52,9 +52,11 @@ Choose **View lesson** above the questions in Number Bonds or Multiplication & D
 
 ## Make-ten Door
 
-Choose **Make-ten Door** on the camp map. Make ten, use that idea to bridge through ten in a new sum, then find a missing part. Each stage has an optional ten-frame hint and you can try as often as you like at your own pace. The trail opens to **Lantern Lookout**, where Ember and Echo are still building. Your stage and the open trail are saved in this browser and cleared by **Restart game**. Entry is free at every Gem balance.
+Choose **Make-ten Door** on the camp map when your score shows at least **3 Gems**. Entry costs no Gems. With the starter Gem, two correct Number Bonds practice answers are enough to enter. Lessons and practice are open at every balance.
 
-The door supports an optional positive whole-number `data-entry-gems` setting on its dialog. When set, it checks the same current Gem balance shown on the score panel without charging Gems. Previously opened trails stay open. The setting is omitted while entry is free, and practice and lessons are always accessible.
+Make ten, use that idea to bridge through ten in a new sum, then find a missing part. Each stage has an optional ten-frame hint and you can try as often as you like at your own pace. The trail opens to **Lantern Lookout**, where Ember and Echo are still building. Your stage and the open trail are saved in this browser and cleared by **Restart game**. Once opened, the trail stays accessible at any Gem balance.
+
+The door's `data-entry-gems` setting checks the current balance shown on the score panel. If your balance falls below the entry threshold before you finish, your saved stage is available again when you meet it.
 
 ## Gem milestones
 
@@ -82,7 +84,7 @@ Open **Moonlit Dragon Nest** on the camp map or select the moon in the artwork o
 
 ### Unreleased
 
-- The Make-ten Door has three challenges with optional ten-frame hints and saves your place on the way to Lantern Lookout.
+- Enter the Make-ten Door with 3 Gems in your balance and solve three challenges with optional ten-frame hints. The door saves your place on the way to Lantern Lookout.
 - Jump to 10 shows two-by-five ten-frames with a separate loose-Gem group and checks each calculation in order. Working with 5s and 10s waits for a checked product after array changes, guided attempts keep their place when switching modes, and the Gem Forge side quest checks the five-tray total before showing the ten-tray question.
 - Practise with ten more questions each in Multiplication & Division, Number Bonds, Jump to 10 and Working with 5s and 10s. Tips & Tricks no longer shows stray text above independent questions.
 - Explore Dragon Camp, visit existing lessons and activities, or solve the Make-ten Door to reach Lantern Lookout.
