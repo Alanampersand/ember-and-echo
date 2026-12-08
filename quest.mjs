@@ -1,6 +1,6 @@
-import { awardGem } from './gem-score.mjs'
+import { awardGem } from './gem-score.mjs?v=starter'
 import { BATCHES, GEMS_PER_TEN, GEMS_PER_TRAY, METHODS, checkAnswer, getExample, getRegrouping, trayCount } from './maths.mjs'
-import { setupProgressReset, watchProgressReset } from './progress-reset.mjs'
+import { setupProgressReset, watchProgressReset } from './progress-reset.mjs?v=starter'
 import { PROGRESS_KEY, readProgress, unlockedStep } from './progress.mjs'
 import { setupSideQuest } from './side-quest.mjs'
 import { mountTrayHint, trayHintControls, trayHintHeading, trayMarkup } from './tray-hint.mjs'

@@ -4,12 +4,16 @@ import { PROGRESS_KEY, readProgress } from './progress.mjs'
 import { PRACTICE_KEY, readPracticeProgress } from './practice-progress.mjs'
 
 export const GEM_PREFIX = 'ember-and-echo:gems:earned:'
+export const STARTER_GEM_KEY = 'ember-and-echo:gems:starter'
 export const GEM_RECOVERY_KEY = 'ember-and-echo:gems:recovery'
-export const TREASURE_GEMS = 5
+export const GAME_PROGRESS_KEYS = [PROGRESS_KEY, PRACTICE_KEY, NUMBER_BONDS_KEY]
+export const TREASURE_GEMS = 4
 export const MILESTONES_KEY = 'ember-and-echo:gems:milestones'
 export const REWARD_LABEL_LIMIT = 60
 
 const DEFAULT_MILESTONES = [{ threshold: 5, label: 'Forge Spark' }]
+const LEGACY_TREASURE_GEMS = 5
+const STARTER_GEM_ID = 'starter'
 
 export function isMilestone({ threshold, label }) {
   return Number.isSafeInteger(threshold) && threshold > 0
@@ -37,10 +41,16 @@ function readMilestones(raw) {
 function readRecovery(raw, earned) {
   try {
     const drop = JSON.parse(raw)
-    if (!earned.has(drop?.id)) return { state: 'ready' }
-    if (drop.recovered === true) return { state: 'recovered' }
-    if (typeof drop.token === 'string') {
-      return { state: 'pending', token: drop.token, id: drop.id }
+    // Older drops always reserved an earned Gem and awarded five on completion.
+    const deducted = drop?.deducted === undefined ? true : drop.deducted
+    const valid = deducted === true ? earned.has(drop?.id) : deducted === false && drop.id === undefined
+    if (valid) {
+      if (drop.recovered === true) {
+        const bonus = drop.deducted === undefined ? LEGACY_TREASURE_GEMS : drop.bonus
+        if (Number.isSafeInteger(bonus) && bonus > 0) return { state: 'recovered', bonus }
+      } else if (typeof drop.token === 'string') {
+        return { state: 'pending', token: drop.token, id: drop.id, deducted }
+      }
     }
   } catch {
     // An incomplete or invalid record doesn't affect the score.
@@ -55,6 +65,7 @@ export function createGemStore(getStorage) {
   let unsavedMilestones = false
   let readFailed = false
   let recovery = { state: 'ready' }
+  let freshGame = false
 
   function award(id) {
     earned.add(id)
@@ -75,13 +86,27 @@ export function createGemStore(getStorage) {
     try {
       const storage = getStorage()
       const saved = new Set(unsaved)
+      const starter = storage.getItem(STARTER_GEM_KEY)
       for (let index = 0; index < storage.length; index += 1) {
         const key = storage.key(index)
         if (key?.startsWith(GEM_PREFIX)) saved.add(key.slice(GEM_PREFIX.length))
       }
-      recovery = readRecovery(storage.getItem(GEM_RECOVERY_KEY), saved)
+      const recoverySave = storage.getItem(GEM_RECOVERY_KEY)
+      const hasProgress = saved.size > 0 || recoverySave !== null
+        || GAME_PROGRESS_KEYS.some(key => storage.getItem(key) !== null)
+      if (starter === '1') saved.add(STARTER_GEM_ID)
+      recovery = readRecovery(recoverySave, saved)
       earned = saved
       if (!unsavedMilestones) milestones = readMilestones(storage.getItem(MILESTONES_KEY))
+      freshGame = !hasProgress && starter === '1'
+      if (starter === null) {
+        // A single key records the game's start and is also the starter Gem's award.
+        storage.setItem(STARTER_GEM_KEY, hasProgress ? '0' : '1')
+        if (!hasProgress) {
+          saved.add(STARTER_GEM_ID)
+          freshGame = true
+        }
+      }
       readFailed = false
     } catch {
       readFailed = true
@@ -92,14 +117,17 @@ export function createGemStore(getStorage) {
     sync()
     if (readFailed) return 'unavailable'
     if (recovery.state !== 'ready') return recovery.state
-    if (!earned.size) return 'empty'
     try {
       const storage = getStorage()
-      const id = [...earned].find(id => storage.getItem(GEM_PREFIX + id) !== null)
-      if (id === undefined) return 'unavailable'
+      const deducted = earned.size > 0
+      const id = [...earned].find(id => {
+        const key = id === STARTER_GEM_ID ? STARTER_GEM_KEY : GEM_PREFIX + id
+        return storage.getItem(key) !== null
+      })
+      if (deducted && id === undefined) return 'unavailable'
       // Keep the earned answer intact. The pending record temporarily reserves its Gem.
-      storage.setItem(GEM_RECOVERY_KEY, JSON.stringify({ token, id }))
-      recovery = { state: 'pending', token, id }
+      storage.setItem(GEM_RECOVERY_KEY, JSON.stringify({ token, id, deducted }))
+      recovery = { state: 'pending', token, id, deducted }
       return 'dropped'
     } catch {
       return 'unavailable'
@@ -111,8 +139,10 @@ export function createGemStore(getStorage) {
     if (readFailed) return 'unavailable'
     if (recovery.state !== 'pending' || recovery.token !== token) return 'stale'
     try {
-      getStorage().setItem(GEM_RECOVERY_KEY, JSON.stringify({ id: recovery.id, recovered: true }))
-      recovery = { state: 'recovered' }
+      const { id, deducted } = recovery
+      const bonus = TREASURE_GEMS
+      getStorage().setItem(GEM_RECOVERY_KEY, JSON.stringify({ id, deducted, recovered: true, bonus }))
+      recovery = { state: 'recovered', bonus }
       return 'recovered'
     } catch {
       return 'unavailable'
@@ -164,11 +194,12 @@ export function createGemStore(getStorage) {
     },
     saveMilestones,
     get total() {
-      if (recovery.state === 'pending') return earned.size - 1
-      if (recovery.state === 'recovered') return earned.size + TREASURE_GEMS
+      if (recovery.state === 'pending' && recovery.deducted) return earned.size - 1
+      if (recovery.state === 'recovered') return earned.size + recovery.bonus
       return earned.size
     },
     get recovery() { return recovery },
+    get showWelcome() { return freshGame && earned.size === 1 && recovery.state === 'ready' },
     get milestones() { return milestones },
     get storageError() { return readFailed || unsaved.size > 0 || unsavedMilestones },
   }

@@ -164,6 +164,9 @@ h3, h4 { line-height: 1.25; }
 .hero-copy > p:not(.kicker) { max-width: 35ch; color: #e8d4e3; font-size: 1.05rem; }
 
 .home-overview { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-block-end: 42px; }
+.game-welcome { margin-block-start: 14px; padding: 16px 18px; }
+.game-welcome p { margin-block-start: 6px; color: var(--muted); }
+.game-welcome strong, .game-welcome a { color: var(--gold); }
 .subject-list { display: grid; gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; }
 .subject-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(12px, 2vw, 22px); padding: clamp(14px, 3vw, 28px); text-decoration: none; }
 .subject-card:hover { border-color: #9a645e; }
