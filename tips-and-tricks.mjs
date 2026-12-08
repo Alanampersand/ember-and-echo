@@ -140,18 +140,30 @@ function freshProblems(pools) {
 }
 
 const tableKinds = [['build', 5], ['build', 10], ['double', 10], ['halve', 5]]
+const jumpAddends = [5, 7, 8, 9]
+const jumpPools = [
+  [...[6, 7, 9].flatMap(start => jumpAddends.map(add => [start, add])), [8, 5], [8, 7], [8, 9], [9, 4]],
+  [...[16, 17, 19].flatMap(start => jumpAddends.map(add => [start, add])), [18, 5], [18, 7], [18, 9]],
+  [...[26, 28, 29].flatMap(start => jumpAddends.map(add => [start, add])), [27, 5], [27, 6], [27, 9]],
+]
+const tableFactors = [
+  [13, 14, 15, 16, 17, 33, 34, 35],
+  [18, 19, 20, 21, 22, 36, 37, 38],
+  [23, 24, 25, 26, 27, 39, 40],
+  [28, 29, 30, 31, 32, 41, 42],
+]
 const lessons = {
   'jump-to-10': {
     worked: workedJump,
     guided: [jumpProblem(8, 6), jumpProblem(27, 8)].map(problem => jumpExercise(problem, true)),
-    fresh: freshProblems([[6, 7, 9], [16, 17, 19], [26, 28, 29]].map(starts =>
-      starts.flatMap(start => [5, 7, 8, 9].map(add => jumpExercise(jumpProblem(start, add), false))))),
+    fresh: freshProblems(jumpPools.map(pool =>
+      pool.map(([start, add]) => jumpExercise(jumpProblem(start, add), false)))),
   },
   'working-with-5s-and-10s': {
     worked: workedTables,
     guided: tableKinds.map(([kind, rows], index) => tableExercise(kind, rows, [3, 7, 9, 11][index], true)),
     fresh: freshProblems(tableKinds.map(([kind, rows], index) =>
-      Array.from({ length: 5 }, (_, factor) => tableExercise(kind, rows, 13 + 5 * index + factor, false)))),
+      tableFactors[index].map(size => tableExercise(kind, rows, size, false)))),
   },
 }
 
