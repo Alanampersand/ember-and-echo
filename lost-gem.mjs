@@ -1,4 +1,4 @@
-import { playDragonEffect, playGemClink } from './game-audio.mjs?v=forge-clink'
+import { playDragonEffect, playGemClink } from './game-audio.mjs?v=startled-dragons'
 import { createGemMaze } from './gem-maze.mjs?v=starter'
 import { dropGem, getGemRecovery, recoverGem } from './gem-score.mjs?v=starter'
 
@@ -93,16 +93,18 @@ export function setupLostGem(reducedMotion) {
   }
 
   function react() {
-    for (const [index, dragon] of dragons.entries()) {
+    for (const dragon of dragons) {
       for (const animation of dragon.getAnimations()) animation.cancel()
-      const lean = index === 0 ? 9 : -11
-      const lookingDown = reducedMotion.matches ? 'none' : `translateY(2%) rotate(${lean}deg)`
-      dragon.animate([
-        { transform: 'none', filter: 'brightness(1)' },
-        { transform: lookingDown, filter: 'brightness(1.22)', offset: 0.22 },
-        { transform: lookingDown, filter: 'brightness(1.09)', offset: 0.68 },
-        { transform: 'none', filter: 'brightness(1)' },
-      ], { duration: 1080, easing: 'ease-in-out' })
+      dragon.animate(reducedMotion.matches ? [
+        { filter: 'brightness(1)' },
+        { filter: 'brightness(1.15)' },
+        { filter: 'brightness(1)' },
+      ] : [
+        { transform: 'none', '--startled': '0', easing: 'ease-out' },
+        { transform: 'scaleY(1.035)', '--startled': '1', offset: 0.16 },
+        { transform: 'scaleY(1.015)', '--startled': '1', offset: 0.53 },
+        { transform: 'none', '--startled': '0' },
+      ], { duration: reducedMotion.matches ? 320 : 760 })
     }
   }
 

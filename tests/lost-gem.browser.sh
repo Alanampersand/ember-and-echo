@@ -89,6 +89,7 @@ agent-browser click "$bowl"
 agent-browser wait --text 'One Gem fell out'
 agent-browser eval "assert(welcome.hidden && JSON.parse(recoverySave()).deducted === true, 'The starter Gem should be reserved on the first drop')"
 agent-browser eval "assert(score() === '0 Gems' && scrollY === 0, 'Drop should deduct one Gem without scrolling'); assert(document.querySelector('.gem-drop-flight'), 'The Gem did not roll'); assert([...document.querySelectorAll('.ember-sprite, .echo-sprite, .home-overview .subject-card')].every(element => element.getAnimations().length), 'Missing dragon or card reaction'); assert(effects.join() === '0.16,0.16,0.16,0.16,0.64', 'The fifth press should play the distressed sound after four clinks')"
+agent-browser eval "const startled = reactions.slice(-2); assert(startled.map(({ sprite }) => sprite).join() === 'ember-sprite,echo-sprite' && startled.every(({ frames }) => frames.some(frame => frame['--startled'] === '1') && frames.at(-1)['--startled'] === '0'), 'Both dragons should show their startled pose and then settle')"
 agent-browser click "$bowl"
 agent-browser wait --fn "!document.querySelector('.gem-drop-flight')"
 agent-browser eval "assert(score() === '0 Gems' && effects.length === 5 && landing.getBoundingClientRect().top > innerHeight, 'Repeat tap changed the drop or the target is already visible')"
@@ -191,6 +192,7 @@ agent-browser eval "assert(reactions.map(({ sprite }) => sprite).join() === 'emb
 for _ in {2..5}; do agent-browser tap "$bowl"; done
 agent-browser wait --text 'One Gem fell out'
 agent-browser eval "assert(score() === '0 Gems' && scrollY === 0 && !landing.hidden && !document.querySelector('.gem-drop-flight') && !effects.length, 'Reduced-motion touch drop should leave a stationary target and respect muted effects')"
+agent-browser eval "const startled = reactions.slice(-2); assert(startled.map(({ sprite }) => sprite).join() === 'ember-sprite,echo-sprite' && startled.every(({ frames }) => frames.every(frame => frame.filter && !frame.transform && !frame['--startled'])), 'Both dragons should react without changing pose in reduced motion')"
 agent-browser reload
 helpers
 agent-browser eval "assert(score() === '0 Gems' && !landing.hidden && JSON.parse(recoverySave()).deducted === false, 'Reload should preserve the decorative drop')"
