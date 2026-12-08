@@ -10,7 +10,10 @@ const welcome = document.querySelector('#game-welcome')
 function renderScore() {
   const count = store.total
   const score = `${count} ${count === 1 ? 'Gem' : 'Gems'}`
-  if (total && total.textContent !== score) total.textContent = score
+  if (total && total.textContent !== score) {
+    total.textContent = score
+    document.dispatchEvent(new Event('gem-balance-change'))
+  }
   storageStatus.textContent = store.storageError ? 'This page couldn’t save your Gem progress or settings in this browser.' : ''
   if (welcome) welcome.hidden = !store.showWelcome
   if (!panel) return
@@ -43,6 +46,10 @@ function renderScore() {
 export function awardGem(id) {
   store.award(id)
   renderScore()
+}
+
+export function getGemBalance() {
+  return store.total
 }
 
 function setupEditor(dialog) {

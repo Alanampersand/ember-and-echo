@@ -52,7 +52,11 @@ Choose **View lesson** above the questions in Number Bonds or Multiplication & D
 
 ## Make-ten Door
 
-Choose **Make-ten Door**, the lantern-lit tunnel on the camp map. Solve the missing-addend puzzle, or open the ten-frame hint and count the empty spaces. The tunnel leads to **Lantern Lookout**, where Ember and Echo are still building. The unlocked trail is saved in this browser and cleared by **Restart game**. The prototype is playable at any Gem balance.
+Choose **Make-ten Door**, the lantern-lit tunnel on the camp map, when your score shows at least **3 Gems**. Entry costs no Gems. With the starter Gem, two correct Number Bonds practice answers are enough to enter. Lessons and practice are open at every balance.
+
+Make ten, use that idea to bridge through ten in a new sum, then find a missing part. Each stage has an optional ten-frame hint and you can try as often as you like at your own pace. The trail opens to **Lantern Lookout**, where Ember and Echo are still building. Your stage and the open trail are saved in this browser and cleared by **Restart game**. Once opened, the trail stays accessible at any Gem balance.
+
+The door's `data-entry-gems` setting checks the current balance shown on the score panel. If your balance falls below the entry threshold before you finish, your saved stage is available again when you meet it.
 
 ## Settings & Feedback
 
@@ -88,6 +92,7 @@ Select the moon in the Dragon Camp artwork or at the top of an activity page to 
 
 ### Unreleased
 
+- Enter the Make-ten Door with 3 Gems in your balance and solve three challenges with optional ten-frame hints. The door saves your place on the way to Lantern Lookout.
 - Open Settings & Feedback from the game menu to manage audio, Gem milestones, saved feedback and game restart. The Music toggle on each game page shares one saved choice.
 - Dragon Camp signs sit below their illustrations and have room for two-line names. The trail winds across the village on desktop and zigzags down a single route on mobile.
 - Watch Ember and Echo breathe gently in the Moonlit Dragon Nest. Echo shoos a fly with a flick of the tail tip. The scene stays still with reduced motion enabled.

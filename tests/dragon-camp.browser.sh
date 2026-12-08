@@ -7,7 +7,10 @@ trap 'agent-browser close >/dev/null' EXIT
 
 agent-browser open "$base_url/"
 agent-browser set viewport 1440 900
-agent-browser eval "localStorage.setItem('ember-and-echo:gems:starter', '0')"
+agent-browser eval --stdin <<'JS'
+localStorage.setItem('ember-and-echo:gems:earned:number-bonds:missing-10-6', '1')
+localStorage.setItem('ember-and-echo:gems:earned:number-bonds:missing-10-2', '1')
+JS
 agent-browser reload
 agent-browser wait '#open-maths-door'
 
@@ -47,7 +50,7 @@ checkStopSigns()
 if (document.querySelectorAll('[data-open-nest]').length !== 1 || !document.querySelector('.forge-moon[data-open-nest]')) {
   throw Error('The hero moon should be the only entrance to the nest')
 }
-if (document.querySelector('[data-gem-total]').textContent !== '0 Gems') throw Error('Expected a zero-Gem visit')
+if (document.querySelector('[data-gem-total]').textContent !== '3 Gems') throw Error('Expected a visit with 3 Gems')
 JS
 
 agent-browser focus '#camp-map'
@@ -65,12 +68,28 @@ agent-browser press Enter
 agent-browser wait --text 'Try again.'
 agent-browser eval --stdin <<'JS'
 if (document.activeElement.id !== 'maths-door-answer' || localStorage.getItem('ember-and-echo:maths-door')
-  || document.querySelector('[data-gem-total]').textContent !== '0 Gems') {
+  || !document.querySelector('#maths-door-stage').textContent.startsWith('Stage 1 of 3')
+  || document.querySelector('[data-gem-total]').textContent !== '3 Gems') {
   throw Error('A retry should return to the answer without changing progress or Gems')
 }
 JS
 agent-browser press Escape
 agent-browser eval "if (document.activeElement.id !== 'open-maths-door') throw Error('Escape should return to the camp stop')"
+agent-browser press Enter
+agent-browser press Tab
+agent-browser press Tab
+agent-browser eval "if (document.activeElement.id !== 'maths-door-answer') throw Error('Tab should reach the answer')"
+agent-browser press 3
+agent-browser press Enter
+agent-browser eval --stdin <<'JS'
+if (document.activeElement.id !== 'maths-door-stage'
+  || !document.activeElement.textContent.startsWith('Stage 2 of 3')
+  || document.querySelector('#maths-door-answer').value
+  || document.querySelector('#maths-door-hint').open) {
+  throw Error('Advancing should focus the new stage and clear the attempt')
+}
+JS
+agent-browser press Escape
 
 agent-browser set viewport 320 800
 agent-browser set media dark reduced-motion
@@ -90,13 +109,32 @@ agent-browser set device 'iPhone 14'
 agent-browser eval "document.querySelector('#open-maths-door').addEventListener('pointerdown', event => { window.doorPointer = event.pointerType }, { once: true })"
 agent-browser tap '#open-maths-door'
 agent-browser eval "if (window.doorPointer !== 'touch') throw Error('Expected tap to activate the door with touch input')"
-agent-browser fill '#maths-door-answer' 3
+agent-browser wait --text 'Stage 2 of 3'
+agent-browser tap '#maths-door-hint summary'
+agent-browser eval --stdin <<'JS'
+const dialog = document.querySelector('#maths-door')
+if (dialog.scrollWidth > dialog.clientWidth
+  || document.querySelectorAll('#maths-door-hint .lesson-ten-frame .gem').length !== 8
+  || document.querySelectorAll('.maths-door-loose-gems .gem').length !== 4) {
+  throw Error('The transfer hint should fit on mobile and show the two starting groups')
+}
+JS
+agent-browser fill '#maths-door-answer' 12
+agent-browser tap '#maths-door-form .primary'
+agent-browser wait --text 'Stage 3 of 3'
+agent-browser reload
+agent-browser tap '#open-maths-door'
+agent-browser wait --text 'Stage 3 of 3'
+agent-browser fill '#maths-door-answer' 7
+agent-browser tap '#maths-door-form .primary'
+agent-browser wait --text 'Try again.'
+agent-browser fill '#maths-door-answer' 8
 agent-browser tap '#maths-door-form .primary'
 agent-browser wait --text 'Dragons at work'
 agent-browser eval --stdin <<'JS'
 const dialog = document.querySelector('#maths-door')
 if (document.activeElement.textContent !== 'Lantern Lookout' || dialog.scrollWidth > dialog.clientWidth
-  || dialog.getAnimations({ subtree: true }).length || document.querySelector('[data-gem-total]').textContent !== '0 Gems') {
+  || dialog.getAnimations({ subtree: true }).length || document.querySelector('[data-gem-total]').textContent !== '3 Gems') {
   throw Error('The lookout should open without overflow, motion or a Gem charge')
 }
 JS
@@ -114,7 +152,7 @@ agent-browser tap '.back-link'
 agent-browser wait '#open-maths-door'
 agent-browser scrollintoview '#open-maths-door'
 agent-browser tap '#open-maths-door'
-agent-browser wait '#maths-door-answer'
+agent-browser wait --text 'You have 1 of 3 Gems'
 agent-browser tap '#maths-door .secondary'
 
 agent-browser eval "localStorage.setItem('ember-and-echo:gems:starter', '0')"
