@@ -119,7 +119,7 @@
               <span class="camp-emblem" aria-hidden="true"><span class="door-icon"></span></span>
               <span>
                 <strong id="camp-door-title" class="camp-marker-title">Make-ten Door</strong>
-                <span id="camp-door-description" class="camp-marker-description">Solve a puzzle to open the trail</span>
+                <span id="camp-door-description" class="camp-marker-description">Solve three challenges to open the trail</span>
               </span>
               <span class="camp-arrow" aria-hidden="true">↗</span>
             </button>
@@ -235,29 +235,35 @@
       <h2 id="maths-door-title" tabindex="-1" autofocus>Make-ten Door</h2>
       <form method="dialog"><button class="secondary" type="submit">Back to camp</button></form>
     </header>
+    <div id="maths-door-locked" hidden>
+      <p id="maths-door-gem-progress"></p>
+      <p>Practise finding missing parts to earn Gems. Try Jump to 10 for a lesson on bridging through ten.</p>
+      <div class="maths-door-actions">
+        <a class="secondary" href="number-bonds.html#practice">Number Bonds practice</a>
+        <a class="secondary" href="tips-and-tricks.html#jump-to-10">Jump to 10 lesson</a>
+      </div>
+    </div>
     <div id="maths-door-puzzle">
-      <p>Find the missing number to open the trail.</p>
+      <h3 id="maths-door-stage" tabindex="-1"></h3>
       <form id="maths-door-form" novalidate>
-        <label for="maths-door-answer">What do you add to 7 to make 10?</label>
+        <label for="maths-door-answer"></label>
         <div class="maths-door-actions">
-          <span class="maths-door-equation" aria-hidden="true">7 +</span>
+          <span class="maths-door-equation" id="maths-door-equation-start" aria-hidden="true"></span>
           <input class="number-input" id="maths-door-answer" type="text" inputmode="numeric" autocomplete="off" aria-describedby="maths-door-status">
-          <span class="maths-door-equation" aria-hidden="true">= 10</span>
+          <span class="maths-door-equation" id="maths-door-equation-end" aria-hidden="true"></span>
           <button class="primary" type="submit">Check answer</button>
         </div>
         <p class="status" id="maths-door-status" role="status"></p>
       </form>
       <details class="maths-door-hint" id="maths-door-hint">
         <summary>Ten-frame hint</summary>
-        <p>Seven spaces hold a Gem. Count the empty spaces to see how many more Gems make ten.</p>
-        <div class="lesson-ten-frame" role="img" aria-label="Ten-frame. First row: all five spaces filled. Second row: two filled spaces, then empty spaces.">
-          <span><span class="gem"></span></span><span><span class="gem"></span></span><span><span class="gem"></span></span><span><span class="gem"></span></span><span><span class="gem"></span></span>
-          <span><span class="gem"></span></span><span><span class="gem"></span></span><span></span><span></span><span></span>
-        </div>
+        <p id="maths-door-hint-text"></p>
+        <div class="lesson-ten-frame" aria-hidden="true"></div>
+        <div class="maths-door-loose-gems" aria-hidden="true" hidden></div>
       </details>
     </div>
     <section id="maths-door-lookout" aria-labelledby="lookout-title" hidden>
-      <p class="maths-door-solved"><strong>Trail open</strong> <span>7 + 3 = 10</span></p>
+      <p class="maths-door-solved"><strong>Trail open</strong></p>
       <div class="lookout-construction" aria-hidden="true">
         <div class="lookout-scaffold"></div>
         <img class="lookout-ember" src="assets/forge-ember.webp" alt="" width="592" height="426">
@@ -265,8 +271,8 @@
       </div>
       <h3 id="lookout-title">Dragons at work</h3>
       <p>Ember and Echo are building a lookout over the Lantern Reach. This is as far as the trail goes for now.</p>
-      <p class="status" id="maths-door-save-status" role="status"></p>
     </section>
+    <p class="status" id="maths-door-save-status" role="status"></p>
   </dialog>
   <dialog id="gem-maze" class="gem-maze" aria-labelledby="gem-maze-title">
     <header class="gem-maze-heading">

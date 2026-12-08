@@ -190,6 +190,7 @@
 
 .maths-door-heading { justify-content: space-between; }
 .maths-door-heading h2 { font-size: clamp(1.8rem, 5vw, 2.5rem); }
+#maths-door-stage { margin-block: 14px 10px; }
 #maths-door-form label { display: block; margin-block-end: 7px; font-weight: 700; }
 #maths-door-answer { width: 3em; text-align: center; }
 #maths-door-answer[aria-invalid="true"] { border-color: var(--peach); }
@@ -221,7 +222,12 @@
 }
 
 #maths-door-hint .lesson-ten-frame .gem { background: var(--gold); }
-.maths-door-solved { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.maths-door-loose-gems {
+  display: flex;
+  gap: 8px;
+  margin-block-start: 10px;
+}
+.maths-door-loose-gems .gem { background: #c195f2; }
 .maths-door-solved strong { color: var(--gold); }
 
 .lookout-construction {
