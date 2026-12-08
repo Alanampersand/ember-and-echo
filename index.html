@@ -5,10 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Play maths quests with Ember and Echo and practise at your own pace.">
   <title>Ember &amp; Echo · Maths adventures</title>
-  <!-- Refresh the cached resources that position and animate the renamed sprites. -->
-  <link rel="stylesheet" href="styles.css?v=forge-dragons">
+  <link rel="stylesheet" href="styles.css?v=lost-gem">
   <script type="module" src="game-audio.mjs"></script>
-  <script type="module" src="forge-scene.mjs?v=forge-dragons"></script>
+  <script type="module" src="forge-scene.mjs?v=lost-gem"></script>
   <script type="module" src="game-progress.mjs"></script>
   <script type="module" src="feedback-panel.mjs"></script>
   <script>
@@ -40,7 +39,7 @@
         <button class="moon-button forge-moon" type="button" data-open-nest aria-haspopup="dialog" aria-label="Open Moonlit Dragon Nest" title="Moonlit Dragon Nest" hidden><span class="moon-disc" aria-hidden="true"></span></button>
         <button class="forge-touch ember-touch" type="button" data-forge-action="ember" data-sound="ember" aria-label="Greet Ember"><span aria-hidden="true">✦</span></button>
         <button class="forge-touch echo-touch" type="button" data-forge-action="echo" data-sound="echo" aria-label="Greet Echo"><span aria-hidden="true">✦</span></button>
-        <button class="forge-touch gem-touch" type="button" data-forge-action="gem" aria-label="Tap the decorative gem tray"><span aria-hidden="true">✦</span></button>
+        <button class="forge-touch gem-touch" type="button" data-forge-action="gem" aria-label="Tap the Gem bowl"><span aria-hidden="true">✦</span></button>
       </div>
       <div class="hero-copy">
         <p class="kicker">A maths adventure</p>
@@ -48,6 +47,7 @@
         <p>Join Ember and Echo to solve maths puzzles at your own pace. Your first quest takes you to the Gem Forge.</p>
       </div>
     </section>
+    <p id="lost-gem-clue" class="lost-gem-clue" role="status"></p>
 
     <div class="home-overview">
       <section aria-labelledby="subjects-title">
@@ -192,7 +192,37 @@
         </template>
       </dialog>
     </section>
+    <div id="lost-gem-landing" class="lost-gem-landing" hidden>
+      <button class="secondary" id="open-gem-maze" type="button" aria-haspopup="dialog">
+        <img src="assets/forge-gem.webp" alt="" width="23" height="26">
+        <span>Recover the lost Gem</span>
+      </button>
+    </div>
   </main>
+  <dialog id="gem-maze" class="gem-maze" aria-labelledby="gem-maze-title">
+    <header class="gem-maze-heading">
+      <h2 id="gem-maze-title" tabindex="-1">The Lost Gem</h2>
+      <form method="dialog"><button class="secondary">Back to game</button></form>
+    </header>
+    <div id="gem-maze-play">
+      <p id="gem-maze-instructions">Guide Ember to the Gem. Move your cursor, drag on the maze, or use the arrow keys or buttons.</p>
+      <div id="gem-maze-board" class="gem-maze-board" role="group" aria-label="Maze board" aria-describedby="gem-maze-instructions" tabindex="0"></div>
+      <p id="gem-maze-position" class="sr-only" role="status"></p>
+      <div class="gem-maze-directions" role="group" aria-label="Move Ember">
+        <button class="secondary" data-direction="Left" type="button" aria-label="Move left">←</button>
+        <button class="secondary" data-direction="Up" type="button" aria-label="Move up">↑</button>
+        <button class="secondary" data-direction="Down" type="button" aria-label="Move down">↓</button>
+        <button class="secondary" data-direction="Right" type="button" aria-label="Move right">→</button>
+      </div>
+    </div>
+    <div class="gem-maze-result" id="gem-maze-result" hidden>
+      <h3 tabindex="-1" aria-describedby="gem-maze-restored gem-maze-bonus gem-maze-error"></h3>
+      <p id="gem-maze-restored"></p>
+      <p id="gem-maze-bonus"></p>
+      <p class="status" id="gem-maze-error" role="status"></p>
+      <button class="secondary" id="retry-gem-recovery" type="button" hidden>Try saving again</button>
+    </div>
+  </dialog>
   <footer class="shell footer"><span aria-hidden="true">✦</span> Ember &amp; Echo</footer>
 </body>
 </html>

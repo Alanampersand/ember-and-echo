@@ -1,3 +1,5 @@
+import { setupLostGem } from './lost-gem.mjs'
+
 const reactions = {
   ember: [
     { transform: 'none' },
@@ -22,13 +24,15 @@ const reactions = {
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const flashes = [{ filter: 'brightness(1)' }, { filter: 'brightness(1.3)' }, { filter: 'brightness(1)' }]
+const tapGemBowl = setupLostGem(reducedMotion)
 
 for (const button of document.querySelectorAll('[data-forge-action]')) {
   const action = button.dataset.forgeAction
   const sprite = document.querySelector(`.${action}-sprite`)
   let reaction
-  button.addEventListener('click', () => {
+  button.addEventListener('click', event => {
     reaction?.cancel()
+    if (action === 'gem' && tapGemBowl(event)) return
     reaction = sprite.animate(reducedMotion.matches ? flashes : reactions[action], {
       duration: reducedMotion.matches ? 320 : 720,
       easing: 'ease-in-out',
