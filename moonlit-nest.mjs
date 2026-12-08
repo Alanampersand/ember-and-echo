@@ -1,3 +1,5 @@
+import { createNestScene, nestArtwork } from './moonlit-nest-scene.mjs'
+
 export function createMoonlitNest({ open, close, toggleMusic }) {
   const triggers = document.querySelectorAll('[data-open-nest]')
   if (!triggers.length) return
@@ -10,8 +12,7 @@ export function createMoonlitNest({ open, close, toggleMusic }) {
       <h2 id="moonlit-nest-title" tabindex="-1" autofocus>Moonlit Dragon Nest</h2>
       <button class="secondary" type="button" data-back-to-game><span aria-hidden="true">←</span> Back to game</button>
     </header>
-    <img class="nest-illustration" src="assets/moonlit-nest.webp" loading="lazy" width="1200" height="640"
-      alt="Ember and Echo sleep curled up on a mossy ledge above a moonlit lake.">
+    ${nestArtwork}
     <div class="nest-controls">
       <p>Take a quiet break with Ember and Echo.</p>
       <button class="secondary" type="button" data-nest-music>Play nest music</button>
@@ -22,6 +23,7 @@ export function createMoonlitNest({ open, close, toggleMusic }) {
 
   const musicButton = dialog.querySelector('[data-nest-music]')
   const status = dialog.querySelector('[role="status"]')
+  const scene = createNestScene(dialog.querySelector('.nest-scene'))
   let opener
 
   for (const trigger of triggers) {
@@ -31,12 +33,14 @@ export function createMoonlitNest({ open, close, toggleMusic }) {
       opener = trigger
       dialog.showModal()
       status.textContent = ''
+      scene.start()
       open()
     })
   }
 
   function returnToGame() {
     if (dialog.open || !opener) return
+    scene.stop()
     close()
     opener.focus({ preventScroll: true })
     opener = undefined
