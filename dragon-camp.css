@@ -42,8 +42,8 @@
 }
 
 .camp-trail-mobile { display: none; }
-.camp-trail-edge { stroke: #27302f; stroke-width: 23; }
-.camp-trail-ground { stroke: #806b53; stroke-width: 17; }
+.camp-trail-edge { stroke: #30332b; stroke-width: 24; }
+.camp-trail-ground { stroke: #8d7358; stroke-width: 17; }
 .camp-trail-stones {
   stroke: #baa280;
   stroke-width: 2.5;
@@ -55,7 +55,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
-  gap: 20px clamp(18px, 4vw, 52px);
+  gap: 28px clamp(18px, 4vw, 52px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -92,16 +92,18 @@
 .camp-sign {
   position: relative;
   width: 100%;
-  padding: 10px 34px 10px 14px;
-  border: 1px solid #766252;
+  max-width: 260px;
+  padding: 10px 32px 10px 12px;
+  border: 1px solid #9c785c;
   border-radius: 9px;
-  background: #292529;
-  box-shadow: 0 3px 0 #182423;
+  background: linear-gradient(#49342c, #352820);
+  box-shadow: inset 0 0 0 2px #2b211c, 0 3px 0 #182423;
+  overflow-wrap: anywhere;
 }
 
 .camp-marker:is(:hover, :focus-visible) .camp-sign {
   border-color: var(--camp-accent);
-  background: #3b3032;
+  background: #513a2d;
 }
 
 .camp-map .camp-marker h3, .camp-marker-title {
@@ -129,43 +131,48 @@
 
 @media (min-width: 901px) {
   .forge-scene { width: 64%; }
-  .camp-bonds { margin-block-start: 14px; }
-  .camp-door { grid-column: 3; }
+  .camp-bonds { margin-block-start: 40px; }
+  /* The trail turns at the right edge and leads back across the lower row. */
+  .camp-forge { grid-area: 2 / 3; }
+  .camp-door { grid-area: 2 / 1; margin-block-start: 24px; }
   .home-progress { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
 }
 
 @media (max-width: 900px) {
   .camp-village {
-    padding: 12px 12px 12px 31px;
-    background: radial-gradient(ellipse at 12% 45%, #3b4b41, #233333 75%);
+    --camp-inset: 12px;
+    --camp-route-width: 520px;
+    padding: var(--camp-inset);
+    background: radial-gradient(ellipse at center, #3b4b41, #233333 75%);
   }
 
   .camp-trail-desktop { display: none; }
   .camp-trail-mobile {
     display: block;
-    width: 32px;
+    inset: var(--camp-inset);
+    width: calc(100% - 2 * var(--camp-inset));
+    max-width: var(--camp-route-width);
+    height: calc(100% - 2 * var(--camp-inset));
+    margin-inline: auto;
   }
 
-  .camp-trail-mobile .camp-trail-edge { stroke-width: 10; }
-  .camp-trail-mobile .camp-trail-ground { stroke-width: 6; }
-  .camp-trail-mobile .camp-trail-stones { stroke-width: 1.5; }
+  .camp-trail-mobile .camp-trail-edge { stroke-width: 16; }
+  .camp-trail-mobile .camp-trail-ground { stroke-width: 11; }
+  .camp-trail-mobile .camp-trail-stones { stroke-width: 2; }
 
   .camp-stops {
     grid-template-columns: minmax(0, 1fr);
-    align-items: stretch;
-    gap: 8px;
+    grid-auto-rows: 1fr;
+    gap: 24px;
+    max-width: var(--camp-route-width);
+    margin-inline: auto;
   }
 
-  .camp-stop { display: grid; }
-  .camp-map .camp-marker {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
-    align-items: center;
-    gap: 4px;
-    min-height: 88px;
-  }
+  /* These widths put the stop centres at 34% and 66% along the mobile trail. */
+  .camp-stop { width: 68%; }
+  .camp-stop:nth-child(even) { justify-self: end; }
 
-  .camp-art { max-width: 170px; }
-  .camp-sign { padding: 9px 24px 9px 9px; }
+  .camp-sign { padding: 9px 24px 9px 10px; }
   .camp-arrow { inset-inline-end: 8px; }
 }
 

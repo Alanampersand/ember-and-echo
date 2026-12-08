@@ -6,7 +6,7 @@ The quest supports the NCCA *Primary Mathematics Curriculum*, Stage 4 Number →
 
 ## Play locally
 
-Serve the repository over HTTP and open `http://localhost:8000` in a browser. From **Dragon Camp**, choose **The Gem Forge** to play the quest or **Multiplication & Division** for lessons and practice. No installation or build step is needed if you have Python 3.
+Serve the repository over HTTP and open `http://localhost:8000` in a browser. From **Dragon Camp**, follow the camp trail and select a stop’s illustration or sign. Choose **The Gem Forge** to play the quest or **Multiplication & Division** for lessons and practice. No installation or build step is needed if you have Python 3.
 
 ```sh
 python3 -m http.server 8000
@@ -80,6 +80,7 @@ Select the moon in the Dragon Camp artwork or at the top of an activity page to 
 
 ### Unreleased
 
+- Dragon Camp signs sit below their illustrations and have room for two-line names. The trail winds across the village on desktop and zigzags down a single route on mobile.
 - Watch Ember and Echo breathe gently in the Moonlit Dragon Nest. Echo shoos a fly with a flick of the tail tip. The scene stays still with reduced motion enabled.
 - Follow a winding village trail to illustrated Dragon Camp stops, including the Gem Forge workshop, Number Bonds stone circle, Tips & Tricks stall and lantern-lit Make-ten Door. The moon is the entrance to Moonlit Dragon Nest.
 - Open the Moonlit Dragon Nest from the moon to see Echo tucked under Ember’s wing, with clearer cloud drift and lake ripples, softly twinkling stars, and swaying grass.
