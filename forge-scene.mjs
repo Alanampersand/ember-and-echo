@@ -1,4 +1,4 @@
-import { setupLostGem } from './lost-gem.mjs?v=lost-gem-maze'
+import { setupLostGem } from './lost-gem.mjs?v=startled-dragons'
 
 const reactions = {
   ember: [

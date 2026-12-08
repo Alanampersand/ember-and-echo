@@ -6,9 +6,9 @@
   <meta name="description" content="Play maths quests with Ember and Echo and practise at your own pace.">
   <title>Dragon Camp · Ember &amp; Echo</title>
   <!-- Refresh the homepage modules and their recovery dependencies together. -->
-  <link rel="stylesheet" href="styles.css?v=lost-gem-maze">
-  <script type="module" src="game-audio.mjs?v=forge-clink"></script>
-  <script type="module" src="forge-scene.mjs?v=lost-gem-maze"></script>
+  <link rel="stylesheet" href="styles.css?v=startled-dragons">
+  <script type="module" src="game-audio.mjs?v=startled-dragons"></script>
+  <script type="module" src="forge-scene.mjs?v=startled-dragons"></script>
   <script type="module" src="game-progress.mjs?v=dragon-camp"></script>
   <script type="module" src="feedback-panel.mjs"></script>
   <script>
@@ -36,8 +36,14 @@
     <section class="hero" aria-labelledby="title">
       <div class="forge-scene">
         <img class="forge-backdrop" src="assets/forge-ledge.webp" alt="Ember and Echo sort glowing gems on a ledge above the Lantern Reach." width="840" height="460">
-        <img class="forge-sprite ember-sprite" src="assets/forge-ember.webp" alt="">
-        <img class="forge-sprite echo-sprite" src="assets/forge-echo.webp" alt="">
+        <div class="forge-sprite ember-sprite" aria-hidden="true">
+          <img src="assets/forge-ember.webp" alt="" width="592" height="426">
+          <img class="forge-startled" src="assets/forge-ember-startled.webp" alt="" width="592" height="426">
+        </div>
+        <div class="forge-sprite echo-sprite" aria-hidden="true">
+          <img src="assets/forge-echo.webp" alt="" width="498" height="350">
+          <img class="forge-startled" src="assets/forge-echo-startled.webp" alt="" width="498" height="350">
+        </div>
         <img class="forge-sprite gem-sprite" src="assets/forge-gem.webp" alt="">
         <button class="moon-button forge-moon" type="button" data-open-nest aria-haspopup="dialog" aria-label="Open Moonlit Dragon Nest" title="Moonlit Dragon Nest" hidden><span class="moon-disc" aria-hidden="true"></span></button>
         <button class="forge-touch ember-touch" type="button" data-forge-action="ember" data-sound="ember" aria-label="Greet Ember"><span aria-hidden="true">✦</span></button>

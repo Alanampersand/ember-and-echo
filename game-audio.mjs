@@ -1,4 +1,4 @@
-import { createDragonRoar } from './dragon-roar.mjs?v=lost-gem'
+import { createDragonRoar } from './dragon-roar.mjs?v=startled-dragons'
 import { createGemClink } from './gem-clink.mjs'
 import { createMoonlitNest } from './moonlit-nest.mjs?v=nest-scene'
 
