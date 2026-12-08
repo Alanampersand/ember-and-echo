@@ -53,7 +53,6 @@ function renderStage(focusHeading = false) {
           <p class="calculation">${trays * GEMS_PER_TRAY} gems</p></div>`).join('')}
       </div>
       <p>Which groups were easiest for you to count? What would you try first with a new batch?</p>
-      <a class="primary" href="./#feedback">Rate the topics or get help <span aria-hidden="true">↘</span></a>
     </section>`
   } else {
     const state = batches[currentStep]
