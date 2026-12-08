@@ -12,7 +12,7 @@ export const BATCHES = [
     id: 'forge:second-batch',
     trays: 9,
     title: 'Keep the fire glowing',
-    story: 'Echo, a young dragon of the Saltglass Clan, needs a beacon lens to guide boats through the Mirror Shoals. Echo brings 9 more trays with 8 gems in each to keep the fire hot. How many gems are in this new batch?',
+    story: 'Echo of the Saltglass Clan needs a beacon lens to guide boats through the Mirror Shoals. Echo brings 9 more trays with 8 gems in each to keep the fire hot. How many gems are in this new batch?',
     success: 'The lens is ready!',
   },
 ]
