@@ -116,6 +116,7 @@ for page in multiplication-division number-bonds; do
 const numberBonds = document.querySelector('#practice').dataset.topic === 'number-bonds'
 const get = selector => document.querySelector(selector)
 const assert = (condition, message) => { if (!condition) throw new Error(message) }
+const score = () => parseInt(get('[data-gem-total]').textContent, 10)
 import(numberBonds ? './number-bonds-questions.mjs' : './practice-questions.mjs').then(module => {
   const bank = numberBonds ? module.NUMBER_BONDS_QUESTIONS : module.PRACTICE_QUESTIONS
   let checked = 0
@@ -127,6 +128,7 @@ import(numberBonds ? './number-bonds-questions.mjs' : './practice-questions.mjs'
       const review = get('#practice-review')
       const hintPanel = get('#practice-hint')
       const next = get('#practice-next')
+      const before = score()
       const nextPosition = () => `${next.offsetLeft},${next.offsetTop}`
       const initialPosition = nextPosition()
       assert(get('#practice-question').innerText === prompt && input.labels[0].innerText === unit, `${id}: prompt or label mismatch`)
@@ -137,6 +139,7 @@ import(numberBonds ? './number-bonds-questions.mjs' : './practice-questions.mjs'
       input.value = answer + 1
       input.form.requestSubmit()
       assert(input.getAttribute('aria-invalid') === 'true' && !review.open, `${id}: wrong attempt exposes solution`)
+      assert(score() === before, `${id}: wrong attempt changed the Gem score`)
       assert(nextPosition() === initialPosition, `${id}: wrong feedback moves Next question`)
       get('#practice-review summary').click()
       assert(review.open, `${id}: explicit solution should open`)
@@ -150,11 +153,38 @@ import(numberBonds ? './number-bonds-questions.mjs' : './practice-questions.mjs'
         `${id}: worked methods should stay optional after checking`)
       assert(nextPosition() === initialPosition && !next.disabled && document.activeElement === next,
         `${id}: Next question should stay in place and receive focus`)
-      next.click()
+      assert(score() === before + 1, `${id}: first correct answer should earn one Gem`)
+      if (id === questions.at(-1).id) {
+        get('#practice-retry').click()
+        input.value = answer
+        input.form.requestSubmit()
+        assert(score() === before + 1, `${id}: retry earned a duplicate Gem`)
+      } else {
+        next.click()
+      }
       checked += 1
     }
   }
   return `${checked} ${numberBonds ? 'Number Bonds' : 'Multiplication & Division'} cards passed`
+})
+JS
+  expected_score=$(agent-browser get text '[data-gem-total]')
+  agent-browser reload
+  [[ $(agent-browser get text '[data-gem-total]') == "$expected_score" ]]
+  agent-browser eval --stdin <<'JS'
+const get = selector => document.querySelector(selector)
+const assert = (condition, message) => { if (!condition) throw new Error(message) }
+const numberBonds = get('#practice').dataset.topic === 'number-bonds'
+import(numberBonds ? './number-bonds-questions.mjs' : './practice-questions.mjs').then(module => {
+  const { sixth } = numberBonds ? module.NUMBER_BONDS_QUESTIONS : module.PRACTICE_QUESTIONS
+  assert(get('#practice-level').value === 'sixth', 'Selected level did not survive reload')
+  for (const question of [sixth.at(-1), sixth[0]]) {
+    assert(get('#practice-question').innerText === question.prompt, `${question.id}: did not resume by ID`)
+    assert(get('#practice-answer').readOnly && get('#practice-answer').valueAsNumber === question.answer,
+      `${question.id}: solved answer did not survive reload`)
+    get('#practice-next').click()
+  }
+  return 'New and existing solved questions resumed after reload'
 })
 JS
 done
@@ -166,7 +196,7 @@ for viewport in '1440 900' '320 800'; do
   agent-browser set viewport "$width" "$height"
   for topic in number-bonds multiplication-division; do
     agent-browser open "$base_url/"
-    topic_link="a[href=\"$topic.html\"]"
+    topic_link="a[href=\"$topic.html#practice\"]"
     agent-browser scrollintoview "$topic_link"
     agent-browser click "$topic_link"
     agent-browser eval --stdin <<'JS'
@@ -235,9 +265,9 @@ JS
   done
   for module in jump-to-10 working-with-5s-and-10s; do
     agent-browser open "$base_url/"
-    module_link="a[href=\"tips-and-tricks.html#$module\"]"
-    agent-browser scrollintoview "$module_link"
-    agent-browser click "$module_link"
+    agent-browser scrollintoview 'a[href="tips-and-tricks.html"]'
+    agent-browser click 'a[href="tips-and-tricks.html"]'
+    agent-browser click ".tip-navigation a[href=\"#$module\"]"
     agent-browser eval --stdin <<'JS'
 (() => {
   const active = document.querySelector('[data-module]:not([hidden])')
@@ -264,6 +294,8 @@ JS
   function solve(prompt, answer, solution, later = []) {
     const input = form().elements.answer
     assert(input.value === '' && input.labels[0].innerText === prompt, `Expected a blank field for "${prompt}"`)
+    unanswered(solution)
+    for (const equation of later) assert(!copy().includes(equation), `Shows ${equation} too soon`)
     for (const value of [-1, answer + 1]) {
       submit(value)
       assert(form().elements.answer === input && input.getAttribute('aria-invalid') === 'true',
@@ -313,7 +345,7 @@ JS
     assert(rect(get('.tip-loose')).top >= rect(get('.tip-frames')).bottom, 'Loose gems overlap the ten-frames')
   }
 
-  function solveJump(start, add, mode) {
+  function solveJump(start, add, mode, afterGap) {
     const target = Math.ceil(start / 10) * 10
     const gap = target - start
     const left = add - gap
@@ -332,6 +364,7 @@ JS
       checkReveal(solution)
     } else {
       solve(`How many gems would bring ${start} up to the next multiple of ten?`, gap, solution, [bridge, subtract, combine])
+      afterGap?.()
     }
     if (mode !== 'independent') checkFrames(target / 10, target, left)
     solve(bridge, target, solution, [`${bridge} ${target}`, subtract, combine])
@@ -360,23 +393,41 @@ JS
     }
   }
 
+  const expectPool = (pool, equation, round) => {
+    assert(equation !== pool.last, 'Independent practice repeated a fact on consecutive draws')
+    if (round < pool.size) {
+      assert(!pool.seen.has(equation), 'Practice repeated a fact before the pool cycled')
+      pool.seen.add(equation)
+    } else {
+      assert(pool.seen.has(equation), 'Practice drew outside its pool after cycling')
+    }
+    pool.last = equation
+  }
+  const pools = sizes => sizes.map(size => ({ size, seen: new Set(), last: null }))
+
   if (active.dataset.module === 'jump-to-10') {
     solveJump(9, 6, 'worked')
     click('[data-action="extend"]')
     solveJump(18, 6, 'worked')
     click('.tip-task [data-phase="guided"]')
     for (const [start, add] of [[8, 6], [27, 8]]) {
-      solveJump(start, add, 'guided')
+      solveJump(start, add, 'guided', () => {
+        stage('worked')
+        click('.tip-task [data-phase="guided"]')
+        assert(get('.tip-equation').innerText === `${start} + ${add}`, 'Returning to Guided restarted the question')
+      })
       next()
     }
     refresh()
-    const questions = new Set()
-    for (let round = 0; round < 2; round += 1) {
-      for (let index = 0; index < 3; index += 1) {
+    const jumps = pools([16, 15, 15])
+    for (let round = 0; round <= 16; round += 1) {
+      for (const pool of jumps) {
         const equation = get('.tip-equation').innerText
-        assert(!questions.has(equation), 'Independent jumps need fresh questions')
-        questions.add(equation)
-        solveJump(...equation.split(' + ').map(Number), 'independent')
+        const [start, add] = equation.split(' + ').map(Number)
+        expectPool(pool, equation, round)
+        assert(start + add > Math.ceil(start / 10) * 10, 'Independent jump should cross the next ten')
+        assert(!copy().includes('undefined'), 'Independent jump rendered a missing visual')
+        solveJump(start, add, 'independent')
         next()
       }
       refresh()
@@ -403,18 +454,19 @@ JS
     assert(get('a[href="multiplication-division.html#quest"]'), 'The Forge side quest link is missing')
 
     stage('guided')
-    const questions = new Set()
-    for (let round = 0; round < 6; round += 1) {
+    const tables = pools([8, 8, 7, 7])
+    for (let round = -1; round <= 8; round += 1) {
       for (let index = 0; index < 4; index += 1) {
         const equation = get('.tip-equation').innerText
         const [rows, size] = equation.split(' × ').map(Number)
         const total = rows * size
         const solution = `${equation} = ${total}`
         assert(rows === [5, 10, 10, 5][index], 'Practice should build both tables and transfer both ways')
-        assert(!questions.has(equation), 'Practice repeated a fact before the pool cycled')
-        questions.add(equation)
-        if (round === 0) checkArray(index === 3 ? 10 : rows, size)
-        else assert(!get('.tip-array'), 'Independent table has a visual scaffold')
+        if (round < 0) checkArray(index === 3 ? 10 : rows, size)
+        else {
+          expectPool(tables[index], equation, round)
+          assert(!get('.tip-array') && !copy().includes('undefined'), 'Independent table should omit visuals')
+        }
         assert(!copy().match(new RegExp(`\\b${total}\\b`)), 'Active practice shows the product')
         solve('How many gems is that?', total, solution)
         assert(get('[data-correct]')?.innerText === `Correct! ${solution}`, 'Correct response should show the earned product')
@@ -423,6 +475,8 @@ JS
       refresh()
     }
   }
+  stage('guided')
+  assert(get('h3').innerText === 'Guided attempt complete' && !form(), 'Returning to Guided repeated completed questions')
   assert(JSON.stringify(localStorage) === saved, 'Tips & Tricks changed stored game data')
   return `${active.dataset.module} layout and answer checks passed at ${innerWidth}px`
 })()

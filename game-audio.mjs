@@ -1,5 +1,6 @@
-import { createDragonRoar } from './dragon-roar.mjs'
-import { createMoonlitNest } from './moonlit-nest.mjs'
+import { createDragonRoar } from './dragon-roar.mjs?v=lost-gem'
+import { createGemClink } from './gem-clink.mjs'
+import { createMoonlitNest } from './moonlit-nest.mjs?v=nest-scene'
 
 const keyPrefix = 'ember-and-echo:audio:'
 const defaults = { music: false, effects: true }
@@ -71,8 +72,8 @@ const nest = createMoonlitNest({
     nestActive = true
     gameMusic?.pause()
     stopEffect()
-    nestMusicRequested = preferences.music
-    if (nestMusicRequested) playNestMusic()
+    nestMusicRequested = true
+    playNestMusic()
   },
   close() {
     if (!nestActive) return
@@ -99,7 +100,10 @@ function playEffect(name) {
   // Start resuming inside the trusted button click, including after an interruption.
   const resume = effectContext.state !== 'running' ? effectContext.resume() : undefined
 
-  if (!effects.has(name)) effects.set(name, createDragonRoar(effectContext, name))
+  if (!effects.has(name)) {
+    const buffer = name === 'gem' ? createGemClink(effectContext) : createDragonRoar(effectContext, name)
+    effects.set(name, buffer)
+  }
   const source = effectContext.createBufferSource()
   source.buffer = effects.get(name)
   source.connect(effectContext.destination)
@@ -124,7 +128,6 @@ function setPreference(setting, enabled) {
   if (!enabled && setting === 'music') {
     gameMusicStarted = false
     gameMusic?.pause()
-    pauseNestMusic()
   }
   if (!enabled && setting === 'effects') stopEffect()
 }
@@ -149,11 +152,21 @@ for (const button of document.querySelectorAll('[data-audio-setting]')) {
 const audioSettings = document.querySelector('.audio-settings')
 if (audioSettings) audioSettings.hidden = false
 
+export function playDragonEffect(event, name) {
+  playEnabledEffect(event, name)
+}
+
+export function playGemClink(event) {
+  playEnabledEffect(event, 'gem')
+}
+
+function playEnabledEffect(event, name) {
+  if (!event.isTrusted || nestActive || !preferences.effects || document.hidden) return
+  playEffect(name)
+}
+
 for (const button of document.querySelectorAll('[data-sound]')) {
-  button.addEventListener('click', event => {
-    if (!event.isTrusted || nestActive || !preferences.effects || document.hidden) return
-    playEffect(button.dataset.sound)
-  })
+  button.addEventListener('click', event => playDragonEffect(event, button.dataset.sound))
 }
 
 document.addEventListener('click', event => {

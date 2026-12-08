@@ -42,7 +42,7 @@ function trayArray(size, rows) {
   </div>`
 }
 
-function layout(visual, content) {
+function layout(visual = '', content) {
   return `<div class="tip-activity${visual ? '' : ' tip-activity-text'}">
     ${visual}
     <div class="tip-task">${content}</div>
@@ -152,20 +152,32 @@ function freshProblems(pools) {
 }
 
 const tableKinds = [['build', 5], ['build', 10], ['double', 10], ['halve', 5]]
+const jumpAddends = [5, 7, 8, 9]
+const jumpPools = [
+  [...[6, 7, 9].flatMap(start => jumpAddends.map(add => [start, add])), [8, 5], [8, 7], [8, 9], [9, 4]],
+  [...[16, 17, 19].flatMap(start => jumpAddends.map(add => [start, add])), [18, 5], [18, 7], [18, 9]],
+  [...[26, 28, 29].flatMap(start => jumpAddends.map(add => [start, add])), [27, 5], [27, 6], [27, 9]],
+]
+const tableFactors = [
+  [13, 14, 15, 16, 17, 33, 34, 35],
+  [18, 19, 20, 21, 22, 36, 37, 38],
+  [23, 24, 25, 26, 27, 39, 40],
+  [28, 29, 30, 31, 32, 41, 42],
+]
 const lessons = {
   'jump-to-10': {
     worked: workedJump,
     workedExercise: ({ example }) => jumpExercise(jumpExamples[example], 'worked'),
     guided: [jumpProblem(8, 6), jumpProblem(27, 8)].map(problem => jumpExercise(problem, 'guided')),
-    fresh: freshProblems([[6, 7, 9], [16, 17, 19], [26, 28, 29]].map(starts =>
-      starts.flatMap(start => [5, 7, 8, 9].map(add => jumpExercise(jumpProblem(start, add), 'independent'))))),
+    fresh: freshProblems(jumpPools.map(pool =>
+      pool.map(([start, add]) => jumpExercise(jumpProblem(start, add), 'independent')))),
   },
   'working-with-5s-and-10s': {
     worked: workedTables,
     workedExercise: workedTableExercise,
     guided: tableKinds.map(([kind, rows], index) => tableExercise(kind, rows, [3, 7, 9, 11][index], true)),
     fresh: freshProblems(tableKinds.map(([kind, rows], index) =>
-      Array.from({ length: 5 }, (_, factor) => tableExercise(kind, rows, 13 + 5 * index + factor, false)))),
+      tableFactors[index].map(size => tableExercise(kind, rows, size, false)))),
   },
 }
 
@@ -203,7 +215,7 @@ function renderAnswer(id, { given, hint, steps, solution }, step, next = '') {
     <form class="tip-answer" novalidate>
       <label for="${id}-answer">${current.prompt}</label>
       <div class="answer-actions">
-        <input class="number-input" id="${id}-answer" name="answer" type="number" inputmode="numeric" min="0" step="1"
+        <input class="number-input" id="${id}-answer" name="answer" type="number" inputmode="numeric" min="0" step="1" autocomplete="off"
           aria-describedby="${[`${id}-question`, given && `${id}-given`, hint && `${id}-hint`, checked.length && `${id}-checked`, `${id}-status`].filter(Boolean).join(' ')}">
         <button class="primary" type="submit">Check answer</button>
       </div>
@@ -218,6 +230,7 @@ function mountLesson(module) {
   const screen = module.querySelector('[data-lesson]')
   const stages = module.querySelector('.tip-phases')
   const worked = { example: 0, moved: false, size: 1, rows: 5, step: 0 }
+  const guided = { phase: 'guided', index: 0, step: 0, problems: lesson.guided }
   let state = { phase: 'worked' }
 
   function render(focus) {
@@ -233,12 +246,9 @@ function mountLesson(module) {
     const { phase, action } = button.dataset
     if (phase) {
       if (stages.contains(button) && phase === state.phase) return
-      state = {
-        phase,
-        index: 0,
-        step: 0,
-        problems: phase === 'independent' ? lesson.fresh() : lesson.guided,
-      }
+      if (phase === 'guided') state = guided
+      else if (phase === 'independent') state = { phase, index: 0, step: 0, problems: lesson.fresh() }
+      else state = { phase }
       for (const control of stages.querySelectorAll('button')) {
         control.setAttribute('aria-pressed', String(control.dataset.phase === phase))
       }

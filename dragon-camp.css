@@ -1,0 +1,273 @@
+.hero-copy .primary { margin-block-start: 18px; }
+
+.camp-map {
+  display: block;
+  margin-block-end: 24px;
+  scroll-margin-block-start: 16px;
+}
+
+.camp-map-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 20px;
+  margin-block-end: 12px;
+}
+
+.camp-map-heading p { color: var(--muted); }
+
+.camp-village {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(22px, 4vw, 48px);
+  border: 1px solid #644956;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 15% 25%, #6a414541, transparent 46%),
+    radial-gradient(ellipse at 85% 54%, #64516b80, transparent 43%),
+    radial-gradient(ellipse at 45% 106%, #483b5760, transparent 56%),
+    #231e2d;
+}
+
+.camp-trail {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  fill: none;
+}
+
+.camp-trail-edge { stroke: #9d72524a; stroke-width: 18; }
+.camp-trail-lights {
+  stroke: #e8ab70a1;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1 10;
+}
+
+.camp-stops {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 32px clamp(18px, 4vw, 48px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.camp-stop { --camp-accent: #f8c287; min-width: 0; }
+.camp-bonds { --camp-accent: #d9bdf0; }
+.camp-tips { --camp-accent: #f5d793; }
+.camp-forge { --camp-accent: #ffab8e; }
+.camp-nest { --camp-accent: #c4caff; }
+.camp-door { --camp-accent: #edca9a; }
+
+.camp-map .camp-marker {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 84px;
+  padding: 12px;
+  border-color: #715568;
+  border-radius: 13px;
+  background: #281e2e;
+  box-shadow: 0 5px 12px #130e1a80;
+  color: var(--cream);
+  text-align: start;
+  text-decoration: none;
+}
+
+.camp-map .camp-marker:hover {
+  border-color: var(--camp-accent);
+  background: #38273e;
+}
+
+.camp-map .camp-marker h3, .camp-marker-title {
+  display: block;
+  font: 1.24rem / 1.15 var(--serif);
+}
+
+.camp-map .camp-marker p, .camp-marker-description {
+  display: block;
+  margin-block-start: 4px;
+  color: var(--muted);
+  font-size: .87rem;
+}
+
+.camp-emblem {
+  display: grid;
+  width: 42px;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid #72556e;
+  border-radius: 50%;
+  background: #3b293e;
+  color: var(--camp-accent);
+  font-weight: 700;
+}
+
+.camp-arrow { color: var(--camp-accent); }
+
+.door-icon {
+  position: relative;
+  width: 19px;
+  height: 25px;
+  border: 2px solid currentColor;
+  border-radius: 10px 10px 2px 2px;
+  background: repeating-linear-gradient(90deg, #583b43 0 3px, #41303f 3px 5px);
+}
+
+.door-icon::after {
+  position: absolute;
+  inset: 53% 3px auto auto;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.game-welcome h2 { font-size: 1.45rem; }
+.home-progress { margin-block: 18px 30px; }
+
+@media (min-width: 901px) {
+  .forge-scene { width: 64%; }
+  .camp-bonds, .camp-door { margin-block-start: 26px; }
+  .camp-forge { margin-block-start: 13px; }
+  .home-progress { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+}
+
+@media (max-width: 900px) {
+  .camp-trail { display: none; }
+  .camp-stops {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding-inline-start: 17px;
+  }
+
+  .camp-stops::before {
+    position: absolute;
+    inset: 0 auto 0 2px;
+    border-inline-start: 2px dotted #d0a279;
+    content: "";
+  }
+
+  .camp-stop { position: relative; }
+  .camp-stop:has(.camp-marker[hidden]) { display: none; }
+
+  .camp-stop::before {
+    position: absolute;
+    top: 50%;
+    left: -18px;
+    width: 9px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--camp-accent);
+    box-shadow: 0 0 0 3px #38293a;
+    content: "";
+  }
+}
+
+.maths-door {
+  width: min(100%, 560px);
+  max-width: calc(100% - 30px);
+  padding: clamp(16px, 4vw, 26px);
+  border-color: #785769;
+}
+
+.maths-door-heading, .maths-door-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.maths-door-heading { justify-content: space-between; }
+.maths-door-heading h2 { font-size: clamp(1.8rem, 5vw, 2.5rem); }
+#maths-door-form label { display: block; margin-block-end: 7px; font-weight: 700; }
+#maths-door-answer { width: 3em; text-align: center; }
+#maths-door-answer[aria-invalid="true"] { border-color: var(--peach); }
+.maths-door-equation { color: var(--gold); font: 1.4rem var(--serif); }
+.maths-door .status:empty { margin: 0; }
+.maths-door .status { color: var(--gold); }
+
+.maths-door-hint {
+  margin-block-start: 16px;
+  padding-inline: 12px;
+  border: 1px solid #725873;
+  border-radius: 8px;
+  background: #2a1f32;
+}
+
+.maths-door-hint summary {
+  display: list-item;
+  align-content: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.maths-door-hint[open] { padding-block-end: 14px; }
+.maths-door-hint p { margin-block: 0 10px; }
+
+.maths-door-hint .lesson-ten-frame {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: 184px;
+}
+
+#maths-door-hint .lesson-ten-frame .gem { background: var(--gold); }
+.maths-door-solved { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.maths-door-solved strong { color: var(--gold); }
+
+.lookout-construction {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 170px;
+  margin-block-end: 14px;
+  border: 1px solid #79566a;
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 55% 32%, #ffd4a751, transparent 63%),
+    linear-gradient(155deg, #4c2b46, #45324d 55%, #2b2137);
+}
+
+.lookout-construction::after {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: 24%;
+  background: #332237;
+  clip-path: polygon(0 45%, 25% 13%, 43% 26%, 56% 0, 80% 30%, 100% 12%, 100% 100%, 0 100%);
+  content: "";
+}
+
+.lookout-scaffold {
+  position: absolute;
+  z-index: -1;
+  inset: 13% 29% 11%;
+  border-inline: 5px solid #b67f65;
+  background:
+    linear-gradient(42deg, transparent 48%, #c38965 49% 51%, transparent 52%),
+    linear-gradient(-42deg, transparent 48%, #c38965 49% 51%, transparent 52%);
+}
+
+.lookout-scaffold::before, .lookout-scaffold::after {
+  position: absolute;
+  inset: 10% -12px auto;
+  height: 9px;
+  border-block-end: 2px solid #624254;
+  background: #d49a72;
+  content: "";
+}
+
+.lookout-scaffold::after { inset-block-start: 58%; }
+
+.lookout-construction img { position: absolute; bottom: 3%; width: auto; height: 84%; max-width: 55%; object-fit: contain; }
+.lookout-ember { left: 2%; }
+.lookout-echo { right: 1%; }
