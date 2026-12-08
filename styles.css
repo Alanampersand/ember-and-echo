@@ -345,7 +345,7 @@ dialog p { margin-block: 10px 15px; color: var(--muted); }
 .tray.tray-removed .gem { visibility: hidden; }
 .side-practice { margin-top: 14px; }
 .side-practice-fields { display: grid; grid-template-columns: max-content 1fr; gap: 8px 12px; align-items: center; margin-block: 10px; }
-.side-practice-fields label { display: grid; grid-template-columns: 3.4em 5em; gap: 5px; align-items: center; font-weight: 700; }
+.side-practice-fields label { display: grid; grid-template-columns: 4.2em 4.5em; gap: 5px; align-items: center; font-weight: 700; }
 .side-practice-fields .status { color: var(--gold); margin: 0; }
 .side-practice input { min-width: 0; min-height: 44px; padding: 5px 8px; border: 1px solid #846787; border-radius: 8px; background: #18121f; color: var(--cream); }
 .side-practice input[aria-invalid] { border-color: var(--peach); }

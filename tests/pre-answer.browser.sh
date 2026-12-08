@@ -3,7 +3,8 @@ set -euo pipefail
 
 base_url=${1:-http://localhost:8000}
 export AGENT_BROWSER_SESSION="pre-answer-$$"
-trap 'agent-browser close >/dev/null' EXIT
+close_browser() { agent-browser close >/dev/null 2>&1 || true; }
+trap close_browser EXIT
 
 agent-browser open "$base_url/multiplication-division.html"
 agent-browser eval --stdin <<'JS'
@@ -86,10 +87,25 @@ get('[data-tray-next]').click()
 assert(get('[data-tray-facts]').hidden, 'Doubling reveals the side quest worked equations early')
 get('[data-tray-next]').click()
 assert(!get('#side-practice').hidden && !get('[data-tray-facts]').hidden, 'Explicit reveal should show the worked model and different practice facts')
-get('[name="five"]').value = 29
-get('[name="ten"]').value = 59
-get('#side-practice').requestSubmit()
-assert(!/30|60/.test(get('#side-practice').innerText), 'Side quest feedback gives a practice answer')
+const five = get('[name="five"]')
+const ten = get('[name="ten"]')
+assert(five.value === '' && ten.labels[0].hidden, 'Side quest should start with a blank five-tray question only')
+submit('[name="five"]', 29)
+assert(ten.labels[0].hidden && five.getAttribute('aria-invalid') === 'true' && !/30|60/.test(get('#side-practice').innerText),
+  'Wrong five-tray answer reveals the next equation or gives away an answer')
+submit('[name="five"]', 30)
+assert(five.readOnly && !ten.labels[0].hidden && ten.value === '' && document.activeElement === ten,
+  'A checked five-tray answer should open the blank ten-tray question')
+submit('[name="ten"]', 59)
+assert(ten.getAttribute('aria-invalid') === 'true' && !get('#practice-result').innerText && !get('#ten-result').innerText.includes('60'),
+  'Wrong ten-tray answer reveals the total or completes the side quest')
+submit('[name="ten"]', 60)
+assert(ten.readOnly && get('#practice-result').innerText.startsWith('Side quest complete!'), 'Correct ten-tray answer should finish practice')
+get('#side-quest').close()
+get('#open-side-quest').click()
+get('[data-tray-next]').click()
+get('[data-tray-next]').click()
+assert(five.value === '' && !five.readOnly && ten.labels[0].hidden, 'Reopening the side quest should reset the answer steps')
 get('#side-quest').close()
 'Both Forge batches, all methods and the side quest passed'
 JS
@@ -143,9 +159,80 @@ import(numberBonds ? './number-bonds-questions.mjs' : './practice-questions.mjs'
 JS
 done
 
+close_browser
 for viewport in '1440 900' '320 800'; do
   read -r width height <<< "$viewport"
+  export AGENT_BROWSER_SESSION="pre-answer-$$-$width"
   agent-browser set viewport "$width" "$height"
+  for topic in number-bonds multiplication-division; do
+    agent-browser open "$base_url/"
+    topic_link="a[href=\"$topic.html\"]"
+    agent-browser scrollintoview "$topic_link"
+    agent-browser click "$topic_link"
+    agent-browser eval --stdin <<'JS'
+(() => {
+  const get = selector => document.querySelector(selector)
+  const all = selector => [...document.querySelectorAll(selector)]
+  const assert = (condition, message) => { if (!condition) throw new Error(message) }
+  const sameRow = gems => new Set(gems.map(gem => Math.round(gem.getBoundingClientRect().top))).size === 1
+  const checkRows = (selector, count) => {
+    const rows = all(selector)
+    assert(rows.length > 0, `No rows rendered in ${selector}`)
+    for (const row of rows) {
+      const gems = [...row.querySelectorAll('.gem')]
+      assert(gems.length === count && sameRow(gems) && gems.every(gem => gem.offsetWidth > 0),
+        `Expected a horizontal row of ${count} gems in ${selector}`)
+    }
+  }
+  const topic = get('#practice').dataset.topic
+  assert(!get('.topic-lesson').open && !get('#practice-review').open, 'Lessons and worked solutions should open on request')
+  get('[data-open-lesson]').click()
+  if (topic === 'number-bonds') {
+    const cells = all('.lesson-ten-frame > span')
+    assert(cells.length === 10 && sameRow(cells.slice(0, 5)) && sameRow(cells.slice(5)) && !sameRow(cells),
+      'Number Bonds lesson should show a two-by-five ten-frame')
+  } else {
+    checkRows('.lesson-array > div', 4)
+  }
+  get('.topic-lesson').close()
+  assert(get('#practice-answer').value === '' && !get('#practice-review').open, 'Optional lesson should leave the current answer blank')
+
+  if (topic === 'multiplication-division') {
+    const level = get('#practice-level')
+    level.value = 'idea'
+    level.dispatchEvent(new Event('change'))
+    get('#practice-review summary').click()
+    const first = get('.practice-row')
+    const rowCount = all('.practice-row').length
+    const columns = first.querySelectorAll('.gem').length
+    checkRows('.practice-row', columns)
+    first.click()
+    get('.practice-array > button').click()
+    assert(all('.practice-row').length === columns, 'Turning the review array should swap rows and columns')
+    checkRows('.practice-row', rowCount)
+    checkRows('#gem-grid .tray:not([hidden])', 8)
+
+    const method = get('#method')
+    method.value = 'tens'
+    method.dispatchEvent(new Event('change'))
+    get('#fill-ten').click()
+    checkRows('#tens-rows .regrouping-row', 10)
+    assert(get('#remaining-trays').getBoundingClientRect().top >= get('#tens-rows').getBoundingClientRect().bottom
+      || get('#remaining-trays').getBoundingClientRect().left >= get('#tens-rows').getBoundingClientRect().right,
+    'Gem Forge tens and remaining trays should be visually separate')
+    get('#open-side-quest').click()
+    get('[data-tray-next]').click()
+    checkRows('.tray-model-group:not([hidden]) .tray', 8)
+    assert(get('[data-tray-facts]').hidden, 'Adding five trays should leave the worked equations hidden')
+    get('[data-tray-next]').click()
+    assert(get('[name="ten"]').labels[0].hidden && get('#side-quest').scrollWidth === get('#side-quest').clientWidth,
+      'Side quest should fit horizontally and start at the five-tray question')
+    get('#side-quest').close()
+  }
+  return `${topic} sibling layouts passed at ${innerWidth}px`
+})()
+JS
+  done
   for module in jump-to-10 working-with-5s-and-10s; do
     agent-browser open "$base_url/"
     module_link="a[href=\"tips-and-tricks.html#$module\"]"
@@ -341,4 +428,5 @@ for viewport in '1440 900' '320 800'; do
 })()
 JS
   done
+  close_browser
 done

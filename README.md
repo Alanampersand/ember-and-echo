@@ -38,6 +38,7 @@ The browser saves the selected level, each level’s current question and correc
 2. Use visuals such as trays, rows and number lines to show what to count. Moving or regrouping objects must leave the target arithmetic for the learner. Ask learners to enter and check each subtotal before showing the next equation, and show the final result after a correct solve. Put any worked solution behind a separate, explicit reveal. Use different numbers in stand-alone lessons when their examples would solve a practice item.
 3. Start from the game homepage and review the rendered desktop and mobile layouts. Verify the visual groups, empty answer fields, and the text visible before answering and after each action. Check optional hints, accessible names and status messages, wrong attempts, retries and resumed work.
 4. Expand a question set after its shared paths pass the layout and pre-answer review. Run `node --test tests/practice.test.mjs` to catch simple numeric leaks in bank copy. Review equivalent facts, written-out numbers and answers that can be copied from a label or diagram.
+5. When you find a teaching, interaction or visual defect in a shared pattern, check sibling activities that use the same pattern. Reproduce it through each activity’s entry point on desktop and mobile, fix confirmed instances and record the scope of the audit.
 
 With the game running locally and `agent-browser` installed, run `bash tests/pre-answer.browser.sh` to exercise the Forge, side quest, practice banks and both Tips & Tricks modules.
 
