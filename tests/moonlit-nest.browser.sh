@@ -69,19 +69,44 @@ window.checkNestSwat = dragon => {
     const path = tail.effect.target
     const fly = flies[0].effect.target.closest('.nest-swat-echo')
     const { e: x, f: y } = fly.transform.baseVal.getItem(0).matrix
+    const head = nestScene.querySelector('.nest-ember-head')
+    const body = nestScene.querySelector('.nest-echo-body')
+    const bodyBreath = animations.find(animation => animation.effect.target === body.parentNode)
+    const headBounds = head.getBBox()
+    const headRight = headBounds.x + headBounds.width + parseFloat(getComputedStyle(head).strokeWidth) / 2
+    const halfTailStroke = parseFloat(getComputedStyle(path).strokeWidth) / 2
+    const duration = tail.effect.getTiming().duration
     tail.pause()
-    tail.currentTime = tail.effect.getTiming().duration * .49
+    tail.currentTime = 0
     const rest = getComputedStyle(path).d
     const base = path.getPointAtLength(0)
-    tail.currentTime = tail.effect.getTiming().duration * .62
+    const baseEnd = path.getPointAtLength(path.getTotalLength())
+    tail.currentTime = duration * .62
     const peak = getComputedStyle(path).d
     assert(path.isPointInStroke(new DOMPoint(x, y)), 'Echo’s tail tip should reach the fly')
-    const swatBase = path.getPointAtLength(0)
-    assert(base.x === swatBase.x && base.y === swatBase.y, 'Echo’s tail base should stay grounded')
-    tail.currentTime = tail.effect.getTiming().duration * .55
+    tail.currentTime = duration * .55
     const flick = getComputedStyle(path).d
     assert(flick !== 'none' && flick !== rest && flick !== peak, 'Echo’s tail should move smoothly between poses')
-    tail.play()
+
+    // Sample the rendered stroke through the outward flick and the return.
+    bodyBreath.pause()
+    const breathTiming = bodyBreath.effect.getTiming()
+    for (const phase of [0, .44]) {
+      bodyBreath.currentTime = breathTiming.delay + breathTiming.duration * phase
+      const tailToBody = body.getScreenCTM().inverse().multiply(path.getScreenCTM())
+      assert(body.isPointInFill(base.matrixTransform(tailToBody)) && body.isPointInFill(baseEnd.matrixTransform(tailToBody)), 'Both edges of Echo’s tail base should overlap the rump throughout the breath')
+    }
+    bodyBreath.play()
+    for (let time = 0; time <= duration; time += 10) {
+      tail.currentTime = time
+      const start = path.getPointAtLength(0)
+      const end = path.getPointAtLength(path.getTotalLength())
+      assert(start.x === base.x && start.y === base.y && end.x === baseEnd.x && end.y === baseEnd.y, 'Both edges of Echo’s tail base should stay fixed')
+      assert(path.getBBox().x - halfTailStroke > headRight, 'The full swat should clear Ember’s head')
+    }
+    const foreground = new DOMPoint(653, 455).matrixTransform(path.getScreenCTM())
+    assert(document.elementFromPoint(foreground.x, foreground.y) === path, 'Echo’s tail should paint in front of the rump')
+    tail.cancel()
   }
   flies[0].finish()
 }
@@ -157,6 +182,18 @@ agent-browser wait --fn "!nestTrack().paused"
 agent-browser eval "assert(!gameTrack() && !overlaps.length, 'Reopening should only start the nest track')"
 agent-browser set media dark
 agent-browser wait --fn "hasAmbientMotion() && swatTimers.size === 1"
+agent-browser eval --stdin <<'JS'
+for (const selector of ['.nest-ember-breath', '.nest-echo-breath']) {
+  const breath = nestAnimations().find(animation => animation.effect.target.matches(selector))
+  breath.pause()
+  const { delay, duration } = breath.effect.getTiming()
+  breath.currentTime = delay
+  const restingHeight = breath.effect.target.getBoundingClientRect().height
+  breath.currentTime = delay + duration * .44
+  assert(breath.effect.target.getBoundingClientRect().height - restingHeight > .5, 'Both dragons should visibly breathe at phone size')
+  breath.play()
+}
+JS
 agent-browser eval "advanceNestMinute(); checkNestSwat('ember')"
 agent-browser wait --fn "!nestScene.dataset.swat"
 agent-browser eval "advanceNestMinute(); checkNestSwat('echo')"
