@@ -98,8 +98,6 @@ h3, h4 { line-height: 1.25; }
 .kicker { color: var(--peach); font-size: .74rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
 .kicker span { margin-inline-end: 5px; }
 .hero h1 { font-size: clamp(3.25rem, 6.8vw, 5rem); letter-spacing: -.045em; margin-block: 10px 12px; }
-.hero-name { min-height: 44px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-decoration: underline dotted #f8c28780 1px; text-underline-offset: .12em; }
-.hero-name:is(:hover, :active) { color: var(--gold); text-decoration-style: solid; }
 .hero-copy > p:not(.kicker) { max-width: 35ch; color: #e8d4e3; font-size: 1.05rem; }
 
 .home-overview { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-block-end: 42px; }
