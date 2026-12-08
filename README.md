@@ -28,7 +28,7 @@ In the main puzzles, open **5 and 10 trays · Visual hint** to count the batch f
 - **Make connections** links multiplication and division through missing factors, partitioning and related facts.
 - **Sixth Class** uses multi-step problems, decimals, unit rates and remainders.
 
-Each level has 18 questions. **Try again** clears the current answer and result. **Next question** moves on, and the bank starts over after the last question. After a correct answer, **Explore another way** shows two worked methods and, for questions with a gem array, lets you split and turn the array.
+Build the idea has 22 questions. Make connections and Sixth Class have 21 each. **Try again** clears the current answer and result. **Next question** moves on, and the bank starts over after the last question. After a correct answer, **Explore another way** shows two worked methods and, for questions with a gem array, lets you split and turn the array.
 
 The browser saves the selected level, each level’s current question and correct results. Practice has its own save, separate from quest progress and feedback.
 
@@ -43,7 +43,7 @@ With the game running locally and `agent-browser` installed, run `bash tests/pre
 
 ## Number Bonds and topic lessons
 
-Choose **Number Bonds** on the game homepage to practise finding missing parts, bridging through tens and solving problems with money and measures. It uses the same three practice levels and saves its progress separately in the browser.
+Choose **Number Bonds** on the game homepage to practise finding missing parts, bridging through tens and solving problems with money and measures. It uses the same three practice levels and question counts, and saves its progress separately in the browser.
 
 Choose **View lesson** above the questions in Number Bonds or Multiplication & Division for an explanation, visual worked examples and methods to try. **Back to questions** returns to the same question, including any answer you were typing.
 
@@ -77,6 +77,7 @@ Open **Moonlit Dragon Nest** on the camp map or select the moon in the artwork o
 
 ### Unreleased
 
+- Practise with ten more questions each in Multiplication & Division, Number Bonds, Jump to 10 and Working with 5s and 10s. Tips & Tricks no longer shows stray text above independent questions.
 - Explore Dragon Camp, visit existing lessons and activities, or solve the Make-ten Door to reach Lantern Lookout.
 - Meet Ember and Echo. Echo has a shorter, softer roar. The Moonlit Dragon Nest starts its own music on entry and restores the game’s audio state on exit.
 - The homepage shows both dragons and their greeting buttons after upgrading from an earlier version.

@@ -100,6 +100,7 @@ for page in multiplication-division number-bonds; do
 const numberBonds = document.querySelector('#practice').dataset.topic === 'number-bonds'
 const get = selector => document.querySelector(selector)
 const assert = (condition, message) => { if (!condition) throw new Error(message) }
+const score = () => parseInt(get('[data-gem-total]').textContent, 10)
 import(numberBonds ? './number-bonds-questions.mjs' : './practice-questions.mjs').then(module => {
   const bank = numberBonds ? module.NUMBER_BONDS_QUESTIONS : module.PRACTICE_QUESTIONS
   let checked = 0
@@ -111,6 +112,7 @@ import(numberBonds ? './number-bonds-questions.mjs' : './practice-questions.mjs'
       const review = get('#practice-review')
       const hintPanel = get('#practice-hint')
       const next = get('#practice-next')
+      const before = score()
       const nextPosition = () => `${next.offsetLeft},${next.offsetTop}`
       const initialPosition = nextPosition()
       assert(get('#practice-question').innerText === prompt && input.labels[0].innerText === unit, `${id}: prompt or label mismatch`)
@@ -121,6 +123,7 @@ import(numberBonds ? './number-bonds-questions.mjs' : './practice-questions.mjs'
       input.value = answer + 1
       input.form.requestSubmit()
       assert(input.getAttribute('aria-invalid') === 'true' && !review.open, `${id}: wrong attempt exposes solution`)
+      assert(score() === before, `${id}: wrong attempt changed the Gem score`)
       assert(nextPosition() === initialPosition, `${id}: wrong feedback moves Next question`)
       get('#practice-review summary').click()
       assert(review.open, `${id}: explicit solution should open`)
@@ -134,11 +137,38 @@ import(numberBonds ? './number-bonds-questions.mjs' : './practice-questions.mjs'
         `${id}: worked methods should stay optional after checking`)
       assert(nextPosition() === initialPosition && !next.disabled && document.activeElement === next,
         `${id}: Next question should stay in place and receive focus`)
-      next.click()
+      assert(score() === before + 1, `${id}: first correct answer should earn one Gem`)
+      if (id === questions.at(-1).id) {
+        get('#practice-retry').click()
+        input.value = answer
+        input.form.requestSubmit()
+        assert(score() === before + 1, `${id}: retry earned a duplicate Gem`)
+      } else {
+        next.click()
+      }
       checked += 1
     }
   }
   return `${checked} ${numberBonds ? 'Number Bonds' : 'Multiplication & Division'} cards passed`
+})
+JS
+  expected_score=$(agent-browser get text '[data-gem-total]')
+  agent-browser reload
+  [[ $(agent-browser get text '[data-gem-total]') == "$expected_score" ]]
+  agent-browser eval --stdin <<'JS'
+const get = selector => document.querySelector(selector)
+const assert = (condition, message) => { if (!condition) throw new Error(message) }
+const numberBonds = get('#practice').dataset.topic === 'number-bonds'
+import(numberBonds ? './number-bonds-questions.mjs' : './practice-questions.mjs').then(module => {
+  const { sixth } = numberBonds ? module.NUMBER_BONDS_QUESTIONS : module.PRACTICE_QUESTIONS
+  assert(get('#practice-level').value === 'sixth', 'Selected level did not survive reload')
+  for (const question of [sixth.at(-1), sixth[0]]) {
+    assert(get('#practice-question').innerText === question.prompt, `${question.id}: did not resume by ID`)
+    assert(get('#practice-answer').readOnly && get('#practice-answer').valueAsNumber === question.answer,
+      `${question.id}: solved answer did not survive reload`)
+    get('#practice-next').click()
+  }
+  return 'New and existing solved questions resumed after reload'
 })
 JS
 done
@@ -196,13 +226,21 @@ for (const [gap, remainder, total] of [[2, 4, 14], [3, 5, 35]]) {
   click('[data-action="next"]')
 }
 click('[data-phase="independent"]:not(.tip-phases button)')
-const jumps = new Set()
-for (let round = 0; round < 2; round += 1) {
-  for (let index = 0; index < 3; index += 1) {
+const jumps = [16, 15, 15].map(size => ({ size, seen: new Set(), last: null }))
+for (let round = 0; round <= 16; round += 1) {
+  for (const pool of jumps) {
     const equation = get('.tip-equation').innerText
-    assert(!jumps.has(equation) && !get('.tip-visual'), 'Independent jumps need fresh, unscaffolded questions')
-    jumps.add(equation)
+    assert(equation !== pool.last && !get('.tip-visual'), 'Independent jumps need fresh, unscaffolded questions')
+    assert(!get('.tip-activity').innerText.includes('undefined'), 'Independent jumps should omit the empty visual')
+    if (round < pool.size) {
+      assert(!pool.seen.has(equation), 'Jump practice repeated before the pool cycled')
+      pool.seen.add(equation)
+    } else {
+      assert(pool.seen.has(equation), 'Jump practice did not cycle through its pool')
+    }
+    pool.last = equation
     const [start, add] = equation.split(' + ').map(Number)
+    assert(start + add > Math.ceil(start / 10) * 10, 'Independent jump should cross the next ten')
     expectUnanswered(start + add)
     check(start + add)
     click('[data-action="next"]')
@@ -239,16 +277,26 @@ agent-browser eval --stdin <<'JS'
   assert(get('a[href="multiplication-division.html#quest"]'), 'The Forge side quest link is missing')
 
   click('.tip-phases [data-phase="guided"]')
-  const used = new Set()
-  for (let round = 0; round < 6; round += 1) {
+  const pools = [8, 8, 7, 7].map(size => ({ size, seen: new Set(), last: null }))
+  for (let round = 0; round <= 9; round += 1) {
     for (let index = 0; index < 4; index += 1) {
       const equation = get('.tip-equation').innerText
       const [rows, size] = equation.split(' × ').map(Number)
       const total = rows * size
       assert(rows === [5, 10, 10, 5][index], 'Practice should build both tables and transfer both ways')
-      assert(!used.has(equation), 'Practice repeated a fact before the pool cycled')
-      used.add(equation)
+      const pool = pools[index]
+      if (round > 0) {
+        assert(equation !== pool.last, 'Independent practice repeated a fact on consecutive draws')
+        if (round <= pool.size) {
+          assert(!pool.seen.has(equation), 'Practice repeated a fact before the pool cycled')
+          pool.seen.add(equation)
+        } else {
+          assert(pool.seen.has(equation), 'Table practice did not cycle through its pool')
+        }
+        pool.last = equation
+      }
       assert(Boolean(get('.tip-array')) === (round === 0), 'Only guided practice should provide a tray array')
+      assert(!get('.tip-activity').innerText.includes('undefined'), 'Independent tables should omit the empty visual')
       assert(!get('.tip-task').innerText.match(new RegExp(`\\b${total}\\b`)), 'Active practice shows the product')
       check(total + 1)
       assert(!get('[data-correct]') && get('[role="status"]').innerText === 'Have another go.',

@@ -152,6 +152,10 @@ export const PRACTICE_QUESTIONS = {
     share('share-42', 6, 7),
     pack('pack-45', 9, 5),
     array('mosaic-4-8', 4, 8),
+    groups('four-trays-of-nine', 4, 9),
+    share('share-48', 6, 8),
+    pack('pack-40', 8, 5),
+    array('mosaic-7-7', 7, 7),
   ],
   connections: [
     missingFactor('missing-six', 4, 6),
@@ -208,6 +212,9 @@ export const PRACTICE_QUESTIONS = {
         ['Share the total', '48 ÷ 6 = 8, so each of the 6 groups has 8.'],
         ['Check the factor pair', '6 × 8 = 48. The factor paired with the quotient 6 is 8.'],
       ], [6, 8]),
+    splitProduct('split-16-8', 16, 8),
+    missingFactor('missing-13', 9, 13),
+    divideInParts('partition-135', 9, 10, 5),
   ],
   sixth: [
     roundUp('carry-95', 95, 8),
@@ -323,6 +330,21 @@ export const PRACTICE_QUESTIONS = {
       [
         ['Divide in centimetres', '14 metres is 1,400 cm. 1,400 ÷ 3 = 466⅔ cm, which rounds to 467 cm.'],
         ['Divide in metres', '12 metres gives 4 metres each. The last 2 metres gives another ⅔ metre, about 67 cm each.'],
+      ]),
+    roundUp('carry-182', 182, 15),
+    question('cord-pieces', 'Divide by a decimal',
+      'A cord is 8.4 metres long. How many pieces of 0.6 metres can you cut from it?',
+      'Pieces', 14, 'Use tenths of a metre for both lengths, or find how much cord ten pieces use.',
+      [
+        ['Count in tenths', '8.4 metres is 84 tenths. Each piece takes 6 tenths, so 84 ÷ 6 = 14 pieces.'],
+        ['Build on ten pieces', 'Ten pieces use 6 metres. The remaining 2.4 metres make four more pieces, for 14 in all.'],
+      ]),
+    question('share-lantern-beads', 'Multiply then divide',
+      'Eight pouches hold 21 beads each. Seven makers share all the beads equally. How many beads does each maker get?',
+      'Beads per maker', 24, 'Find the total first, or find what one maker gets from a single pouch.',
+      [
+        ['Find then share the total', '8 × 21 = 168 beads. 168 ÷ 7 = 24 per maker.'],
+        ['Share one pouch at a time', '21 ÷ 7 = 3 beads per maker from each pouch. Eight pouches give each maker 8 × 3 = 24.'],
       ]),
   ],
 }
