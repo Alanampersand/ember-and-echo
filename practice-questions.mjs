@@ -12,7 +12,7 @@ function question(id, skill, prompt, unit, answer, hint, methods, array) {
 function groups(id, trays, gems) {
   const total = trays * gems
   return question(id, 'Equal groups',
-    `Cinder puts ${gems} gems on each of ${trays} trays. How many gems are there altogether?`, 'Gems', total,
+    `Ember puts ${gems} gems on each of ${trays} trays. How many gems are there altogether?`, 'Gems', total,
     `Start at zero and count on by ${gems} for each tray.`,
     [
       ['Add equal groups', `${Array(trays).fill(gems).join(' + ')} = ${total}.`],
@@ -35,7 +35,7 @@ function roundUp(id, total, capacity) {
   const full = Math.floor(total / capacity)
   const remainder = total % capacity
   return question(id, 'Interpret a remainder',
-    `Cinder needs to carry ${total} gems. Each box holds up to ${capacity} gems. What is the fewest boxes needed?`,
+    `Ember needs to carry ${total} gems. Each box holds up to ${capacity} gems. What is the fewest boxes needed?`,
     'Boxes', full + 1, 'Think about what needs to happen to the gems left over after filling the boxes.',
     [
       ['Divide and interpret the remainder', `${total} ÷ ${capacity} gives ${full} full boxes with ${remainder} gems left over. Use one more box, making ${full + 1} in all.`],
@@ -132,7 +132,7 @@ export const PRACTICE_QUESTIONS = {
     pack('pack-21', 3, 7),
     array('mosaic-2-9', 2, 9),
     question('double-five', 'Double a group',
-      'Cinder has 5 trays with 3 gems on each. A second stack is just like the first. How many gems are in both stacks together?',
+      'Ember has 5 trays with 3 gems on each. A second stack is just like the first. How many gems are in both stacks together?',
       'Gems', 30, 'Find the gems in one stack, then use the fact that both stacks match.',
       [
         ['Double the gems', '5 × 3 = 15 gems in one stack. Double 15 to get 30.'],
@@ -142,7 +142,7 @@ export const PRACTICE_QUESTIONS = {
     share('share-28', 7, 4),
     array('mosaic-5-7', 5, 7),
     question('one-tray-more', 'Build on a known group',
-      'Five trays of 6 gems hold 30 gems. Cinder adds one more tray of 6. How many gems are there now?',
+      'Five trays of 6 gems hold 30 gems. Ember adds one more tray of 6. How many gems are there now?',
       'Gems', 36, 'The first 30 gems are already counted. How many are new?',
       [
         ['Add one group', '30 + 6 = 36 gems.'],
@@ -212,7 +212,7 @@ export const PRACTICE_QUESTIONS = {
   sixth: [
     roundUp('carry-95', 95, 8),
     question('full-packs', 'Interpret a remainder',
-      'Cinder has 95 gems and sells only full packs of 8. How many packs can be sold?',
+      'Ember has 95 gems and sells only full packs of 8. How many packs can be sold?',
       'Full packs', 11, 'Decide whether the leftover gems make a pack that can be sold.',
       [
         ['Divide and interpret the remainder', '95 ÷ 8 gives 11 full packs with 7 gems left over. Only the 11 full packs can be sold.'],
@@ -283,11 +283,11 @@ export const PRACTICE_QUESTIONS = {
         ['Subtract a quarter each', 'Twelve 1-litre flasks would hold 12 litres. Take off twelve quarters, or 3 litres, to get 9.'],
       ]),
     question('left-after-sharing', 'Subtract then divide',
-      'Cinder keeps 18 of 150 gems and gives the rest equally to 12 makers. How many gems does each maker get?',
+      'Ember keeps 18 of 150 gems and gives the rest equally to 12 makers. How many gems does each maker get?',
       'Gems per maker', 11, 'Work out the number of gems that are actually shared.',
       [
         ['Subtract then share', '150 − 18 = 132 and 132 ÷ 12 = 11.'],
-        ['Build equal shares', 'Start with 10 each. That uses 120 gems. Put aside Cinder’s 18 and share the final 12 as one more each.'],
+        ['Build equal shares', 'Start with 10 each. That uses 120 gems. Put aside Ember’s 18 and share the final 12 as one more each.'],
       ]),
     question('number-of-pieces', 'Divide by a decimal',
       'A ribbon is 9 metres long. How many pieces of 0.75 metres can you cut from it?',

@@ -54,7 +54,7 @@ agent-browser click '[data-back-to-game]'
 agent-browser wait --fn "gameTrack().currentTime > gameTime"
 agent-browser eval "assert(nestTrack().paused && !overlaps.length, 'Returning overlapped the soundtracks'); assert(localStorage.getItem('ember-and-echo:audio:music') === 'on', 'Nest controls changed the saved preference')"
 
-# A fresh preference leaves both tracks silent. Touch and reduced motion preserve an in-progress answer.
+# The nest starts its loop with the default music setting. Touch and reduced motion preserve an in-progress answer.
 agent-browser eval "localStorage.removeItem('ember-and-echo:audio:music')"
 agent-browser set device 'iPhone 12'
 agent-browser set media dark reduced-motion
@@ -63,12 +63,23 @@ track_audio
 agent-browser fill '#practice-answer' '12'
 agent-browser eval "window.beforeBreak = JSON.stringify(localStorage); window.question = document.querySelector('#practice-answer')"
 agent-browser tap '[data-open-nest]'
-agent-browser eval "assert(nestDialog.open && matchMedia('(prefers-reduced-motion: reduce)').matches, 'Touch should open the nest with reduced motion'); assert(!playingTracks.size, 'Music should be off by default'); assert(nestDialog.getAnimations({ subtree: true }).length === 0, 'Nest animates with reduced motion enabled')"
-agent-browser tap '[data-nest-music]'
 agent-browser wait --fn "nestTrack()?.currentTime > 0"
+agent-browser eval "assert(nestDialog.open && matchMedia('(prefers-reduced-motion: reduce)').matches, 'Touch should open the nest with reduced motion'); assert(!gameTrack() && nestTrack().loop, 'Only the nest loop should play by default'); assert(document.querySelector('[data-nest-music]').textContent === 'Pause nest music', 'Nest should offer pause on entry'); assert(nestDialog.getAnimations({ subtree: true }).length === 0, 'Nest animates with reduced motion enabled')"
+agent-browser tap '[data-nest-music]'
+agent-browser eval "assert(nestTrack().paused && !gameTrack(), 'Pausing the nest should leave both tracks silent')"
 agent-browser tap '[data-back-to-game]'
 agent-browser eval "assert(!nestDialog.open && nestTrack().paused && !gameTrack(), 'Returning should restore silence'); assert(document.querySelector('#practice-answer') === question && question.value === '12', 'Break lost the in-progress answer'); assert(JSON.stringify(localStorage) === beforeBreak, 'Break changed saved progress, Gems or preferences')"
 agent-browser tap '[data-open-nest]'
-agent-browser eval "assert(nestTrack().paused, 'One-off playback carried into another break')"
+agent-browser wait --fn "!nestTrack().paused"
+agent-browser eval "assert(!gameTrack() && !overlaps.length, 'Reopening should only start the nest track')"
+
+# Explicitly turning background music off is preserved across a nest visit.
+agent-browser eval "localStorage.setItem('ember-and-echo:audio:music', 'off')"
+agent-browser open "$base_url/tips-and-tricks.html"
+track_audio
+agent-browser tap '[data-open-nest]'
+agent-browser wait --fn "nestTrack()?.currentTime > 0"
+agent-browser tap '[data-back-to-game]'
+agent-browser eval "assert(nestTrack().paused && !gameTrack(), 'Saved off setting should restore silence'); assert(localStorage.getItem('ember-and-echo:audio:music') === 'off', 'Nest visit changed the saved off setting')"
 
 echo 'Nest keyboard, touch, reduced motion, game state and soundtrack checks passed'

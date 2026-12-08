@@ -5,14 +5,14 @@ export const BATCHES = [
     id: 'forge:first-batch',
     trays: 7,
     title: 'Ready the forge',
-    story: 'Fog has swallowed the Lantern Reach. Cinder of the Kilnward Clan brings gems down from Ashstep Ridge to heat the forge. There are 7 trays with 8 gems in each. How many gems are in this batch?',
+    story: 'Fog has swallowed the Lantern Reach. Ember of the Kilnward Clan brings gems down from Ashstep Ridge to heat the forge. There are 7 trays with 8 gems in each. How many gems are in this batch?',
     success: 'The fire catches!',
   },
   {
     id: 'forge:second-batch',
     trays: 9,
     title: 'Keep the fire glowing',
-    story: 'Tern of the Saltglass Clan needs a beacon lens to guide boats through the Mirror Shoals. Tern brings 9 more trays with 8 gems in each to keep the fire hot. How many gems are in this new batch?',
+    story: 'Echo, a young dragon of the Saltglass Clan, needs a beacon lens to guide boats through the Mirror Shoals. Echo brings 9 more trays with 8 gems in each to keep the fire hot. How many gems are in this new batch?',
     success: 'The lens is ready!',
   },
 ]

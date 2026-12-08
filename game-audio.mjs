@@ -71,8 +71,8 @@ const nest = createMoonlitNest({
     nestActive = true
     gameMusic?.pause()
     stopEffect()
-    nestMusicRequested = preferences.music
-    if (nestMusicRequested) playNestMusic()
+    nestMusicRequested = true
+    playNestMusic()
   },
   close() {
     if (!nestActive) return
@@ -124,7 +124,6 @@ function setPreference(setting, enabled) {
   if (!enabled && setting === 'music') {
     gameMusicStarted = false
     gameMusic?.pause()
-    pauseNestMusic()
   }
   if (!enabled && setting === 'effects') stopEffect()
 }
