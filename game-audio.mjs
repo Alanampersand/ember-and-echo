@@ -1,4 +1,5 @@
 import { createDragonRoar } from './dragon-roar.mjs'
+import { createMoonlitNest } from './moonlit-nest.mjs'
 
 const keyPrefix = 'ember-and-echo:audio:'
 const defaults = { music: false, effects: true }
@@ -7,8 +8,12 @@ const controls = new Map()
 const effects = new Map()
 let effectContext
 let activeEffect
-let music
-let musicStarted = false
+let gameMusic
+let gameMusicStarted = false
+let nestActive = false
+let resumeGameMusic = false
+let nestMusic
+let nestMusicRequested = false
 
 function isEnabled(setting, saved) {
   return saved === null ? defaults[setting] : saved === 'on'
@@ -22,14 +27,14 @@ for (const setting of Object.keys(preferences)) {
   }
 }
 
-function playMusic() {
-  if (!preferences.music || document.hidden) return
-  if (!music) {
-    music = new Audio('assets/audio/lantern-reach.mp3')
-    music.loop = true
+function playGameMusic() {
+  if (nestActive || !preferences.music || document.hidden) return
+  if (!gameMusic) {
+    gameMusic = new Audio('assets/audio/lantern-reach.mp3')
+    gameMusic.loop = true
   }
-  if (!music.paused) return
-  music.play().then(() => { musicStarted = true }).catch(() => {
+  if (!gameMusic.paused) return
+  gameMusic.play().then(() => { gameMusicStarted = true }).catch(() => {
     // The browser may require another gesture before allowing playback.
   })
 }
@@ -38,6 +43,52 @@ function stopEffect() {
   activeEffect?.stop()
   activeEffect = undefined
 }
+
+function playNestMusic() {
+  if (document.hidden) return
+  if (!nestMusic) {
+    nestMusic = new Audio('assets/audio/moonlit-nest.mp3')
+    nestMusic.loop = true
+  }
+  nest.setMusicStatus('')
+  nest.setMusicPlaying(true)
+  nestMusic.play().catch(error => {
+    if (!nestActive || !nestMusicRequested || error.name === 'AbortError') return
+    pauseNestMusic()
+    nest.setMusicStatus('Nest music could not play. You can try again.')
+  })
+}
+
+function pauseNestMusic() {
+  nestMusicRequested = false
+  nestMusic?.pause()
+  nest?.setMusicPlaying(false)
+}
+
+const nest = createMoonlitNest({
+  open() {
+    resumeGameMusic = Boolean(gameMusic && !gameMusic.paused)
+    nestActive = true
+    gameMusic?.pause()
+    stopEffect()
+    nestMusicRequested = preferences.music
+    if (nestMusicRequested) playNestMusic()
+  },
+  close() {
+    if (!nestActive) return
+    pauseNestMusic()
+    nestActive = false
+    if (resumeGameMusic) playGameMusic()
+  },
+  toggleMusic() {
+    if (nestMusicRequested) {
+      pauseNestMusic()
+    } else {
+      nestMusicRequested = true
+      playNestMusic()
+    }
+  }
+})
 
 function playEffect(name) {
   const AudioContext = window.AudioContext || window.webkitAudioContext
@@ -71,8 +122,9 @@ function setPreference(setting, enabled) {
     button.querySelector('span').textContent = enabled ? 'On' : 'Off'
   }
   if (!enabled && setting === 'music') {
-    musicStarted = false
-    music?.pause()
+    gameMusicStarted = false
+    gameMusic?.pause()
+    pauseNestMusic()
   }
   if (!enabled && setting === 'effects') stopEffect()
 }
@@ -99,20 +151,23 @@ if (audioSettings) audioSettings.hidden = false
 
 for (const button of document.querySelectorAll('[data-sound]')) {
   button.addEventListener('click', event => {
-    if (!event.isTrusted || !preferences.effects || document.hidden) return
+    if (!event.isTrusted || nestActive || !preferences.effects || document.hidden) return
     playEffect(button.dataset.sound)
   })
 }
 
 document.addEventListener('click', event => {
-  if (event.isTrusted) playMusic()
+  if (event.isTrusted && !event.target.closest?.('[data-open-nest], .moonlit-nest')) playGameMusic()
 })
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    music?.pause()
+    gameMusic?.pause()
+    nestMusic?.pause()
     stopEffect()
-  } else if (musicStarted) {
-    playMusic()
+  } else if (nestActive) {
+    if (nestMusicRequested) playNestMusic()
+  } else if (gameMusicStarted) {
+    playGameMusic()
   }
 })
 window.addEventListener('storage', event => {
