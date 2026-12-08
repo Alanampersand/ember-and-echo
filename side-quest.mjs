@@ -92,7 +92,7 @@ export function setupSideQuest(awardGem) {
   practice.addEventListener('submit', event => {
     event.preventDefault()
     const field = fields[step]
-    if (practice.hidden || !field) return
+    if (!dialog.open || practice.hidden || !field) return
 
     const { id, input, trays, result, clue } = field
     const outcome = checkPracticeAnswer(trays, input.valueAsNumber)

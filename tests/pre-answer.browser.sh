@@ -40,8 +40,10 @@ for (const [trays, total, tens] of [[7, 56, 5], [9, 72, 7]]) {
       assert(gemCount('#gem-grid .gem') === 40, 'Gap visual help should show just the chosen gems')
       submit('#gap-subtotal', 39)
       assert(get('#answer-form').hidden && !get('#gap-subtotal-status').innerText.includes('40'), 'Wrong subtotal gives away progress')
+      assert(document.activeElement === get('#gap-subtotal'), 'A wrong subtotal should focus the same input')
       submit('#gap-subtotal', 40)
       assert(!get('#answer-form').hidden && gemCount('#gem-grid .extra .gem') === total - 40, 'Checked subtotal should show the remaining gems')
+      assert(document.activeElement === get('#answer') && get('#answer').value === '', 'A checked subtotal should focus the blank batch answer')
       get('[data-tray="6"]').click()
       assert(get('#gap-subtotal').value === '' && get('#answer-form').hidden, 'Changing trays should require a new subtotal')
     } else {
@@ -76,9 +78,21 @@ for (const [trays, total, tens] of [[7, 56, 5], [9, 72, 7]]) {
     assert(get('#tray-equation').innerText.endsWith(String(total)), 'Explicit worked equation should include the total')
   }
   get('#close-tray-hint').click()
-  get('#show-worked').click()
+  if (trays === 7) {
+    const score = get('[data-gem-total]').textContent
+    submit('#answer', total - 1)
+    assert(document.activeElement === get('#answer') && get('#answer').getAttribute('aria-invalid') === 'true',
+      'A wrong batch total should leave focus on the answer')
+    assert(get('[data-gem-total]').textContent === score, 'A wrong batch total earned a Gem')
+    submit('#answer', total)
+    assert(document.activeElement === get('#worked-title'), 'A correct batch total should focus the result')
+    assert(parseInt(get('[data-gem-total]').textContent, 10) === parseInt(score, 10) + 1, 'A correct batch total should earn one Gem')
+  } else {
+    get('#show-worked').click()
+  }
   assert(get('#worked-total').innerText.endsWith(String(total)), 'Worked explanation should show the total')
   get('#next-step').click()
+  assert(document.activeElement.id === (trays === 7 ? 'answer' : 'stage-title'), 'Continuing should focus the next answer or the finale')
 }
 
 get('#open-side-quest').click()
@@ -138,7 +152,8 @@ import(numberBonds ? './number-bonds-questions.mjs' : './practice-questions.mjs'
       assert(hintPanel.open && hintPanel.querySelector('p').innerText === hint, `${id}: optional hint is missing`)
       input.value = answer + 1
       input.form.requestSubmit()
-      assert(input.getAttribute('aria-invalid') === 'true' && !review.open, `${id}: wrong attempt exposes solution`)
+      assert(input.getAttribute('aria-invalid') === 'true' && document.activeElement === input && !review.open,
+        `${id}: wrong attempt moved focus or exposed the solution`)
       assert(score() === before, `${id}: wrong attempt changed the Gem score`)
       assert(nextPosition() === initialPosition, `${id}: wrong feedback moves Next question`)
       get('#practice-review summary').click()
@@ -146,21 +161,25 @@ import(numberBonds ? './number-bonds-questions.mjs' : './practice-questions.mjs'
       get('#practice-retry').click()
       assert(!review.open && input.value === '' && document.activeElement === input, `${id}: retry leaves a solution open`)
       input.value = answer
+      input.dispatchEvent(new Event('input'))
+      assert(get('#practice-answer') === input && score() === before, `${id}: typing alone advanced or earned a Gem`)
       input.form.requestSubmit()
-      assert(input.readOnly && input.valueAsNumber === answer && get('#practice-answer-status').innerText === 'Correct!',
-        `${id}: checking should show the correct answer and feedback`)
-      assert(!review.open && review.querySelector('summary').innerText === 'Explore another way',
-        `${id}: worked methods should stay optional after checking`)
-      assert(nextPosition() === initialPosition && !next.disabled && document.activeElement === next,
-        `${id}: Next question should stay in place and receive focus`)
+      const expectedFeedback = id === questions.at(-1).id ? 'Correct!' : 'Previous answer was correct.'
+      assert(get('#practice-answer-status').innerText === expectedFeedback, `${id}: feedback is missing`)
       assert(score() === before + 1, `${id}: first correct answer should earn one Gem`)
       if (id === questions.at(-1).id) {
+        assert(input.readOnly && input.valueAsNumber === answer && document.activeElement === next,
+          `${id}: finishing the level should show the result and focus Next question`)
+        assert(!review.open && review.querySelector('summary').innerText === 'Explore another way',
+          `${id}: worked methods should stay optional after checking`)
         get('#practice-retry').click()
         input.value = answer
         input.form.requestSubmit()
         assert(score() === before + 1, `${id}: retry earned a duplicate Gem`)
       } else {
-        next.click()
+        const nextInput = get('#practice-answer')
+        assert(nextInput !== input && document.activeElement === nextInput && !nextInput.readOnly && nextInput.value === '',
+          `${id}: checking should advance to a blank answer and focus it`)
       }
       checked += 1
     }
@@ -276,7 +295,6 @@ JS
   const assert = (condition, message) => { if (!condition) throw new Error(message) }
   const click = selector => get(selector).click()
   const stage = phase => click(`.tip-phases [data-phase="${phase}"]`)
-  const next = () => click('[data-action="next"]')
   const refresh = () => click('.tip-task [data-phase="independent"]')
   const form = () => get('.tip-answer')
   const submit = value => {
@@ -300,12 +318,15 @@ JS
       submit(value)
       assert(form().elements.answer === input && input.getAttribute('aria-invalid') === 'true',
         'Incorrect attempt advanced or was not marked invalid')
-      assert(get('[role="status"]').textContent === (value === -1 ? 'Enter a whole number.' : 'Have another go.'),
+      assert(document.activeElement === input, 'Incorrect attempt should refocus the answer')
+      assert(form().querySelector('[role="status"]').textContent === (value === -1 ? 'Enter a whole number.' : 'Have another go.'),
         'Incorrect feedback is missing or gives away the answer')
       unanswered(solution)
       for (const equation of later) assert(!copy().includes(equation), `Shows ${equation} too soon`)
     }
     submit(answer)
+    assert(document.activeElement === (form()?.elements.answer ?? get('[data-correct]') ?? get('h3')),
+      'Correct answer should focus the next input or result')
   }
 
   function checkReveal(solution) {
@@ -372,7 +393,8 @@ JS
     solve(subtract, left, solution, [`${subtract} ${left}`, combine])
     assert(copy().includes(`${subtract} ${left}`), 'Checked remainder is missing')
     solve(combine, total, solution)
-    assert(get('[data-correct]')?.innerText === `Correct! ${solution}`, 'Correct jump should show the completed equation')
+    const result = get(mode === 'worked' ? '[data-correct]' : '.tip-fact[role="status"]')
+    assert(result?.innerText === `Correct! ${solution}`, 'Correct jump should show the completed equation')
   }
 
   function checkArray(rows, size) {
@@ -416,7 +438,6 @@ JS
         click('.tip-task [data-phase="guided"]')
         assert(get('.tip-equation').innerText === `${start} + ${add}`, 'Returning to Guided restarted the question')
       })
-      next()
     }
     refresh()
     const jumps = pools([16, 15, 15])
@@ -428,7 +449,6 @@ JS
         assert(start + add > Math.ceil(start / 10) * 10, 'Independent jump should cross the next ten')
         assert(!copy().includes('undefined'), 'Independent jump rendered a missing visual')
         solveJump(start, add, 'independent')
-        next()
       }
       refresh()
     }
@@ -469,8 +489,7 @@ JS
         }
         assert(!copy().match(new RegExp(`\\b${total}\\b`)), 'Active practice shows the product')
         solve('How many gems is that?', total, solution)
-        assert(get('[data-correct]')?.innerText === `Correct! ${solution}`, 'Correct response should show the earned product')
-        next()
+        assert(get('.tip-fact[role="status"]')?.innerText === `Correct! ${solution}`, 'Correct response should show the earned product')
       }
       refresh()
     }

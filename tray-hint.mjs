@@ -179,6 +179,7 @@ export function mountTrayHint(stage, target, worked, restoreGrid) {
   })
   form.addEventListener('submit', event => {
     event.preventDefault()
+    if (start === null || form.hidden) return
     const result = checkAnswer(moved.size, input.valueAsNumber)
     if (result === 'correct') {
       checked = true

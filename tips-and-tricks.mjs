@@ -183,24 +183,27 @@ const lessons = {
 
 function renderPractice(id, { phase, problems, index, step }) {
   const problem = problems[index]
+  const previous = problems[index - 1]
+  const result = previous ? `<p class="tip-fact" role="status">Correct! ${previous.solution}</p>` : ''
   if (!problem) {
     const guided = phase === 'guided'
     return layout('', `
       <h3 tabindex="-1">${guided ? 'Guided attempt complete' : 'Practice complete'}</h3>
       <p>You solved all ${problems.length} questions.</p>
+      ${result}
       <div class="actions">
         <button class="primary" type="button" data-phase="independent">${guided ? 'Start independent practice' : 'Try fresh questions'}</button>
       </div>`)
   }
 
-  const { question, given, hint, steps, visual } = problem
-  const next = `<button class="primary" type="button" data-action="next">${index + 1 === problems.length ? 'Finish practice' : 'Next question'}</button>`
+  const { question, given, hint, visual } = problem
   return layout(visual?.(step), `
+    ${result}
     <p class="tip-position">Question ${index + 1} of ${problems.length}</p>
     <h3 tabindex="-1" id="${id}-question" class="tip-equation">${question}</h3>
     ${given ? `<p id="${id}-given">${given}</p>` : ''}
-    ${hint && step < steps.length ? `<p id="${id}-hint">${hint}</p>` : ''}
-    ${renderAnswer(id, problem, step, next)}`)
+    ${hint ? `<p id="${id}-hint">${hint}</p>` : ''}
+    ${renderAnswer(id, problem, step)}`)
 }
 
 function renderAnswer(id, { given, hint, steps, solution }, step, next = '') {
@@ -277,10 +280,6 @@ function mountLesson(module) {
         worked.rows = worked.rows === 5 ? 10 : 5
         worked.step = 0
         break
-      case 'next':
-        state.index += 1
-        state.step = 0
-        break
       default: return
     }
     render(focus)
@@ -289,7 +288,7 @@ function mountLesson(module) {
   screen.addEventListener('input', event => {
     if (event.target.name !== 'answer') return
     event.target.removeAttribute('aria-invalid')
-    screen.querySelector('[role="status"]').textContent = ''
+    event.target.form.querySelector('[role="status"]').textContent = ''
   })
 
   screen.addEventListener('submit', event => {
@@ -301,13 +300,21 @@ function mountLesson(module) {
     const problem = progress === worked ? lesson.workedExercise(worked) : state.problems[state.index]
     if (!valid || value !== problem.steps[progress.step].answer) {
       answer.setAttribute('aria-invalid', 'true')
+      answer.form.querySelector('[role="status"]').textContent = valid ? 'Have another go.' : 'Enter a whole number.'
       answer.focus()
-      screen.querySelector('[role="status"]').textContent = valid ? 'Have another go.' : 'Enter a whole number.'
       return
     }
 
     progress.step += 1
-    render(progress.step === problem.steps.length ? '[data-correct]' : 'input')
+    if (progress.step < problem.steps.length) {
+      render('input')
+    } else if (progress === worked) {
+      render('[data-correct]')
+    } else {
+      state.index += 1
+      state.step = 0
+      render(state.problems[state.index] ? 'input' : 'h3')
+    }
   })
 
   render()

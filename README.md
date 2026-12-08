@@ -16,6 +16,8 @@ Run the quest tests with `node --test`.
 
 The quest saves your current puzzle, chosen methods, tray selections and subtotals, revealed hints and completion in this browser profile for this site. Reopen the quest in the same browser to pick up where you left off. Answers typed into the input and retry messages are temporary. If browser storage is unavailable, you can still play through the quest while the page is open.
 
+Press **Enter** in an answer box or use **Check answer** to submit. If an answer needs another try, focus returns to that box. A correct Fill the gap subtotal moves focus to the batch answer. After checking a batch, read the worked result and choose **Try the next batch** to continue.
+
 ## 5 and 10 times tables side quest (v1.0.0)
 
 Open the optional side quest above the first batch to explore five trays, double them to ten, and then see the equations. Try the same idea on a batch with six gems per tray. The side quest starts fresh each time you open it.
@@ -28,7 +30,7 @@ In the main puzzles, open **5 and 10 trays · Visual hint** to count the batch f
 - **Make connections** links multiplication and division through missing factors, partitioning and related facts.
 - **Sixth Class** uses multi-step problems, decimals, unit rates and remainders.
 
-Build the idea has 22 questions. Make connections and Sixth Class have 21 each. **Try again** clears the current answer and result. **Next question** moves on, and the bank starts over after the last question. After a correct answer, **Explore another way** shows two worked methods and, for questions with a gem array, lets you split and turn the array.
+Build the idea has 22 questions. Make connections and Sixth Class have 21 each. A correct submission moves to the next unanswered question in the level and focuses its answer box. **Next question** cycles through all cards, including completed ones. On a completed card, **Explore another way** shows two worked methods and, for questions with a gem array, lets you split and turn the array. **Try again** clears the current answer and result.
 
 The browser saves the selected level, each level’s current question and correct results. Practice has its own save, separate from quest progress and feedback.
 
@@ -54,7 +56,7 @@ Choose **View lesson** above the questions in Number Bonds or Multiplication & D
 
 Choose **Make-ten Door**, the lantern-lit tunnel on the camp map, when your score shows at least **3 Gems**. Entry costs no Gems. With the starter Gem, two correct Number Bonds practice answers are enough to enter. Lessons and practice are open at every balance.
 
-Make ten, use that idea to bridge through ten in a new sum, then find a missing part. Each stage has an optional ten-frame hint and you can try as often as you like at your own pace. The trail opens to **Lantern Lookout**, where Ember and Echo are still building. Your stage and the open trail are saved in this browser and cleared by **Restart game**. Once opened, the trail stays accessible at any Gem balance.
+Make ten, use that idea to bridge through ten in a new sum, then find a missing part. A correct submission opens the next challenge and focuses its answer box. Each stage has an optional ten-frame hint and you can try as often as you like at your own pace. The trail opens to **Lantern Lookout**, where Ember and Echo are still building. Your stage and the open trail are saved in this browser and cleared by **Restart game**. Once opened, the trail stays accessible at any Gem balance.
 
 The door's `data-entry-gems` setting checks the current balance shown on the score panel. If your balance falls below the entry threshold before you finish, your saved stage is available again when you meet it.
 
@@ -82,7 +84,7 @@ Feedback stays in this browser profile for this site unless an adult copies and 
 
 Open **Tips & Tricks** from Dragon Camp, then choose **Jump to 10** or **Working with 5s and 10s**. In Jump to 10, fill the ten-frame, then check the bridge to ten, the loose Gems left and the final addition in order. In Working with 5s and 10s, change the array and check the product. Each worked example has a separate **See worked solution** control.
 
-Try the guided questions, then practise with fresh questions. If you switch modes, the guided attempt keeps your place while the page is open. The lessons are optional and play separately from the Gem score. The Forge’s tables side quest is linked from the tables lesson and asks for the five-tray total before the ten-tray total.
+Try the guided questions, then practise with fresh questions. Correct submissions take you to the next answer box or to the completion summary. If you switch modes, the guided attempt keeps your place while the page is open. The lessons are optional and play separately from the Gem score. The Forge’s tables side quest is linked from the tables lesson and asks for the five-tray total before the ten-tray total.
 
 ## Moonlit Dragon Nest
 
@@ -96,6 +98,7 @@ Follow the dirt trail past the camp signs to choose an activity. On desktop it w
 
 ### Unreleased
 
+- Press Enter or use the check button to submit an answer. Correct submissions focus the next answer when it’s ready, and incorrect submissions return focus to the question for another try.
 - Follow an uneven dirt trail through Dragon Camp beneath a sandy shoreline.
 - Enter the Make-ten Door with 3 Gems in your balance and solve three challenges with optional ten-frame hints. The door saves your place on the way to Lantern Lookout.
 - Open Settings & Feedback from the game menu to manage audio, Gem milestones, saved feedback and game restart. The Music toggle on each game page shares one saved choice.
