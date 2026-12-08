@@ -142,3 +142,125 @@ import(numberBonds ? './number-bonds-questions.mjs' : './practice-questions.mjs'
 })
 JS
 done
+
+agent-browser open "$base_url/tips-and-tricks.html#jump-to-10"
+agent-browser eval --stdin <<'JS'
+const get = selector => document.querySelector('[data-module]:not([hidden])').querySelector(selector)
+const assert = (condition, message) => { if (!condition) throw new Error(message) }
+const click = selector => get(selector).click()
+const stage = phase => click(`.tip-phases [data-phase="${phase}"]`)
+const check = value => {
+  const input = get('[name="answer"]')
+  assert(input.value === '', 'Answer field was prefilled')
+  input.value = value
+  input.form.requestSubmit()
+}
+const expectUnanswered = answer => {
+  const copy = [...get('.tip-task').children].filter(item => !item.matches('.tip-position'))
+    .map(item => item.innerText).join(' ')
+  assert(!get('[data-correct]') && !copy.match(new RegExp(`\\b${answer}\\b`)),
+    `Active practice exposes ${answer}`)
+}
+const incorrect = answer => {
+  expectUnanswered(answer)
+  check(-1)
+  assert(get('[role="status"]').textContent === 'Enter a whole number.', 'Invalid answer feedback is missing')
+  const input = get('[name="answer"]')
+  input.value = 0
+  input.form.requestSubmit()
+  assert(get('[role="status"]').textContent === 'Have another go.', 'Wrong answer feedback is missing')
+  expectUnanswered(answer)
+  input.value = ''
+}
+const saved = JSON.stringify(localStorage)
+
+assert(get('.tip-frame').querySelectorAll('.gem').length === 9,
+  'Worked jump should start with nine gems in one frame')
+click('[data-action="move"]')
+assert(get('.tip-fact').innerText === '9 + 6 = 10 + 5 = 15', 'Worked jump should move one gem and combine the parts')
+click('[data-action="extend"]')
+click('[data-action="move"]')
+assert(get('.tip-fact').innerText === '18 + 6 = 20 + 4 = 24', 'Worked jump should extend to the next multiple of ten')
+
+stage('guided')
+for (const [gap, remainder, total] of [[2, 4, 14], [3, 5, 35]]) {
+  assert(!get('.tip-fact'), 'Guided jump shows an unchecked subtotal')
+  incorrect(gap)
+  check(gap)
+  assert(get('.tip-frame-cell:not(:has(.gem))') === null, 'Checking the gap should fill the final frame')
+  expectUnanswered(remainder)
+  check(remainder)
+  incorrect(total)
+  check(total)
+  assert(get('[data-correct]').innerText.endsWith(String(total)), 'Correct jump should show the completed equation')
+  click('[data-action="next"]')
+}
+click('[data-phase="independent"]:not(.tip-phases button)')
+const jumps = new Set()
+for (let round = 0; round < 2; round += 1) {
+  for (let index = 0; index < 3; index += 1) {
+    const equation = get('.tip-equation').innerText
+    assert(!jumps.has(equation) && !get('.tip-visual'), 'Independent jumps need fresh, unscaffolded questions')
+    jumps.add(equation)
+    const [start, add] = equation.split(' + ').map(Number)
+    expectUnanswered(start + add)
+    check(start + add)
+    click('[data-action="next"]')
+  }
+  click('[data-phase="independent"]:not(.tip-phases button)')
+}
+assert(JSON.stringify(localStorage) === saved, 'Jump lesson changed stored game data')
+'Jump to 10 worked examples and practice passed'
+JS
+
+agent-browser open "$base_url/tips-and-tricks.html#working-with-5s-and-10s"
+agent-browser eval --stdin <<'JS'
+(() => {
+  const get = selector => document.querySelector('[data-module]:not([hidden])').querySelector(selector)
+  const assert = (condition, message) => { if (!condition) throw new Error(message) }
+  const click = selector => get(selector).click()
+  const check = value => {
+    const input = get('[name="answer"]')
+    assert(input.value === '', 'Answer field was prefilled')
+    input.value = value
+    input.form.requestSubmit()
+  }
+  const saved = JSON.stringify(localStorage)
+  for (let size = 1; size <= 12; size += 1) {
+    assert(get('.tip-fact').innerText === `5 × ${size} = ${5 * size}`, 'Five-times-table fact is wrong')
+    click('[data-action="switch-rows"]')
+    assert(get('.tip-fact').innerText === `10 × ${size} = ${10 * size}`, 'Ten-times-table fact is wrong')
+    assert(get('.tip-array').getAttribute('aria-label') === `10 rows with ${size} gems in each row`,
+      'Doubling must keep the same number of gems in each row')
+    click('[data-action="switch-rows"]')
+    click('[data-action="add"]')
+  }
+  assert(get('[data-action="add"]').getAttribute('aria-disabled') === 'true', 'Worked table should stop at 12')
+  assert(get('a[href="multiplication-division.html#quest"]'), 'The Forge side quest link is missing')
+
+  click('.tip-phases [data-phase="guided"]')
+  const used = new Set()
+  for (let round = 0; round < 6; round += 1) {
+    for (let index = 0; index < 4; index += 1) {
+      const equation = get('.tip-equation').innerText
+      const [rows, size] = equation.split(' × ').map(Number)
+      const total = rows * size
+      assert(rows === [5, 10, 10, 5][index], 'Practice should build both tables and transfer both ways')
+      assert(!used.has(equation), 'Practice repeated a fact before the pool cycled')
+      used.add(equation)
+      assert(Boolean(get('.tip-array')) === (round === 0), 'Only guided practice should provide a tray array')
+      assert(!get('.tip-task').innerText.match(new RegExp(`\\b${total}\\b`)), 'Active practice shows the product')
+      check(total + 1)
+      assert(!get('[data-correct]') && get('[role="status"]').innerText === 'Have another go.',
+        'Incorrect response should leave the product hidden')
+      get('[name="answer"]').value = ''
+      check(total)
+      assert(get('[data-correct]').innerText.endsWith(String(total)), 'Correct response should show the earned product')
+      click('[data-action="next"]')
+    }
+    click('[data-phase="independent"]:not(.tip-phases button)')
+  }
+  assert(JSON.stringify(localStorage) === saved, 'Tables lesson changed stored game data')
+  return 'Working with 5s and 10s worked tables and practice passed'
+})()
+JS

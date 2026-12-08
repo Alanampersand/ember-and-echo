@@ -61,7 +61,15 @@ Earn one Gem the first time you correctly answer each quest, side quest or pract
 
 Feedback stays in this browser profile for this site unless an adult copies and shares it. Feedback records the current ratings and whether help was requested for each preset topic. **Clear saved feedback** removes those choices and clears the summary. Quest progress is stored separately.
 
+## Tips & Tricks
+
+Open **Jump to 10** or **Working with 5s and 10s** on the homepage. Follow an interactive worked example, try a guided question and then practise with fresh questions. The lessons are optional and play separately from the Gem score. The Forge’s tables side quest is linked from the tables lesson.
+
 ## Changelog
+
+### 1.9.0 · Mental maths Tips & Tricks
+
+Move gems to bridge through tens, and build the five and ten times tables by adding, doubling and halving equal groups.
 
 ### 1.8.0 · Guided Gem Forge tray hints
 
