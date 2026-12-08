@@ -116,7 +116,7 @@ helpers
 agent-browser eval "assert(score() === '1 Gem' && !welcome.hidden && welcome.textContent.includes('You start with 1 Gem'), 'The fresh game should show the welcome and one starter Gem')"
 agent-browser click '#game-welcome a[href="#feedback"]'
 agent-browser eval "assert(location.hash === '#feedback', 'The welcome should link to the existing feedback section')"
-agent-browser click '.camp-map a[aria-labelledby="number-bonds-title"]'
+agent-browser click '.camp-bonds a'
 agent-browser wait '#practice-answer'
 agent-browser eval "if (document.querySelector('[data-gem-total]').textContent !== '1 Gem') throw Error('The starter Gem must carry into the chosen activity')"
 agent-browser open "$base_url/"

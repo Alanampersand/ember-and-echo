@@ -52,7 +52,7 @@ Choose **View lesson** above the questions in Number Bonds or Multiplication & D
 
 ## Make-ten Door
 
-Choose **Make-ten Door** on the camp map. Solve the missing-addend puzzle, or open the ten-frame hint and count the empty spaces. The trail opens to **Lantern Lookout**, where Ember and Echo are still building. The unlocked trail is saved in this browser and cleared by **Restart game**. The prototype is playable at any Gem balance.
+Choose **Make-ten Door**, the lantern-lit tunnel on the camp map. Solve the missing-addend puzzle, or open the ten-frame hint and count the empty spaces. The tunnel leads to **Lantern Lookout**, where Ember and Echo are still building. The unlocked trail is saved in this browser and cleared by **Restart game**. The prototype is playable at any Gem balance.
 
 ## Gem milestones
 
@@ -74,12 +74,13 @@ Try the guided questions, then practise with fresh questions. If you switch mode
 
 ## Moonlit Dragon Nest
 
-Select the moon in the camp artwork or at the top of an activity page to open **Moonlit Dragon Nest** and take a quiet break with Ember and Echo. The camp map’s nest stop leads to the moon. The nest loop starts when you open the nest, even if background music is off. Use **Pause nest music** or **Play nest music** during your visit. **Back to game** returns you to the same activity with your work and audio state restored. The nest controls leave your saved audio choices intact.
+Select the moon in the Dragon Camp artwork or at the top of an activity page to discover **Moonlit Dragon Nest** and take a quiet break with Ember and Echo. The nest loop starts when you open the nest, even if background music is off. Use **Pause nest music** or **Play nest music** during your visit. **Back to game** returns you to the same activity with your work and audio state restored. The nest controls leave your saved audio choices intact.
 
 ## Changelog
 
 ### Unreleased
 
+- Follow a winding village trail to illustrated Dragon Camp stops, including the Gem Forge workshop, Number Bonds stone circle, Tips & Tricks stall and lantern-lit Make-ten Door. The moon is the entrance to Moonlit Dragon Nest.
 - Open the Moonlit Dragon Nest from the moon to see Echo tucked under Ember’s wing, with clearer cloud drift and lake ripples, softly twinkling stars, and swaying grass.
 - Ember and Echo look up with wide eyes and give a quiet yelp when the Gem falls from the bowl.
 - Jump to 10 shows two-by-five ten-frames with a separate loose-Gem group and checks each calculation in order. Working with 5s and 10s waits for a checked product after array changes, guided attempts keep their place when switching modes, and the Gem Forge side quest checks the five-tray total before showing the ten-tray question.
