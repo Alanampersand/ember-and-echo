@@ -105,9 +105,9 @@ agent-browser open "$base_url/#camp-map"
 agent-browser tap '.camp-forge a'
 agent-browser wait '#quest-title'
 agent-browser open "$base_url/#camp-map"
-agent-browser tap '.forge-moon'
+agent-browser tap '#camp-moon'
 agent-browser wait 'dialog.moonlit-nest[open]'
 agent-browser tap '[data-back-to-game]'
-agent-browser eval "if (document.activeElement !== document.querySelector('.forge-moon')) throw Error('The nest should return focus to the moon')"
+agent-browser eval "if (document.activeElement.id !== 'camp-moon') throw Error('The nest should return to the moon')"
 
 echo "Camp map, free learning, touch, reduced motion, retry and lookout progress checks passed"

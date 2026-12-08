@@ -3,45 +3,28 @@ const nextDragonKey = 'ember-and-echo:nest:next-dragon'
 
 export const nestArtwork = `
   <div class="nest-scene">
-    <img class="nest-illustration" src="assets/moonlit-nest.webp" loading="lazy" width="1200" height="640"
-      alt="Ember and Echo sleep curled up on a mossy ledge above a moonlit lake.">
-    <svg class="nest-motion" viewBox="0 0 1200 640" aria-hidden="true">
+    <svg class="nest-illustration" viewBox="0 0 1200 640" role="img" aria-labelledby="nest-art-title">
+      <title id="nest-art-title">Echo sleeps tucked under Ember’s wing on a mossy ledge above a moonlit lake.</title>
       <defs>
-        <image id="nest-art" href="assets/moonlit-nest.webp" width="1200" height="640"/>
-        <radialGradient id="nest-motion-edge">
-          <stop offset=".54" stop-color="white"/>
-          <stop offset="1" stop-color="white" stop-opacity="0"/>
-        </radialGradient>
-        <mask id="nest-cloud-mask" maskUnits="userSpaceOnUse" width="1200" height="640">
-          <ellipse cx="274" cy="184" rx="184" ry="42" fill="url(#nest-motion-edge)"/>
-          <ellipse cx="709" cy="224" rx="119" ry="30" fill="url(#nest-motion-edge)"/>
-          <ellipse cx="1062" cy="235" rx="86" ry="34" fill="url(#nest-motion-edge)"/>
-        </mask>
-        <mask id="nest-water-mask" maskUnits="userSpaceOnUse" width="1200" height="640">
-          <ellipse cx="143" cy="406" rx="113" ry="40" fill="url(#nest-motion-edge)"/>
-          <ellipse cx="978" cy="436" rx="169" ry="73" fill="url(#nest-motion-edge)"/>
-        </mask>
-        <mask id="nest-ember-mask" maskUnits="userSpaceOnUse" width="1200" height="640">
-          <ellipse cx="457" cy="344" rx="129" ry="105" fill="url(#nest-motion-edge)"/>
-        </mask>
-        <mask id="nest-echo-mask" maskUnits="userSpaceOnUse" width="1200" height="640">
-          <ellipse cx="666" cy="374" rx="95" ry="76" fill="url(#nest-motion-edge)"/>
-        </mask>
-        <linearGradient id="nest-ember-tail" x2="0" y2="1">
-          <stop stop-color="#965e64"/>
-          <stop offset="1" stop-color="#6e4257"/>
+        <image id="nest-landscape" href="assets/moonlit-nest-background.webp" width="1200" height="640"/>
+        <clipPath id="nest-cloud-sky">
+          <path d="M85 167H825V209H103L85 167Z"/>
+        </clipPath>
+        <linearGradient id="nest-ember" x2="0" y2="1">
+          <stop stop-color="#be7e76"/>
+          <stop offset="1" stop-color="#704256"/>
         </linearGradient>
-        <linearGradient id="nest-echo-tail" x2="0" y2="1">
-          <stop stop-color="#7d9db8"/>
-          <stop offset="1" stop-color="#464a68"/>
+        <linearGradient id="nest-wing" x2=".16" y2="1">
+          <stop stop-color="#b87481"/>
+          <stop offset="1" stop-color="#754f6b"/>
         </linearGradient>
-        <linearGradient id="nest-tail-edge">
-          <stop offset=".77" stop-color="white"/>
-          <stop offset="1" stop-color="white" stop-opacity="0"/>
+        <linearGradient id="nest-echo" x2="0" y2="1">
+          <stop stop-color="#83a8bd"/>
+          <stop offset="1" stop-color="#4c5471"/>
         </linearGradient>
-        <mask id="nest-tail-mask" maskContentUnits="objectBoundingBox">
-          <rect width="1" height="1" fill="url(#nest-tail-edge)"/>
-        </mask>
+        <g id="nest-star">
+          <path d="M0-7Q1-1 7 0Q1 1 0 7Q-1 1-7 0Q-1-1 0-7Z" fill="#f8debc"/>
+        </g>
         <g id="nest-fly" transform="scale(1.3)">
           <ellipse cx="-2" cy="-3" rx="3.5" ry="2.1" transform="rotate(38)" fill="#d9c9a8" stroke="#584758" stroke-width=".6"/>
           <ellipse cx="2" cy="-3" rx="3.5" ry="2.1" transform="rotate(-38)" fill="#eddec0" stroke="#584758" stroke-width=".6"/>
@@ -49,28 +32,73 @@ export const nestArtwork = `
           <circle cy="-2.5" r="1.6" fill="#362d3f"/>
         </g>
       </defs>
-      <g mask="url(#nest-cloud-mask)"><use class="nest-clouds" href="#nest-art"/></g>
-      <g mask="url(#nest-water-mask)"><use class="nest-waves" href="#nest-art"/></g>
-      <g mask="url(#nest-ember-mask)"><use class="nest-ember-breath" href="#nest-art"/></g>
-      <g mask="url(#nest-echo-mask)"><use class="nest-echo-breath" href="#nest-art"/></g>
-      <g class="nest-swat nest-swat-ember">
-        <path class="nest-tail-bed" fill="#594748" d="M277 448 Q302 462 343 458 Q369 457 401 453 L411 470 Q347 483 300 470 Q281 464 277 455Z"/>
-        <g class="nest-tail" mask="url(#nest-tail-mask)">
-          <path fill="url(#nest-ember-tail)" stroke="#583849" stroke-width="3.5" stroke-linejoin="round"
-            d="M407 454 Q331 466 276 447 Q292 468 335 474 Q369 478 407 469Z"/>
-          <path d="M289 455 Q332 471 400 458" fill="none" stroke="#cb8890" stroke-width="2" stroke-linecap="round"/>
+
+      <use href="#nest-landscape"/>
+      <g clip-path="url(#nest-cloud-sky)">
+        <g class="nest-clouds" fill="#625573">
+          <path d="M48 180C126 186 189 176 258 171 334 164 411 170 467 181 368 177 309 180 243 188 162 198 105 206 48 193Z" opacity=".76"/>
+          <path d="M581 188C627 181 678 177 721 179 751 180 779 183 797 186 753 184 725 185 683 189 646 193 611 193 581 188Z" opacity=".43"/>
         </g>
-        <g transform="translate(304 395)"><use class="nest-fly" href="#nest-fly"/></g>
       </g>
-      <g class="nest-swat nest-swat-echo">
-        <path class="nest-tail-bed" fill="#594748" d="M576 466 Q631 462 706 445 L718 465 Q637 485 584 472Z"/>
-        <g class="nest-tail" mask="url(#nest-tail-mask)">
-          <path fill="url(#nest-echo-tail)" stroke="#30364f" stroke-width="3.5" stroke-linejoin="round"
-            d="M710 445 Q666 463 576 467 Q628 485 713 462Z"/>
-          <path d="M596 468 Q655 469 704 452" fill="none" stroke="#95b7d0" stroke-width="2" stroke-linecap="round"/>
+      <g class="nest-ambient" fill="none" stroke="#ecd4da" stroke-width="2" stroke-linecap="round">
+        <path class="nest-waves" d="M79 404h61m-33 16h87m676-36h55m-89 14h106m-45 26h128m-84 34h74m-29 35h60"/>
+      </g>
+      <g class="nest-ambient">
+        <g transform="translate(369 79)"><use class="nest-star" href="#nest-star"/></g>
+        <g transform="translate(696 112) scale(.73)"><use class="nest-star" href="#nest-star"/></g>
+        <g transform="translate(1055 50) scale(.86)"><use class="nest-star" href="#nest-star"/></g>
+      </g>
+
+      <path fill="#51434a" d="M263 454C281 420 682 414 747 453 781 479 603 484 513 484S233 480 263 454Z"/>
+      <g stroke="#54394b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#9d6269" d="M322 366 339 343 338 309 369 321 373 282 399 299 418 261 438 286 467 268 471 289 510 286 486 332Z"/>
+        <path fill="url(#nest-ember)" d="M269 421C270 389 292 365 321 357 343 349 355 307 411 293 474 277 523 299 550 327 576 354 590 386 570 422 548 457 466 463 381 463 321 463 270 453 269 421Z"/>
+        <path fill="#bf8277" d="M442 442C444 420 470 410 485 418 494 422 499 432 497 439 481 444 452 450 442 442Z"/>
+        <g class="nest-ember-tail">
+          <path fill="url(#nest-ember)" d="M516 434C469 444 360 476 270 443 285 479 385 488 472 465 495 459 510 449 516 434Z"/>
+          <path fill="none" stroke="#d09190" stroke-width="2.5" d="M287 456C331 473 424 463 478 445"/>
         </g>
-        <g transform="translate(598 407)"><use class="nest-fly" href="#nest-fly"/></g>
+        <path fill="#efb986" d="M294 390Q285 363 313 335Q313 359 329 375ZM373 381Q355 377 355 350Q356 337 365 326Q376 350 373 381Z"/>
+        <path fill="url(#nest-ember)" d="M271 426Q270 415 290 409Q275 399 297 381C317 363 351 367 373 387 391 403 398 428 380 446 361 464 299 464 279 447Q269 439 271 426Z"/>
+        <path fill="#db9688" stroke="none" d="M273 431Q292 428 317 441Q327 447 323 452Q290 453 279 444Z"/>
+        <path fill="none" stroke-width="3" d="M283 430l3 1m-7 11q8 4 20 3m13-34q12 14 25 0"/>
+        <path fill="none" stroke="#d99d8f" stroke-width="2" d="M300 390q15-13 34-12m7 0 7 2"/>
       </g>
+
+      <g stroke="#34384f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <g class="nest-echo-breath">
+          <path fill="#68829e" d="M519 401 510 366 530 372 528 343 550 357 581 329 597 345 619 337 621 358Z"/>
+          <path fill="url(#nest-echo)" d="M503 432C517 404 528 369 567 350 611 327 657 340 682 374 697 396 707 432 675 450 631 475 527 470 503 432Z"/>
+          <path fill="#637893" d="M548 407Q563 369 597 354Q639 335 668 362Q636 359 626 393Q606 379 597 410Q579 401 566 419Z"/>
+          <path fill="none" stroke="#95aec5" stroke-width="2" d="M561 405Q597 362 653 359Q618 369 601 392"/>
+        </g>
+        <g class="nest-echo-tail">
+          <path fill="url(#nest-echo)" d="M679 422Q671 407 688 399C725 386 745 411 732 435 711 475 610 488 549 467 609 467 677 452 696 432Q704 421 679 422Z"/>
+          <path fill="none" stroke="#94b8ce" stroke-width="2.5" d="M576 470C624 474 705 451 710 425"/>
+        </g>
+        <path fill="#a7b6cf" d="M479 414Q469 403 470 383Q488 384 498 405ZM497 408Q499 393 511 381Q524 392 527 411Z"/>
+        <path fill="url(#nest-echo)" d="M457 429Q462 422 476 422C490 402 518 398 535 412 555 427 555 449 537 457 519 465 470 459 460 447Q453 439 457 429Z"/>
+        <path fill="#9abacc" stroke="none" d="M458 437Q474 434 485 444L483 455Q465 451 461 446Z"/>
+        <path fill="none" stroke-width="3" d="M467 434l3 1m-10 10q7 5 18 5m14-18q9 10 20 2"/>
+        <path fill="none" stroke="#adc5d3" stroke-width="2" d="M482 419q13-11 27-10"/>
+      </g>
+
+      <g class="nest-ember-breath" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="url(#nest-wing)" stroke="#54394b" stroke-width="4"
+          d="M373 373C372 332 414 298 469 293 521 288 549 319 593 330 620 337 644 337 667 329
+             C653 344 645 366 646 382 625 370 601 380 595 402 575 389 555 396 547 414
+             525 396 507 391 488 399 475 377 456 369 438 384 423 369 406 370 398 387Q386 377 373 373Z"/>
+        <path fill="none" stroke="#db9a9e" stroke-width="2.6" opacity=".65"
+          d="M391 360C439 301 487 296 536 325 580 350 619 352 650 338
+             M438 374Q469 329 519 318M487 388Q509 351 546 333M546 403Q558 369 584 348M596 391Q606 363 630 346"/>
+      </g>
+
+      <g fill="none" stroke="#adaf94" stroke-width="2.5" stroke-linecap="round">
+        <path class="nest-grass" d="M96 513l-4-16m33 15-8-12m16 6q11-16 20-38m-11 22-8-14m10 12 21-14"/>
+        <path class="nest-grass nest-grass-small" d="M171 495l11-19m-5 9 16-5"/>
+      </g>
+      <g class="nest-swat nest-swat-ember" transform="translate(303 409)"><use class="nest-fly" href="#nest-fly"/></g>
+      <g class="nest-swat nest-swat-echo" transform="translate(701 378)"><use class="nest-fly" href="#nest-fly"/></g>
     </svg>
   </div>
 `

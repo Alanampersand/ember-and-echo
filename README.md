@@ -35,11 +35,12 @@ The browser saves the selected level, each level’s current question and correc
 ## Review questions before adding them
 
 1. Write down what the learner must work out. Include the final answer and any subtotals the exercise asks them to find. Mark the facts supplied by the prompt and check whether they accidentally give away the answer, including through an equivalent fact or a result that can simply be copied.
-2. Keep visual structure such as trays, rows, number lines and given operands. Show a learner-entered subtotal after it has been checked. Keep computed results and fully labeled solution diagrams behind an explicit worked explanation. Use different numbers in stand-alone lessons when their examples would solve a practice item.
-3. Check the first view, selections and intermediate steps, optional hints, accessible names and status messages, wrong attempts, retries and resumed work. A hint can suggest a strategy or show what to count while leaving the learner to perform the calculation.
-4. Add a larger batch of questions only after each item passes this review and each new shared path has been exercised in the browser. Run `node --test tests/practice.test.mjs` to catch simple numeric leaks in bank copy. Review equivalent facts, written-out numbers and answers that can be read directly from a label or diagram.
+2. Use visuals such as trays, rows and number lines to show what to count. Moving or regrouping objects must leave the target arithmetic for the learner. Ask learners to enter and check each subtotal before showing the next equation, and show the final result after a correct solve. Put any worked solution behind a separate, explicit reveal. Use different numbers in stand-alone lessons when their examples would solve a practice item.
+3. Start from the game homepage and review the rendered desktop and mobile layouts. Verify the visual groups, empty answer fields, and the text visible before answering and after each action. Check optional hints, accessible names and status messages, wrong attempts, retries and resumed work.
+4. Expand a question set after its shared paths pass the layout and pre-answer review. Run `node --test tests/practice.test.mjs` to catch simple numeric leaks in bank copy. Review equivalent facts, written-out numbers and answers that can be copied from a label or diagram.
+5. Follow the [contributor guidance](AGENTS.md) to check sibling activities when a shared teaching, interaction or visual pattern has a defect.
 
-With the game running locally and `agent-browser` installed, run `bash tests/pre-answer.browser.sh` to exercise the Forge, side quest and both practice banks.
+With the game running locally and `agent-browser` installed, run `bash tests/pre-answer.browser.sh` to exercise the Forge, side quest, practice banks and both Tips & Tricks modules.
 
 ## Number Bonds and topic lessons
 
@@ -67,7 +68,9 @@ Feedback stays in this browser profile for this site unless an adult copies and 
 
 ## Tips & Tricks
 
-Open **Tips & Tricks** from Dragon Camp, then choose **Jump to 10** or **Working with 5s and 10s**. Follow an interactive worked example, try a guided question and then practise with fresh questions. The lessons are optional and play separately from the Gem score. The Forge’s tables side quest is linked from the tables lesson.
+Open **Tips & Tricks** from Dragon Camp, then choose **Jump to 10** or **Working with 5s and 10s**. In Jump to 10, fill the ten-frame, then check the bridge to ten, the loose Gems left and the final addition in order. In Working with 5s and 10s, change the array and check the product. Each worked example has a separate **See worked solution** control.
+
+Try the guided questions, then practise with fresh questions. If you switch modes, the guided attempt keeps your place while the page is open. The lessons are optional and play separately from the Gem score. The Forge’s tables side quest is linked from the tables lesson and asks for the five-tray total before the ten-tray total.
 
 ## Moonlit Dragon Nest
 
@@ -78,6 +81,9 @@ Select the moon in the Dragon Camp artwork or at the top of an activity page to 
 ### Unreleased
 
 - Follow a winding village trail to illustrated Dragon Camp stops, including the Gem Forge workshop, Number Bonds stone circle, Tips & Tricks stall and lantern-lit Make-ten Door. The moon is the entrance to Moonlit Dragon Nest.
+- Open the Moonlit Dragon Nest from the moon to see Echo tucked under Ember’s wing, with clearer cloud drift and lake ripples, softly twinkling stars, and swaying grass.
+- Ember and Echo look up with wide eyes and give a quiet yelp when the Gem falls from the bowl.
+- Jump to 10 shows two-by-five ten-frames with a separate loose-Gem group and checks each calculation in order. Working with 5s and 10s waits for a checked product after array changes, guided attempts keep their place when switching modes, and the Gem Forge side quest checks the five-tray total before showing the ten-tray question.
 - Practise with ten more questions each in Multiplication & Division, Number Bonds, Jump to 10 and Working with 5s and 10s. Tips & Tricks no longer shows stray text above independent questions.
 - Explore Dragon Camp, visit existing lessons and activities, or solve the Make-ten Door to reach Lantern Lookout.
 - Meet Ember and Echo. Echo has a shorter, softer roar. The Moonlit Dragon Nest starts its own music on entry and restores the game’s audio state on exit.
