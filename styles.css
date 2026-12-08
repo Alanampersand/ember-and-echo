@@ -474,7 +474,10 @@ dialog p { margin-block: 10px 15px; color: var(--muted); }
     transform-origin: 569px 468px;
     animation: nest-tail var(--swat-duration) ease-in-out both;
   }
-  .nest-fly { animation: nest-fly var(--swat-duration) ease-in-out both; }
+  .nest-scene[data-swat="ember"] .nest-swat-ember .nest-fly,
+  .nest-scene[data-swat="echo"] .nest-swat-echo .nest-fly {
+    animation: nest-fly var(--swat-duration) ease-in-out both;
+  }
 
   @keyframes nest-clouds {
     from { transform: translateX(-30px); }
