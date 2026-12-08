@@ -5,7 +5,7 @@ import { createGemStore, MILESTONES_KEY, STARTER_GEM_KEY } from '../gems.mjs'
 import { NUMBER_BONDS_KEY } from '../number-bonds-questions.mjs'
 import { PRACTICE_KEY } from '../practice-progress.mjs'
 import { PROGRESS_KEY } from '../progress.mjs'
-import { restartGameProgress } from '../progress-reset.mjs'
+import { MATHS_DOOR_KEY, restartGameProgress } from '../progress-reset.mjs'
 
 test('restarting clears activity saves and earned Gems but keeps milestones and feedback', () => {
   const milestones = [{ threshold: 2, label: 'First spark' }]
@@ -18,6 +18,7 @@ test('restarting clears activity saves and earned Gems but keeps milestones and 
     [PROGRESS_KEY, 'quest'],
     [PRACTICE_KEY, 'multiplication'],
     [NUMBER_BONDS_KEY, 'number bonds'],
+    [MATHS_DOOR_KEY, '1'],
     ...otherData,
   ])
   const storage = {

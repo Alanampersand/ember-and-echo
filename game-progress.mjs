@@ -1,5 +1,5 @@
 import { resetGemScore, withGemRecoveryLock } from './gem-score.mjs?v=starter'
-import { restartGameProgress, setupProgressReset } from './progress-reset.mjs?v=starter'
+import { restartGameProgress, setupProgressReset } from './progress-reset.mjs?v=dragon-camp'
 
 const restart = document.querySelector('#restart-game')
 const status = document.querySelector('#game-progress-status')
