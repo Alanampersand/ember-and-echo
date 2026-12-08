@@ -127,7 +127,7 @@
 }
 
 .game-welcome h2 { font-size: 1.45rem; }
-.home-progress { margin-block: 18px 30px; }
+#gem-score { margin-block: 18px 30px; }
 
 @media (min-width: 901px) {
   .forge-scene { width: 64%; }
@@ -135,7 +135,6 @@
   /* The trail turns at the right edge and leads back across the lower row. */
   .camp-forge { grid-area: 2 / 3; }
   .camp-door { grid-area: 2 / 1; margin-block-start: 24px; }
-  .home-progress { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
 }
 
 @media (max-width: 900px) {
