@@ -1,12 +1,13 @@
 import { BATCHES } from './maths.mjs'
 import { NUMBER_BONDS_KEY, NUMBER_BONDS_QUESTIONS } from './number-bonds-questions.mjs'
+import { FRACTION_ISLAND_KEY, readFractionIslandProgress } from './fraction-island-progress.mjs'
 import { PROGRESS_KEY, readProgress } from './progress.mjs'
 import { PRACTICE_KEY, readPracticeProgress } from './practice-progress.mjs'
 
 export const GEM_PREFIX = 'ember-and-echo:gems:earned:'
 export const STARTER_GEM_KEY = 'ember-and-echo:gems:starter'
 export const GEM_RECOVERY_KEY = 'ember-and-echo:gems:recovery'
-export const GAME_PROGRESS_KEYS = [PROGRESS_KEY, PRACTICE_KEY, NUMBER_BONDS_KEY]
+export const GAME_PROGRESS_KEYS = [PROGRESS_KEY, PRACTICE_KEY, NUMBER_BONDS_KEY, FRACTION_ISLAND_KEY]
 export const TREASURE_GEMS = 4
 export const MILESTONES_KEY = 'ember-and-echo:gems:milestones'
 export const REWARD_LABEL_LIMIT = 60
@@ -155,10 +156,12 @@ export function createGemStore(getStorage) {
       const quest = readProgress(storage.getItem(PROGRESS_KEY))
       const practice = readPracticeProgress(storage.getItem(PRACTICE_KEY))
       const numberBonds = readPracticeProgress(storage.getItem(NUMBER_BONDS_KEY), NUMBER_BONDS_QUESTIONS)
+      const fractionIsland = readFractionIslandProgress(storage.getItem(FRACTION_ISLAND_KEY))
       const ids = [
         ...BATCHES.filter((_, index) => quest.batches[index].outcome === 'correct').map(batch => batch.id),
         ...Object.values(practice.levels).flatMap(level => level.solved.map(id => 'practice:' + id)),
         ...Object.values(numberBonds.levels).flatMap(level => level.solved.map(id => 'number-bonds:' + id)),
+        ...fractionIsland.solved.map(id => 'fraction-island:' + id),
       ]
       for (const id of ids) {
         if (!earned.has(id)) award(id)

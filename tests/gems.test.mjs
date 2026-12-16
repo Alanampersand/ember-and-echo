@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createGemStore, GEM_PREFIX, GEM_RECOVERY_KEY, isMilestone, MILESTONES_KEY, STARTER_GEM_KEY, TREASURE_GEMS } from '../gems.mjs'
 import { NUMBER_BONDS_KEY, NUMBER_BONDS_QUESTIONS } from '../number-bonds-questions.mjs'
+import { FRACTION_ISLAND_KEY } from '../fraction-island-progress.mjs'
+import { FRACTION_QUESTIONS } from '../fraction-island-questions.mjs'
 import { PROGRESS_KEY } from '../progress.mjs'
 import { PRACTICE_KEY } from '../practice-progress.mjs'
 import { PRACTICE_QUESTIONS } from '../practice-questions.mjs'
@@ -53,7 +55,7 @@ test('a fresh game shows the welcome and keeps a single starter Gem through relo
 })
 
 test('existing zero-Gem activity saves stay at zero even after an individual activity reset', () => {
-  for (const key of [PROGRESS_KEY, PRACTICE_KEY, NUMBER_BONDS_KEY]) {
+  for (const key of [PROGRESS_KEY, PRACTICE_KEY, NUMBER_BONDS_KEY, FRACTION_ISLAND_KEY]) {
     const storage = makeStorage([[key, '{}']])
     const store = createGemStore(() => storage)
     assert.equal(store.total, 0)
@@ -66,25 +68,29 @@ test('existing zero-Gem activity saves stay at zero even after an individual act
 test('legacy correct answers are credited once and their saves stay intact', () => {
   const id = PRACTICE_QUESTIONS.idea[0].id
   const bondId = NUMBER_BONDS_QUESTIONS.idea[0].id
+  const fractionId = FRACTION_QUESTIONS[0].id
   const quest = JSON.stringify({ currentStep: 1, batches: [
     { outcome: 'correct', hints: { known: 2 } },
     { outcome: 'worked' },
   ] })
   const practice = JSON.stringify({ levels: { idea: { current: id, solved: [id, id, 'unknown'] } } })
   const bonds = JSON.stringify({ levels: { idea: { current: bondId, solved: [bondId] } } })
-  const storage = makeStorage([[PROGRESS_KEY, quest], [PRACTICE_KEY, practice], [NUMBER_BONDS_KEY, bonds]])
+  const island = JSON.stringify({ currentId: FRACTION_QUESTIONS[1].id, solved: [fractionId, fractionId, 'unknown'] })
+  const storage = makeStorage([[PROGRESS_KEY, quest], [PRACTICE_KEY, practice], [NUMBER_BONDS_KEY, bonds], [FRACTION_ISLAND_KEY, island]])
   const store = createGemStore(() => storage)
-  assert.equal(store.total, 3)
+  assert.equal(store.total, 4)
   assert.equal(storage.getItem(PROGRESS_KEY), quest)
   assert.equal(storage.getItem(PRACTICE_KEY), practice)
   assert.equal(storage.getItem(NUMBER_BONDS_KEY), bonds)
+  assert.equal(storage.getItem(FRACTION_ISLAND_KEY), island)
 
   storage.removeItem(PRACTICE_KEY)
   storage.removeItem(NUMBER_BONDS_KEY)
   const reloaded = createGemStore(() => storage)
+  reloaded.award('fraction-island:' + fractionId)
   reloaded.award('practice:' + id)
   reloaded.award('number-bonds:' + bondId)
-  assert.equal(reloaded.total, 3)
+  assert.equal(reloaded.total, 4)
 })
 
 test('edited milestones reload in threshold order without affecting Gems', () => {

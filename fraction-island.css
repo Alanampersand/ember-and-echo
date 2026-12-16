@@ -1,0 +1,118 @@
+.fraction-main { padding-block-end: 36px; }
+
+.fraction-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 250px);
+  align-items: center;
+  gap: clamp(16px, 4vw, 36px);
+  margin-block: 18px 22px;
+  padding: clamp(16px, 4vw, 28px);
+  border-color: #638c87;
+  background: linear-gradient(115deg, #233a3b, #304b48 70%, #4b5540);
+}
+
+.fraction-hero h2 { margin-block: 3px 10px; font-family: var(--serif); }
+.fraction-hero p { max-width: 62ch; }
+.fraction-hero img { display: block; width: 100%; height: auto; }
+.fraction-promise { margin-block-start: 12px; color: #e8d6aa; }
+
+.fraction-lesson, .fraction-voyage { margin-block: 20px; padding: clamp(16px, 4vw, 28px); }
+.fraction-lesson { border-color: #59796e; }
+.fraction-lesson > h2, .fraction-voyage h2 { font-family: var(--serif); }
+.fraction-lesson > p:not(.kicker) { max-width: 78ch; }
+
+.lesson-examples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-block: 18px;
+}
+
+.lesson-example {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #53665d;
+  border-radius: 12px;
+  background: #1d302e;
+}
+
+.lesson-example h3 { margin-block-end: 8px; font-size: 1.05rem; }
+.lesson-example p { margin-block: 8px; color: var(--muted); }
+.lesson-example .worked-equation { color: #fff0c9; font-weight: 700; }
+
+.area-model {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 3px;
+  width: min(100%, 190px);
+  aspect-ratio: 4 / 3;
+  margin: 12px auto;
+  padding: 3px;
+  border: 1px solid #879787;
+  border-radius: 6px;
+  background: #879787;
+}
+
+.area-model span { border-radius: 2px; background: #283432; }
+.area-model .area-both { background: repeating-linear-gradient(135deg, #d9bb70 0 5px, #72a995 5px 10px); }
+.area-model .area-row { background: #d9bb70; }
+.area-model .area-column { background: #72a995; }
+.area-caption { text-align: center; font-size: .88rem; }
+
+.fraction-rule {
+  padding: 12px 14px;
+  border-inline-start: 4px solid #d9bb70;
+  border-radius: 4px;
+  background: #243632;
+}
+
+.voyage-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px 18px;
+}
+
+.voyage-heading h2 { margin-block-end: 6px; }
+.voyage-heading .kicker { margin-block-end: 4px; }
+.fraction-progress-label { color: var(--muted); font-weight: 700; }
+#fraction-progress { display: block; width: 100%; height: 12px; margin-block: 12px 24px; accent-color: #8bb49c; }
+.question-chapter { margin-block: 0 4px; color: #d9bb70; font-weight: 700; }
+#fraction-question-title { margin-block: 0 10px; font-family: var(--serif); }
+.fraction-prompt { max-width: 76ch; font-size: 1.08rem; }
+.fraction-equation { margin-block: 14px; color: #fff0c9; font-size: clamp(1.35rem, 4vw, 1.75rem); font-weight: 700; letter-spacing: .02em; }
+.fraction-answer-form { margin-block: 18px 10px; }
+.fraction-answer-form label { display: block; margin-block-end: 7px; font-weight: 700; }
+#fraction-unit:not(:empty)::before { content: " ("; font-weight: 400; }
+#fraction-unit:not(:empty)::after { content: ")"; font-weight: 400; }
+.fraction-answer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+#fraction-answer { width: min(100%, 190px); min-height: 46px; }
+#fraction-answer-status { min-height: 1.5em; margin-block: 8px; }
+.fraction-hint { margin-block-start: 16px; padding: 12px 14px; border: 1px solid #53665d; border-radius: 10px; background: #1d302e; }
+.fraction-hint summary { width: fit-content; min-height: 24px; cursor: pointer; font-weight: 700; }
+.fraction-hint p { margin-block: 10px 0; }
+.fraction-solution { margin-block-start: 18px; padding: 14px 16px; border: 1px solid #688c78; border-radius: 12px; background: #263e36; }
+.fraction-solution h3 { margin-block-end: 6px; }
+.fraction-solution p { margin-block: 0; color: #f3e9cd; }
+.fraction-completion { padding-block: 12px; }
+.fraction-completion h3 { margin-block: 4px 8px; font-family: var(--serif); font-size: 1.5rem; }
+.fraction-footer-note { max-width: 75ch; color: var(--muted); font-size: .9rem; }
+
+@media (max-width: 720px) {
+  .fraction-hero { grid-template-columns: minmax(0, 1fr) minmax(95px, 145px); gap: 10px; }
+  .fraction-hero img { grid-column: 2; grid-row: 1; }
+  .fraction-hero > div { grid-column: 1; grid-row: 1; }
+  .lesson-examples { grid-template-columns: minmax(0, 1fr); }
+  .fraction-answer-row { align-items: stretch; }
+}
+
+@media (max-width: 430px) {
+  .fraction-hero { grid-template-columns: minmax(0, 1fr); }
+  .fraction-hero img { grid-column: 1; grid-row: 1; width: min(180px, 65%); margin-inline: auto; }
+  .fraction-hero > div { grid-column: 1; grid-row: 2; }
+  .fraction-hero { text-align: start; }
+  .fraction-answer-row { display: grid; grid-template-columns: minmax(0, 1fr); }
+  #fraction-answer { width: 100%; }
+}
