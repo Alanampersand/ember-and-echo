@@ -1,6 +1,7 @@
 import { awardGem, getGemBalance } from './gem-score.mjs?v=starter'
 import { watchProgressReset } from './progress-reset.mjs?v=starter'
 import { checkFractionResponse, FRACTION_QUESTIONS } from './fraction-island-questions.mjs'
+import { getFractionAreaModel, mountFractionAreaModel } from './fraction-area-model.mjs'
 import { FRACTION_ISLAND_KEY, readFractionIslandProgress } from './fraction-island-progress.mjs'
 
 const questionPanel = document.querySelector('#fraction-question-panel')
@@ -18,6 +19,8 @@ const answer = document.querySelector('#fraction-answer')
 const answerStatus = document.querySelector('#fraction-answer-status')
 const hint = document.querySelector('#fraction-hint')
 const hintText = document.querySelector('#fraction-hint-text')
+const areaHint = document.querySelector('#fraction-area-hint')
+const areaModelGuide = document.querySelector('#fraction-area-model')
 const solution = document.querySelector('#fraction-solution')
 const solutionText = document.querySelector('#fraction-solution-text')
 const storageStatus = document.querySelector('[data-gem-storage-status]')
@@ -74,6 +77,11 @@ function renderQuestion(message = '', moveFocus = false) {
   answerStatus.textContent = message
   hint.open = false
   hintText.textContent = current.hint
+  const areaModel = getFractionAreaModel(current)
+  areaHint.hidden = !areaModel
+  areaHint.open = false
+  if (areaModel) mountFractionAreaModel(areaModelGuide, current, areaModel)
+  else areaModelGuide.replaceChildren()
   updateProgress()
   if (moveFocus) answer.focus()
 }

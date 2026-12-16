@@ -62,13 +62,23 @@
         <article class="lesson-example">
           <h3>Fraction of a fraction</h3>
           <p>Two thirds of three quarters:</p>
-          <div class="area-model" role="img" aria-label="A rectangle split into twelve equal parts. Six overlapping parts show two thirds of three quarters, which is six twelfths, or one half.">
-            <span class="area-both"></span><span class="area-both"></span><span class="area-both"></span><span class="area-row"></span>
-            <span class="area-both"></span><span class="area-both"></span><span class="area-both"></span><span class="area-row"></span>
-            <span class="area-column"></span><span class="area-column"></span><span class="area-column"></span><span></span>
-          </div>
+          <figure class="area-figure">
+            <div class="area-model" role="img" aria-label="A rectangle split into twelve equal parts. Gold patterned rows show two thirds. Teal dotted columns show three quarters. Crosshatching shows six overlapping parts out of twelve." aria-describedby="area-model-legend">
+              <span class="area-both"></span><span class="area-both"></span><span class="area-both"></span><span class="area-row"></span>
+              <span class="area-both"></span><span class="area-both"></span><span class="area-both"></span><span class="area-row"></span>
+              <span class="area-column"></span><span class="area-column"></span><span class="area-column"></span><span></span>
+            </div>
+            <figcaption>
+              <ol id="area-model-legend" class="area-legend">
+                <li><span class="area-key area-key-row" aria-hidden="true"></span><span><strong>Step 1 · Rows:</strong> Gold diagonal lines mark 2 of the 3 rows.</span></li>
+                <li><span class="area-key area-key-column" aria-hidden="true"></span><span><strong>Step 2 · Columns:</strong> Teal dots mark 3 of the 4 columns.</span></li>
+                <li><span class="area-key area-key-overlap" aria-hidden="true"></span><span><strong>Step 3 · Overlap:</strong> Crosshatching marks 6 of the 12 equal parts.</span></li>
+                <li><span class="area-key area-key-simplify" aria-hidden="true">÷</span><span><strong>Step 4 · Simplify:</strong> 6/12 reduces to 1/2.</span></li>
+              </ol>
+              <p class="area-caption">Six of the twelve equal parts overlap.</p>
+            </figcaption>
+          </figure>
           <p class="worked-equation">2/3 × 3/4 = 6/12 = 1/2</p>
-          <p class="area-caption">Six of the twelve equal parts overlap.</p>
         </article>
         <article class="lesson-example">
           <h3>Simplify as you multiply</h3>
@@ -105,6 +115,10 @@
         <details id="fraction-hint" class="fraction-hint">
           <summary>Show a hint</summary>
           <p id="fraction-hint-text"></p>
+        </details>
+        <details id="fraction-area-hint" class="fraction-hint fraction-area-hint" hidden>
+          <summary>Try an area-model hint</summary>
+          <div id="fraction-area-model" class="area-model-guide"></div>
         </details>
       </section>
       <section id="fraction-completion" class="fraction-completion" aria-labelledby="fraction-completion-title" hidden>

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { checkFractionResponse, FRACTION_QUESTIONS, greatestCommonDivisor, parseFractionResponse } from '../fraction-island-questions.mjs'
+import { getFractionAreaModel } from '../fraction-area-model.mjs'
 import { FRACTION_ISLAND_KEY, readFractionIslandProgress } from '../fraction-island-progress.mjs'
 
 function simplify(numerator, denominator) {
@@ -42,6 +43,21 @@ test('fraction answers accept whole numbers and reject invalid or zero-denominat
   for (const value of ['', '3/0', '1/2/3', '-1/2', '3.5', '9007199254740992/3']) {
     assert.equal(checkFractionResponse(value, [1, 2]), 'invalid', value)
   }
+})
+
+test('area-model hints use only manageable proper-fraction grids', () => {
+  assert.deepEqual(getFractionAreaModel(FRACTION_QUESTIONS[6]), {
+    rowNumerator: 2,
+    rowDenominator: 3,
+    columnNumerator: 3,
+    columnDenominator: 5,
+    totalParts: 15,
+    overlapParts: 6,
+  })
+  assert.equal(getFractionAreaModel(FRACTION_QUESTIONS[0]), null, 'whole-number × fraction stays on its existing hint')
+  assert.equal(getFractionAreaModel(FRACTION_QUESTIONS[12]), null, 'large cross-cancellation grids stay on their existing hint')
+  assert.equal(getFractionAreaModel(FRACTION_QUESTIONS[23]), null, 'improper-fraction products stay on their existing hint')
+  assert.equal(getFractionAreaModel(FRACTION_QUESTIONS[5]), null, 'a denominator above the grid limit stays on its existing hint')
 })
 
 test('equivalent answers must be in simplest form before they count as correct', () => {
