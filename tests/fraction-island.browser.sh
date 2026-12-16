@@ -19,11 +19,13 @@ agent-browser wait '#fraction-island-title'
 agent-browser eval --stdin <<'JS'
 const lesson = document.querySelector('#lesson')
 const voyage = document.querySelector('#voyage')
+const formatHelp = document.querySelector('#fraction-format-help')
 if (!(lesson.compareDocumentPosition(voyage) & Node.DOCUMENT_POSITION_FOLLOWING)) {
   throw Error('The lesson should appear before the practice voyage')
 }
 if (document.querySelectorAll('.area-model span').length !== 12
   || document.querySelector('#fraction-question-title').textContent !== 'Question 1 of 24'
+  || !formatHelp.textContent.includes('mixed number (1 2/5)')
   || document.querySelector('#fraction-answer').value
   || !document.querySelector('#fraction-solution').hidden
   || document.querySelector('[data-gem-total]').textContent !== '1 Gem') {
@@ -44,6 +46,7 @@ agent-browser fill '#fraction-answer' '1/0'
 agent-browser press Enter
 agent-browser wait --text 'denominator must be greater than zero'
 agent-browser fill '#fraction-answer' '6/16'
+agent-browser eval "if (document.querySelector('#fraction-answer-status').textContent) throw Error('Editing the answer should clear old validation feedback')"
 agent-browser press Enter
 agent-browser wait --text 'Write it in simplest form.'
 agent-browser eval "if (document.querySelector('[data-gem-total]').textContent !== '1 Gem') throw Error('An unsimplified answer should not earn a Gem')"
@@ -70,7 +73,7 @@ agent-browser wait --text 'Question 3 of 24'
 agent-browser eval "if (document.querySelector('[data-gem-total]').textContent !== '3 Gems') throw Error('The improper fraction answer should be accepted and rewarded')"
 
 agent-browser eval --stdin <<'JS'
-const answers = ['6/5', '5/4', '3/10', '1/8', '2/5', '3/10', '1/4', '3/10', '1/4', '1/6', '1/2', '1/6', '1/4', '1/10', '2/3', '3/4', '3/10', '2/7', '1/2', '1/4', '1/2', '5/6']
+const answers = ['1 1/5', '5/4', '3/10', '1/8', '2/5', '3/10', '1/4', '3/10', '1/4', '1/6', '1/2', '1/6', '1/4', '1/10', '2/3', '3/4', '3/10', '2/7', '1/2', '1/4', '1/2', '5/6']
 const input = document.querySelector('#fraction-answer')
 const form = document.querySelector('#fraction-answer-form')
 for (const answer of answers) {

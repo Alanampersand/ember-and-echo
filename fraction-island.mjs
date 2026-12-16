@@ -92,7 +92,7 @@ form.addEventListener('submit', event => {
 
   const result = checkFractionResponse(answer.value, current.answer)
   if (result === 'invalid') {
-    answerStatus.textContent = 'Enter a fraction like 3/8 or a whole number. The denominator must be greater than zero.'
+    answerStatus.textContent = 'Use a whole number, a fraction like 7/11, or a mixed number like 1 2/5. The denominator must be greater than zero.'
     answer.setAttribute('aria-invalid', 'true')
     answer.focus()
     return
@@ -133,7 +133,10 @@ form.addEventListener('submit', event => {
   }
 })
 
-answer.addEventListener('input', () => answer.removeAttribute('aria-invalid'))
+answer.addEventListener('input', () => {
+  answer.removeAttribute('aria-invalid')
+  answerStatus.textContent = ''
+})
 replay.addEventListener('click', () => {
   progress = readFractionIslandProgress(null)
   saveProgress()
