@@ -34,6 +34,10 @@ Build the idea has 22 questions. Make connections and Sixth Class have 21 each. 
 
 The browser saves the selected level, each level’s current question and correct results. Practice has its own save, separate from quest progress and feedback.
 
+## Fraction Island
+
+Choose **Fraction Island** on the Dragon Camp map to practise multiplying fractions. Answers can be whole numbers, simplified fractions or mixed numbers with a simplified fractional part, such as `1 2/5`.
+
 ## Review questions before adding them
 
 1. Write down what the learner must work out. Include the final answer and any subtotals the exercise asks them to find. Mark the facts supplied by the prompt and check whether they accidentally give away the answer, including through an equivalent fact or a result that can simply be copied.
