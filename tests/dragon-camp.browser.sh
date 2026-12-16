@@ -50,13 +50,19 @@ checkStopSigns()
 const launch = document.querySelector('#fraction-island-launch')
 const beach = document.querySelector('.camp-village')
 const shoreDepth = Number.parseFloat(getComputedStyle(beach).getPropertyValue('--camp-shore-depth'))
-if (!launch || launch.closest('.camp-stops') || !launch.href.endsWith('/fraction-island.html')) {
+if (!launch || launch.closest('.camp-stops') || !launch.href.endsWith('/fraction-island.html')
+  || launch.getAttribute('aria-label') !== 'Sail to Fraction Island'
+  || !launch.querySelector('.camp-beach-sign')
+  || launch.querySelector('img').getAttribute('src') !== 'assets/camp/fraction-boat.svg') {
   throw Error('Fraction Island should launch from the shoreline without changing the learning trail')
 }
 const launchBounds = launch.getBoundingClientRect()
 if (launchBounds.top < beach.getBoundingClientRect().top
   || launchBounds.bottom > beach.getBoundingClientRect().top + shoreDepth + 24) {
   throw Error('Fraction Island should launch from the shoreline without changing the learning trail')
+}
+if (document.querySelectorAll('.camp-shore-approach').length !== 2) {
+  throw Error('The beach boat should connect to both desktop and mobile trails')
 }
 if (document.querySelectorAll('[data-open-nest]').length !== 1 || !document.querySelector('.forge-moon[data-open-nest]')) {
   throw Error('The hero moon should be the only entrance to the nest')
@@ -108,8 +114,12 @@ agent-browser set viewport 320 800
 agent-browser set media dark reduced-motion
 agent-browser eval --stdin <<'JS'
 const mobileStops = [...document.querySelectorAll('.camp-marker')].map(stop => stop.getBoundingClientRect())
+const mobileLaunch = document.querySelector('#fraction-island-launch').getBoundingClientRect()
+const mobileMap = document.querySelector('.camp-village').getBoundingClientRect()
+const mobileShoreDepth = Number.parseFloat(getComputedStyle(document.querySelector('.camp-village')).getPropertyValue('--camp-shore-depth'))
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches
   || document.documentElement.scrollWidth !== innerWidth
+  || mobileLaunch.height < 44 || mobileLaunch.bottom > mobileMap.top + mobileShoreDepth + 24
   || mobileStops[0].x >= mobileStops[1].x
   || mobileStops.some((stop, index) => stop.x !== mobileStops[index % 2].x)
   || mobileStops.some((stop, index) => stop.width < 44 || stop.height < 44 || (index && stop.top < mobileStops[index - 1].bottom))) {
