@@ -14,16 +14,29 @@ for (const key of Object.keys(localStorage)) {
 localStorage.setItem('ember-and-echo:gems:starter', '1')
 JS
 agent-browser open "$base_url/fraction-island.html"
-agent-browser set viewport 1440 900
+agent-browser set viewport 1440 900 2
 agent-browser wait '#fraction-island-title'
+agent-browser scrollintoview '#lesson-title'
+agent-browser screenshot /tmp/fraction-island-lesson-desktop.png
+agent-browser set viewport 390 844
+agent-browser scrollintoview '.dragon-teacher'
+agent-browser screenshot /tmp/fraction-island-lesson-mobile.png
+agent-browser set viewport 1440 900 2
+agent-browser scrollintoview '#fraction-question-title'
 agent-browser eval --stdin <<'JS'
 const lesson = document.querySelector('#lesson')
 const voyage = document.querySelector('#voyage')
 const formatHelp = document.querySelector('#fraction-format-help')
+const staticAreaModels = document.querySelectorAll('.lesson-area-model .area-model')
+const dragonLesson = document.querySelector('.dragon-teacher-note')
 if (!(lesson.compareDocumentPosition(voyage) & Node.DOCUMENT_POSITION_FOLLOWING)) {
   throw Error('The lesson should appear before the practice voyage')
 }
-if (document.querySelectorAll('.area-model span').length !== 12
+if (staticAreaModels.length !== 2
+  || staticAreaModels[0].querySelectorAll('span').length !== 12
+  || staticAreaModels[1].querySelectorAll('span').length !== 6
+  || !dragonLesson.textContent.includes('Ember')
+  || !document.querySelector('#second-area-model-legend').textContent.includes('2 of the 6 equal parts')
   || document.querySelector('#fraction-question-title').textContent !== 'Question 1 of 24'
   || !formatHelp.textContent.includes('mixed number (1 2/5)')
   || document.querySelector('#fraction-answer').value
@@ -34,6 +47,7 @@ if (document.querySelectorAll('.area-model span').length !== 12
   throw Error('The lesson, first unanswered question, and starter Gem should be visible without answer spoilers')
 }
 JS
+agent-browser a11y --selector '#lesson'
 
 agent-browser fill '#fraction-answer' '1/2'
 agent-browser press Enter

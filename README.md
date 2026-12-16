@@ -38,6 +38,8 @@ The browser saves the selected level, each level’s current question and correc
 
 Choose **Fraction Island** on the Dragon Camp map to practise multiplying fractions. Answers can be whole numbers, simplified fractions or mixed numbers with a simplified fractional part, such as `1 2/5`.
 
+Before practice, Ember leads a short visual lesson with two fraction-of-a-fraction area models. They show how the rows and columns mark each factor, how to count the overlap, and how to simplify it.
+
 Suitable fraction × fraction questions offer an optional **Try an area-model hint**. Follow the steps to read the denominator partitions, choose numerator rows and columns, count their overlap, and simplify. The regular question hint remains available.
 
 ## Review questions before adding them
@@ -104,7 +106,7 @@ Follow the dirt trail past the camp signs to choose an activity. On desktop it w
 
 ### Unreleased
 
-- Fraction Island labels the rows, columns, overlap and simplification in its static area model. Suitable fraction × fraction questions also offer an optional step-by-step area-model hint that waits to reveal the overlap until learners are ready to count it.
+- Ember leads Fraction Island learners through two visual area-model examples, with labeled rows, columns, overlap counts, and simplification. Suitable fraction × fraction questions also offer an optional step-by-step area-model hint that waits to reveal the overlap until learners are ready to count it.
 - Players can answer Fraction Island questions with whole numbers, fractions or simplified mixed numbers.
 - Press Enter or use the check button to submit an answer. Correct submissions focus the next answer when it’s ready, and incorrect submissions return focus to the question for another try.
 - Follow an uneven dirt trail through Dragon Camp beneath a sandy shoreline.
