@@ -76,7 +76,7 @@
           <p class="worked-equation">3/10 × 5/9 = 1/2 × 1/3 = 1/6</p>
         </article>
       </div>
-      <p class="fraction-rule"><strong>Remember:</strong> multiply the numerators, multiply the denominators, then simplify. Write answers in simplest form; an improper fraction such as 6/5 is fine.</p>
+      <p class="fraction-rule"><strong>Remember:</strong> multiply the numerators, multiply the denominators, then simplify. Improper fractions and mixed numbers are both fine.</p>
     </section>
 
     <section id="voyage" class="panel fraction-voyage" aria-labelledby="voyage-title" tabindex="-1">
@@ -95,8 +95,9 @@
         <p id="fraction-equation" class="fraction-equation"></p>
         <form id="fraction-answer-form" class="fraction-answer-form" novalidate>
           <label for="fraction-answer">Answer in simplest form<span id="fraction-unit"></span></label>
+          <p id="fraction-format-help" class="fraction-format-help">Enter a whole number, a fraction (7/11), or a mixed number (1 2/5). Simplify any fractional part.</p>
           <div class="fraction-answer-row">
-            <input class="number-input" id="fraction-answer" type="text" inputmode="text" autocomplete="off" aria-describedby="fraction-answer-status" aria-required="true">
+            <input class="number-input" id="fraction-answer" type="text" inputmode="text" autocomplete="off" aria-describedby="fraction-format-help fraction-answer-status" aria-required="true">
             <button class="primary" type="submit">Check answer</button>
           </div>
           <p id="fraction-answer-status" class="status" role="status" aria-live="polite"></p>

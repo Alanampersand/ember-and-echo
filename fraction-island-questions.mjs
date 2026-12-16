@@ -40,7 +40,27 @@ export function greatestCommonDivisor(a, b) {
 
 export function parseFractionResponse(value) {
   if (typeof value !== 'string') return null
-  const match = value.trim().match(/^(\d+)(?:\s*\/\s*(\d+))?$/)
+  const text = value.trim()
+  const mixed = text.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/)
+  if (mixed) {
+    const whole = Number(mixed[1])
+    const partNumerator = Number(mixed[2])
+    const denominator = Number(mixed[3])
+    if (!Number.isSafeInteger(whole) || !Number.isSafeInteger(partNumerator)
+      || !Number.isSafeInteger(denominator) || denominator === 0) return null
+    const numerator = whole * denominator + partNumerator
+    if (!Number.isSafeInteger(numerator)) return null
+    const divisor = greatestCommonDivisor(numerator, denominator)
+    return {
+      numerator,
+      denominator,
+      reducedNumerator: numerator / divisor,
+      reducedDenominator: denominator / divisor,
+      simplified: whole > 0 && partNumerator > 0 && partNumerator < denominator
+        && greatestCommonDivisor(partNumerator, denominator) === 1,
+    }
+  }
+  const match = text.match(/^(\d+)(?:\s*\/\s*(\d+))?$/)
   if (!match) return null
   const numerator = Number(match[1])
   const denominator = match[2] === undefined ? 1 : Number(match[2])

@@ -51,6 +51,16 @@ test('equivalent answers must be in simplest form before they count as correct',
   assert.equal(checkFractionResponse('6/1', [6, 1]), 'simplify')
 })
 
+test('mixed numbers are accepted when their fractional part is simplified', () => {
+  assert.deepEqual(parseFractionResponse('1 1/5'), {
+    numerator: 6, denominator: 5, reducedNumerator: 6, reducedDenominator: 5, simplified: true,
+  })
+  assert.equal(checkFractionResponse('1 1 / 5', [6, 5]), 'correct')
+  assert.equal(checkFractionResponse('1 2/10', [6, 5]), 'simplify')
+  assert.equal(checkFractionResponse('1 5/5', [2, 1]), 'simplify')
+  assert.equal(checkFractionResponse('1 1/0', [6, 5]), 'invalid')
+})
+
 test('saved progress resumes a valid unanswered question and filters unknown or duplicate IDs', () => {
   const firstId = FRACTION_QUESTIONS[0].id
   const secondId = FRACTION_QUESTIONS[1].id
