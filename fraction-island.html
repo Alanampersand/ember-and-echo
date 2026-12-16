@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Set sail for a visual lesson and 24 practice questions on multiplying fractions.">
+  <title>Fraction Island · Ember &amp; Echo</title>
+  <link rel="stylesheet" href="styles.css?v=settings">
+  <link rel="stylesheet" href="fraction-island.css?v=1">
+  <script type="module" src="game-audio.mjs?v=settings"></script>
+  <script type="module" src="gem-score.mjs?v=starter"></script>
+  <script type="module" src="fraction-island.mjs?v=1"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="./"><span class="gem brand-gem" aria-hidden="true"></span> Ember <span>&amp;</span> Echo</a>
+      <div class="masthead-controls">
+        <button class="audio-toggle" type="button" aria-pressed="false" data-audio-setting="music" hidden>Music <span aria-hidden="true"></span></button>
+        <button class="moon-button" type="button" data-open-nest aria-haspopup="dialog" aria-label="Open Moonlit Dragon Nest" title="Moonlit Dragon Nest" hidden><span class="moon-disc" aria-hidden="true"></span></button>
+        <details class="site-menu">
+          <summary>Menu</summary>
+          <a href="settings.html">Settings &amp; Feedback</a>
+        </details>
+      </div>
+    </div>
+    <p class="shell status" data-audio-status role="status"></p>
+  </header>
+  <main id="main" class="shell fraction-main" tabindex="-1">
+    <header class="subject-heading">
+      <a class="back-link" href="./"><span aria-hidden="true">←</span> Game home</a>
+      <h1 id="fraction-island-title">Fraction Island</h1>
+      <nav class="subject-nav" aria-label="Activities">
+        <a class="secondary" href="#lesson">Lesson <span aria-hidden="true">↓</span></a>
+        <a class="secondary" href="#voyage">Practice voyage <span aria-hidden="true">↓</span></a>
+        <a class="secondary" id="gem-score-link" href="./#gem-score" hidden><span class="gem" aria-hidden="true"></span><span data-gem-total aria-live="polite"></span><span class="sr-only"> · View Gem milestones</span></a>
+      </nav>
+      <p class="status" data-gem-storage-status role="status"></p>
+    </header>
+
+    <section class="panel fraction-hero" aria-labelledby="voyage-intro-title">
+      <div>
+        <p class="kicker">An untimed side quest</p>
+        <h2 id="voyage-intro-title">A boat to Fraction Island</h2>
+        <p>Help the islanders repair their lanterns, sails and map. Learn the idea first, then work through 24 questions from warm-up to stretch challenge.</p>
+        <p class="fraction-promise">Take your time. Use paper if it helps. You can try every question again without losing Gems.</p>
+      </div>
+      <img src="assets/camp/fraction-island.svg" alt="A small sailboat travelling across the sea toward a green island" width="260" height="150">
+    </section>
+
+    <section id="lesson" class="panel fraction-lesson" aria-labelledby="lesson-title" tabindex="-1">
+      <p class="kicker">Before we set sail</p>
+      <h2 id="lesson-title">What does multiplying fractions mean?</h2>
+      <p>Multiplying by a fraction means taking that part of an amount. For example, three lots of one eighth make three eighths. When one fraction is taken <em>of</em> another, multiply the fractions.</p>
+      <div class="lesson-examples">
+        <article class="lesson-example">
+          <h3>Whole number × fraction</h3>
+          <p>Three flashes, each lasting one eighth of a minute:</p>
+          <p class="worked-equation">3 × 1/8 = 3/8 minute</p>
+        </article>
+        <article class="lesson-example">
+          <h3>Fraction of a fraction</h3>
+          <p>Two thirds of three quarters:</p>
+          <div class="area-model" role="img" aria-label="A rectangle split into twelve equal parts. Six overlapping parts show two thirds of three quarters, which is six twelfths, or one half.">
+            <span class="area-both"></span><span class="area-both"></span><span class="area-both"></span><span class="area-row"></span>
+            <span class="area-both"></span><span class="area-both"></span><span class="area-both"></span><span class="area-row"></span>
+            <span class="area-column"></span><span class="area-column"></span><span class="area-column"></span><span></span>
+          </div>
+          <p class="worked-equation">2/3 × 3/4 = 6/12 = 1/2</p>
+          <p class="area-caption">Six of the twelve equal parts overlap.</p>
+        </article>
+        <article class="lesson-example">
+          <h3>Simplify as you multiply</h3>
+          <p>Cancel common factors across the fractions before multiplying:</p>
+          <p class="worked-equation">3/10 × 5/9 = 1/2 × 1/3 = 1/6</p>
+        </article>
+      </div>
+      <p class="fraction-rule"><strong>Remember:</strong> multiply the numerators, multiply the denominators, then simplify. Write answers in simplest form; an improper fraction such as 6/5 is fine.</p>
+    </section>
+
+    <section id="voyage" class="panel fraction-voyage" aria-labelledby="voyage-title" tabindex="-1">
+      <header class="voyage-heading">
+        <div>
+          <p class="kicker">No timer · Hints available · One Gem for each first correct answer</p>
+          <h2 id="voyage-title">The island voyage</h2>
+        </div>
+        <p id="fraction-progress-label" class="fraction-progress-label">0 of 24 solved</p>
+      </header>
+      <progress id="fraction-progress" max="24" value="0" aria-labelledby="fraction-progress-label"></progress>
+      <section id="fraction-question-panel" aria-labelledby="fraction-question-title">
+        <p id="fraction-chapter" class="question-chapter"></p>
+        <h3 id="fraction-question-title"></h3>
+        <p id="fraction-prompt" class="fraction-prompt"></p>
+        <p id="fraction-equation" class="fraction-equation"></p>
+        <form id="fraction-answer-form" class="fraction-answer-form" novalidate>
+          <label for="fraction-answer">Answer in simplest form<span id="fraction-unit"></span></label>
+          <div class="fraction-answer-row">
+            <input class="number-input" id="fraction-answer" type="text" inputmode="text" autocomplete="off" aria-describedby="fraction-answer-status" aria-required="true">
+            <button class="primary" type="submit">Check answer</button>
+          </div>
+          <p id="fraction-answer-status" class="status" role="status" aria-live="polite"></p>
+        </form>
+        <details id="fraction-hint" class="fraction-hint">
+          <summary>Show a hint</summary>
+          <p id="fraction-hint-text"></p>
+        </details>
+      </section>
+      <section id="fraction-completion" class="fraction-completion" aria-labelledby="fraction-completion-title" hidden>
+        <p class="kicker">Land ahoy</p>
+        <h3 id="fraction-completion-title" tabindex="-1">You made it to Fraction Island!</h3>
+        <p>You solved all 24 questions. The worked solution for your last answer is below.</p>
+        <button class="secondary" id="fraction-replay" type="button">Replay for practice</button>
+      </section>
+      <section id="fraction-solution" class="fraction-solution" aria-labelledby="fraction-solution-title" hidden>
+        <h3 id="fraction-solution-title">Worked solution</h3>
+        <p id="fraction-solution-text"></p>
+      </section>
+    </section>
+    <p class="fraction-footer-note">Your place and solved questions are saved in this browser. Restart game in Settings clears them with other game progress.</p>
+  </main>
+  <footer class="shell footer"><span aria-hidden="true">✦</span> Ember &amp; Echo</footer>
+</body>
+</html>

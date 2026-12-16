@@ -47,6 +47,17 @@ if (!(hall.x < bonds.x && bonds.x < tips.x && tips.x === forge.x && forge.x > do
   throw Error('The desktop trail should wind across the top row and back along the lower row')
 }
 checkStopSigns()
+const launch = document.querySelector('#fraction-island-launch')
+const beach = document.querySelector('.camp-village')
+const shoreDepth = Number.parseFloat(getComputedStyle(beach).getPropertyValue('--camp-shore-depth'))
+if (!launch || launch.closest('.camp-stops') || !launch.href.endsWith('/fraction-island.html')) {
+  throw Error('Fraction Island should launch from the shoreline without changing the learning trail')
+}
+const launchBounds = launch.getBoundingClientRect()
+if (launchBounds.top < beach.getBoundingClientRect().top
+  || launchBounds.bottom > beach.getBoundingClientRect().top + shoreDepth + 24) {
+  throw Error('Fraction Island should launch from the shoreline without changing the learning trail')
+}
 if (document.querySelectorAll('[data-open-nest]').length !== 1 || !document.querySelector('.forge-moon[data-open-nest]')) {
   throw Error('The hero moon should be the only entrance to the nest')
 }
@@ -54,6 +65,8 @@ if (document.querySelector('[data-gem-total]').textContent !== '3 Gems') throw E
 JS
 
 agent-browser focus '#camp-map'
+agent-browser press Tab
+agent-browser eval "if (document.activeElement.id !== 'fraction-island-launch') throw Error('The beach launch should be first in the camp map tab order')"
 for id in multiplication-division-title camp-bonds-title tips-title forge-title camp-door-title; do
   agent-browser press Tab
   agent-browser eval "if (document.activeElement.getAttribute('aria-labelledby') !== '$id') throw Error('Unexpected keyboard stop')"
@@ -145,6 +158,7 @@ agent-browser wait --text 'Dragons at work'
 agent-browser tap '#maths-door .secondary'
 agent-browser tap '.site-menu summary'
 agent-browser tap '.site-menu a'
+agent-browser scrollintoview '#restart-game'
 agent-browser tap '#restart-game'
 agent-browser tap '[value="reset"]'
 agent-browser wait --text 'Your new game starts with 1 Gem.'
@@ -155,8 +169,15 @@ agent-browser tap '#open-maths-door'
 agent-browser wait --text 'You have 1 of 3 Gems'
 agent-browser tap '#maths-door .secondary'
 
+agent-browser open "$base_url/#camp-map"
+agent-browser tap '#fraction-island-launch'
+agent-browser wait '#fraction-island-title'
+agent-browser eval "if (!location.pathname.endsWith('/fraction-island.html')) throw Error('The beach launch should open Fraction Island')"
+
+agent-browser open "$base_url/"
 agent-browser eval "localStorage.setItem('ember-and-echo:gems:starter', '0')"
 agent-browser reload
+agent-browser scrollintoview '.camp-multiplication a'
 agent-browser tap '.camp-multiplication a'
 agent-browser wait '[data-open-lesson]:not([hidden])'
 agent-browser tap '[data-open-lesson]'
