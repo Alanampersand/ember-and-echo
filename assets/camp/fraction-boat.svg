@@ -1,10 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 58" fill="none">
-  <path d="M7 48c16-4 29-3 43 0 11 2 21 1 31-2" stroke="#76654b" stroke-width="3" stroke-linecap="round" opacity=".75"/>
-  <path d="M42 7v30" stroke="#463b32" stroke-width="3" stroke-linecap="round"/>
-  <path d="m39 12-18 23h19V12Z" fill="#f0d7a2" stroke="#765640" stroke-width="1.8" stroke-linejoin="round"/>
-  <path d="m46 14 18 21H46V14Z" fill="#d8bd8e" stroke="#765640" stroke-width="1.8" stroke-linejoin="round"/>
-  <path d="M10 37h68L67 50H22L10 37Z" fill="#895f43" stroke="#49382f" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M17 40h54M24 45h38" stroke="#c39567" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>
-  <path d="M4 32c5 1 8 1 12 0m52-5c5 1 9 1 14 0" stroke="#d0d8c7" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>
-  <path d="M6 54c9-2 18-2 27 0m21 0c8-2 17-2 27 0" stroke="#b98d62" stroke-width="2.2" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 104" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="plank" x2="0" y2="1">
+      <stop stop-color="#ffdb84"/><stop offset="1" stop-color="#d78240"/>
+    </linearGradient>
+    <g id="post" stroke="#57312b" stroke-width="1.7">
+      <path fill="#934a31" d="M-4 0h8v15q-4 3-8 0Z"/>
+      <path stroke="#efa65b" d="M-1 3v10"/>
+      <ellipse rx="4" ry="2.3" fill="#ffce77"/>
+    </g>
+  </defs>
+  <!-- The jetty's foot meets the dirt trail at x=25. -->
+  <path fill="#67412e" opacity=".35" d="m14 55 31 1 6 43-46 1Z"/>
+  <path fill="#82402c" stroke="#502e29" stroke-width="2" d="M11 51h28l7 44v3H4v-3Z"/>
+  <path fill="url(#plank)" stroke="#623528" stroke-width="2" d="M10 49h30l1 6H9Zm-1 7h32l1 6H8Zm-1 7h34l1 6H7Zm-1 7h36l1 7H6Zm-1 8h38l1 7H5Zm-1 8h40l1 9H4Z"/>
+  <path fill="none" stroke="#a5522a" stroke-width="1.4" d="M17 53h9m-8 6h16m-19 8h8m0 6h10m-19 9h15m-9 9h17"/>
+  <use href="#post" x="10" y="41"/><use href="#post" x="40" y="41"/>
+  <use href="#post" x="6" y="72"/><use href="#post" x="44" y="72"/>
+  <!-- Mooring line, hull reflection and foam stay above the sand. -->
+  <path fill="none" stroke="#4c3232" stroke-width="2" d="M39 46q9 11 19-6"/>
+  <ellipse cx="86" cy="52" rx="34" ry="4.5" fill="#14666d" opacity=".8"/>
+  <g stroke="#52302a" stroke-width="2.4">
+    <path d="M83 5v39"/>
+    <path fill="#ed523c" stroke-width="1.5" d="M84 3q10 4 20 1l-5 4 5 4q-12 3-20 0Z"/>
+    <path fill="#fff6cf" d="M79 9Q60 21 56 35l24 1Q76 21 79 9Z"/>
+    <path fill="#ff7044" d="M87 15q16 6 23 20H87Z"/>
+    <path fill="#ac482b" d="M51 39Q86 44 123 36q-6 10-19 15H63Z"/>
+  </g>
+  <path fill="#ffd580" d="M77 14Q64 24 60 33l8 1q1-11 9-20Z"/>
+  <path fill="#ffbc68" d="M89 19q11 5 16 14h-7Z"/>
+  <path fill="none" stroke="#ffcb6d" stroke-width="2.4" d="M57 42q32 4 60-2"/>
+  <path fill="none" stroke="#dcfff0" stroke-width="2" d="M49 51q8-2 16 0t17 0m14 1q9 2 16-1t13-1M70 58h21m-89 3h9m30-1h10"/>
 </svg>

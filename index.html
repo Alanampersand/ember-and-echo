@@ -23,7 +23,7 @@
     window.addEventListener('hashchange', openOriginalSectionLink)
     openOriginalSectionLink()
   </script>
-  <link rel="stylesheet" href="dragon-camp.css?v=shoreline">
+  <link rel="stylesheet" href="dragon-camp.css?v=camp-visitors">
   <script type="module" src="maths-door.mjs"></script>
 </head>
 <body>
@@ -74,34 +74,44 @@
       </header>
       <div class="camp-village">
         <a class="camp-beach-launch" id="fraction-island-launch" href="fraction-island.html" aria-label="Sail to Fraction Island">
-          <img src="assets/camp/fraction-boat.svg" alt="" width="88" height="58">
+          <img src="assets/camp/fraction-boat.svg" alt="" width="128" height="104">
           <span class="camp-beach-sign">Fraction Island</span>
         </a>
         <div class="camp-trail" aria-hidden="true">
+          <svg class="camp-carrier" viewBox="0 0 144 104" focusable="false">
+            <use href="assets/camp/visitors.svg#carrier"/>
+            <use class="camp-carrier-head" href="assets/camp/visitors.svg#carrier-head"/>
+          </svg>
+          <div class="camp-flight">
+            <svg viewBox="0 0 144 80" focusable="false">
+              <use href="assets/camp/visitors.svg#glider"/>
+              <use class="camp-wing" href="assets/camp/visitors.svg#glider-wing"/>
+            </svg>
+          </div>
           <svg width="0" height="0" focusable="false">
             <defs>
               <pattern id="camp-dirt" width="113" height="79" patternUnits="userSpaceOnUse">
-                <path fill="#a47753" d="M0 0h113v79H0z"/>
-                <path fill="#b98d62" opacity=".35" d="M4 16q19-5 26-1t23 3q-16 6-27 3T4 22ZM53 51q11-2 25-2t27 6q-17 2-27 0t-26 2Z"/>
-                <path fill="#72523e" opacity=".6" d="m12 34 5-1 1 2-4 2Zm21 32 2-1 2 2-4 1Zm37-44 3 1-2 2-3-1Zm21 19 5-2 3 2-5 2Zm10 29 3-1 2 2-4 1Z"/>
-                <path fill="#e1b987" opacity=".65" d="m8 72 4-1 1 2-4 1Zm26-63 4-1 1 2-4 1Zm14 35 4-2 3 1-1 2-5 1Zm27 22 3-1 2 2-2 1Zm27-52 3-1 1 2-4 1Z"/>
+                <path fill="#efb45e" d="M0 0h113v79H0z"/>
+                <path fill="#ffe095" opacity=".35" d="M4 16q19-5 26-1t23 3q-16 6-27 3T4 22ZM53 51q11-2 25-2t27 6q-17 2-27 0t-26 2Z"/>
+                <path fill="#a55b33" opacity=".6" d="m12 34 5-1 1 2-4 2Zm21 32 2-1 2 2-4 1Zm37-44 3 1-2 2-3-1Zm21 19 5-2 3 2-5 2Zm10 29 3-1 2 2-4 1Z"/>
+                <path fill="#fff1b0" opacity=".65" d="m8 72 4-1 1 2-4 1Zm26-63 4-1 1 2-4 1Zm14 35 4-2 3 1-1 2-5 1Zm27 22 3-1 2 2-2 1Zm27-52 3-1 1 2-4 1Z"/>
               </pattern>
               <linearGradient id="camp-spur" x1="1" y1="0" x2=".2" y2="1">
-                <stop offset="0" stop-color="#a47753" stop-opacity="0"/>
-                <stop offset=".22" stop-color="#a47753" stop-opacity=".2"/>
-                <stop offset=".78" stop-color="#a47753"/>
+                <stop offset="0" stop-color="#efb45e" stop-opacity="0"/>
+                <stop offset=".22" stop-color="#efb45e" stop-opacity=".2"/>
+                <stop offset=".78" stop-color="#efb45e"/>
               </linearGradient>
             </defs>
           </svg>
           <svg class="camp-trail-desktop" viewBox="0 0 1040 560" preserveAspectRatio="none" focusable="false">
             <path fill="url(#camp-spur)" d="M951 153c15-19 16-48 30-68 13-20 27-44 52-64-20 29-33 53-40 74-8 23-4 48-22 77Z"/>
-            <path class="camp-shore-approach" fill="none" stroke="url(#camp-dirt)" stroke-width="24" stroke-linecap="round" d="M68-50c2 28-23 67-83 100"/>
+            <path class="camp-shore-approach" fill="none" stroke="url(#camp-dirt)" stroke-width="24" stroke-linecap="round" d="M68-22C66 2 41 28-15 50"/>
             <path fill="url(#camp-dirt)" d="M-15 50
-              C61 56 112 87 183 96c105 13 223 69 337 54s239-71 337-55c99 16 169 79 159 155
-              c-4 48-29 76-57 105-25 27-55 31-103 48-105 38-172-29-284-5-109 21-275 64-394 50
-              -84-10-125 22-193 71v-28c62-39 105-78 201-69 135 12 266-33 379-50 108-22 196 26 288 3
-              43-10 72-19 92-43 26-29 43-46 46-87 6-67-51-105-134-123-108-20-213 45-333 54
-              -112 14-236-37-342-57C111 106 59 77-15 78Z"/>
+              C63 62 101 112 164 118c134 14 234 39 356 28s238-42 337-31c102 11 168 69 159 140
+              -6 49-33 78-61 105-30 29-66 48-113 57-103 19-180-18-272 1-115 24-256 45-392 34
+              -84-7-126 20-193 67v-28c62-39 105-71 201-64 135 10 270-17 379-36 108-19 189 17 275 0
+              44-9 74-23 96-47 31-33 48-50 54-92 8-58-46-98-135-110-106-14-216 20-331 30
+              -113 10-249-14-364-29C90 135 53 88-15 78Z"/>
           </svg>
           <svg class="camp-trail-mobile" viewBox="0 0 500 1000" preserveAspectRatio="none" focusable="false">
             <defs>
@@ -113,7 +123,7 @@
                 <path fill="url(#camp-trail-start)" d="M0-16h500v1032H0z"/>
               </mask>
             </defs>
-            <path class="camp-shore-approach" fill="none" stroke="url(#camp-dirt)" stroke-width="24" stroke-linecap="round" d="M61-46c0 22 0 48 1 76"/>
+            <path class="camp-shore-approach" fill="none" stroke="url(#camp-dirt)" stroke-width="24" stroke-linecap="round" d="M61-22c0 13 0 36 1 52"/>
             <path fill="url(#camp-spur)" d="M89 44c34-16 58-27 96-31 45-4 75-15 113-22-34 17-68 31-108 36-34 4-59 16-84 34Z"/>
             <path fill="url(#camp-dirt)" mask="url(#camp-trail-fade)" d="M61-16
               C63 57 108 64 158 107s178 133 159 185-139 121-159 173c-16 48 20 70 69 108s113 83 92 120

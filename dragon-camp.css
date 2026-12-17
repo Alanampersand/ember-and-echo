@@ -1,4 +1,35 @@
+/* Dragon Camp prototype: keep the shared sprite coordinates and hit areas intact. */
+.hero[aria-labelledby="title"] {
+  border-color: #a56a4d;
+  background: radial-gradient(ellipse at 34% 16%, #743746, transparent 62%), #422337;
+}
+
+.hero .forge-backdrop { filter: brightness(1.17) saturate(1.34); }
+.hero .forge-scene::after {
+  background: linear-gradient(90deg, #582b3d, #582b3ddd 12%, transparent 37%),
+    linear-gradient(165deg, #f56b403d, transparent 62%);
+  mask-image: linear-gradient(90deg, black 0%, transparent 40%);
+}
+.hero .forge-scene { mask-image: linear-gradient(90deg, transparent, black 30%); }
+.hero .forge-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 68% 51%, #ffce8259, transparent 46%);
+}
+.hero :is(.ember-sprite, .echo-sprite) > img {
+  filter: saturate(1.34) brightness(1.12) drop-shadow(0 -1px 1px #ffe897) drop-shadow(0 4px 3px #30172d94);
+}
+.hero-copy h1 { color: #fff1bd; text-shadow: 0 3px #3b192e; }
+.hero-copy > p:not(.kicker) { color: #fff0db; }
 .hero-copy .primary { margin-block-start: 18px; }
+
+@media (max-width: 760px) {
+  .hero .forge-scene { mask-image: linear-gradient(0deg, transparent, black 17%); }
+  .hero .forge-scene::after { background: none; }
+}
 
 .camp-map {
   display: block;
@@ -18,29 +49,67 @@
 .camp-map-heading p { color: var(--muted); }
 
 .camp-village {
-  --camp-shore-depth: 108px;
+  --camp-shore-depth: 148px;
+  --camp-shore-width: max(100%, 740px);
   position: relative;
   isolation: isolate;
   overflow: hidden;
   padding: clamp(20px, 3vw, 40px);
-  padding-block-start: calc(var(--camp-shore-depth) + clamp(20px, 3vw, 40px));
-  border: 1px solid #516157;
+  padding-block-start: calc(var(--camp-shore-depth) + 14px);
+  border: 2px solid #c58b49;
   border-radius: 20px;
   background:
-    url("assets/camp/shoreline.svg") center top / 100% calc(var(--camp-shore-depth) + 24px) no-repeat,
-    url("assets/camp/terrain.svg") center / 100% 100% no-repeat,
-    radial-gradient(ellipse at 52% 70%, #394b42, transparent 74%),
-    #233333;
+    url("assets/camp/shoreline.svg?v=sunset") 65% top / var(--camp-shore-width) calc(var(--camp-shore-depth) + 24px) no-repeat,
+    url("assets/camp/terrain.svg?v=meadow") center top / 520px 460px repeat,
+    radial-gradient(ellipse at 48% 22%, #d2dc67, transparent 68%),
+    linear-gradient(165deg, #97be53 30%, #6fad54 58%, #368960);
+}
+
+.camp-village::before, .camp-village::after {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.camp-village::before {
+  background:
+    url("assets/camp/pond.svg") center bottom 2% / 30% auto no-repeat,
+    url("assets/camp/grove.svg") -3% 63% / 14% auto no-repeat,
+    url("assets/camp/grove.svg") 33% 33% / 9% auto no-repeat,
+    url("assets/camp/grove.svg") 68% 30% / 7% auto no-repeat,
+    url("assets/camp/grove.svg") 104% 100% / 16% auto no-repeat,
+    url("assets/camp/grove.svg") 38% 75% / 10% auto no-repeat,
+    url("assets/camp/grove.svg") 62% 73% / 7% auto no-repeat;
+}
+
+/* Only the reflected light moves, never the trail, labels or targets. */
+.camp-village::after {
+  height: calc(var(--camp-shore-depth) + 24px);
+  background:
+    radial-gradient(ellipse 22px 1.5px at 41% 48%, #fffad2, transparent),
+    radial-gradient(ellipse 31px 2px at 51% 56%, #fffad2, transparent),
+    radial-gradient(ellipse 15px 1.5px at 58% 50%, #fffad2, transparent),
+    radial-gradient(ellipse 12px 1.5px at 76% 52%, #fffad2, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .camp-village::after { animation: camp-glints 6s ease-in-out infinite alternate; }
+  @keyframes camp-glints {
+    from { opacity: .28; transform: translateX(-5px); }
+    to { opacity: .95; transform: translateX(5px); }
+  }
 }
 
 .camp-beach-launch {
   position: absolute;
   z-index: 2;
-  inset-block-start: 28px;
-  inset-inline-start: 3%;
+  /* Centre the jetty over x=68 on the 1040-unit desktop trail. */
+  inset-block-start: 36px;
+  inset-inline-start: calc(100% * 68 / 1040 - 25px);
   display: flex;
-  align-items: center;
-  gap: 4px;
+  align-items: flex-end;
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -50,16 +119,17 @@
   text-decoration: none;
 }
 
-.camp-beach-launch img { display: block; width: 88px; height: auto; filter: drop-shadow(0 2px 2px #19242180); }
+.camp-beach-launch img { display: block; width: 128px; height: auto; filter: drop-shadow(0 2px 1px #19242166); }
 .camp-beach-sign {
   position: relative;
+  margin: 0 0 5px -70px;
   display: grid;
   place-items: center;
   min-height: 28px;
   padding: 4px 7px;
   border: 1px solid #b58d5f;
   border-radius: 3px;
-  background: linear-gradient(#8c6847, #654831);
+  background: linear-gradient(#673822, #442328);
   box-shadow: inset 0 0 0 1px #47372a, 0 2px 0 #382e25;
   color: #fff0c9;
   font: .88rem / 1.1 var(--serif);
@@ -78,7 +148,11 @@
 
 .camp-beach-launch:is(:hover, :focus-visible) img { filter: drop-shadow(0 0 7px #ffe6a5); }
 .camp-beach-launch:is(:hover, :focus-visible) .camp-beach-sign { border-color: #f2d89b; background: #806044; }
-.camp-beach-launch:focus-visible { outline: 3px solid #fff0c9; outline-offset: 3px; }
+.camp-beach-launch:focus-visible, .camp-map .camp-marker:focus-visible {
+  outline: 3px solid #301939;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px #fff7ca;
+}
 
 .camp-trail {
   position: absolute;
@@ -92,6 +166,10 @@
   overflow: visible;
 }
 
+.camp-trail :is(.camp-trail-desktop, .camp-trail-mobile) {
+  filter: drop-shadow(0 2px 0 #ae7138) drop-shadow(0 -1px 0 #ffe799);
+}
+
 .camp-trail-desktop {
   inset-block-start: var(--camp-shore-depth);
   width: 100%;
@@ -99,6 +177,52 @@
 }
 
 .camp-trail-mobile { display: none; }
+
+/* Keep the carrier's feet on the lower bend, even when the signs wrap. */
+.camp-carrier {
+  z-index: 1;
+  width: clamp(88px, 10%, 114px);
+  inset-inline-start: 50%;
+  inset-block-start: calc(var(--camp-shore-depth) + (100% - var(--camp-shore-depth)) * .73);
+  transform: translate(-50%, -91%);
+}
+
+.camp-flight { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .camp-carrier-head {
+    transform-origin: 69% 40%;
+    animation: camp-nod 13s ease-in-out infinite;
+  }
+  @keyframes camp-nod {
+    0%, 44%, 60%, 100% { transform: rotate(0); }
+    52% { transform: rotate(9deg); }
+  }
+
+  /* The flight lane extends one wingspan past the edges of the map. */
+  .camp-flight {
+    --wingspan: clamp(46px, 6vw, 72px);
+    display: block;
+    position: absolute;
+    inset: 0 auto auto 100%;
+    width: calc(100% + var(--wingspan));
+    animation: camp-fly-by 48s -2s linear infinite;
+  }
+  .camp-flight svg { display: block; width: var(--wingspan); }
+  .camp-wing {
+    transform-origin: 40% 61%;
+    animation: camp-wingbeat 2.6s ease-in-out infinite;
+  }
+  @keyframes camp-fly-by {
+    from { transform: translate(0, 2px); }
+    12.5% { transform: translate(-50%, 17px); }
+    25%, 100% { transform: translate(-100%, 0); }
+  }
+  @keyframes camp-wingbeat {
+    0%, 75%, 100% { transform: scaleY(1); }
+    38% { transform: scaleY(.35); }
+  }
+}
 
 .camp-stops {
   display: grid;
@@ -136,6 +260,7 @@
   width: 100%;
   max-width: 260px;
   height: auto;
+  filter: drop-shadow(1px 2px 1px #20463340);
 }
 
 .camp-sign {
@@ -143,16 +268,18 @@
   width: 100%;
   max-width: 260px;
   padding: 10px 32px 10px 12px;
-  border: 1px solid #9c785c;
-  border-radius: 9px;
-  background: linear-gradient(#49342c, #352820);
-  box-shadow: inset 0 0 0 2px #2b211c, 0 3px 0 #182423;
+  border: 2px solid #552e26;
+  border-radius: 12px 7px 11px 8px;
+  background: linear-gradient(170deg, #733d26, #512729 72%);
+  box-shadow: inset 0 0 0 1px #edb969, 0 3px #3a2621, 0 7px 8px #244b3c59;
+  color: #fff6cf;
   overflow-wrap: anywhere;
 }
 
 .camp-marker:is(:hover, :focus-visible) .camp-sign {
-  border-color: var(--camp-accent);
-  background: #513a2d;
+  border-color: #3d1f23;
+  background: #49202b;
+  box-shadow: inset 0 0 0 2px var(--camp-accent), 0 3px #3a2621, 0 0 14px #fff9af;
 }
 
 .camp-map .camp-marker h3, .camp-marker-title {
@@ -163,7 +290,7 @@
 .camp-map .camp-marker p, .camp-marker-description {
   display: block;
   margin-block-start: 4px;
-  color: var(--muted);
+  color: #ffe2bd;
   font-size: .87rem;
   line-height: 1.3;
 }
@@ -180,7 +307,7 @@
 
 @media (min-width: 901px) {
   .forge-scene { width: 64%; }
-  .camp-bonds { margin-block-start: 40px; }
+  .camp-bonds { margin-block-start: 24px; }
   /* The trail turns at the right edge and leads back across the lower row. */
   .camp-forge { grid-area: 2 / 3; }
   .camp-door { grid-area: 2 / 1; margin-block-start: 24px; }
@@ -190,27 +317,49 @@
   .camp-village {
     --camp-inset: 12px;
     --camp-route-width: 520px;
-    --camp-shore-depth: 88px;
+    --camp-route-size: min(var(--camp-route-width), 100% - 2 * var(--camp-inset));
+    --camp-shore-depth: 136px;
     padding: var(--camp-inset);
     padding-block-start: calc(var(--camp-shore-depth) + var(--camp-inset));
-    background:
-      url("assets/camp/shoreline.svg") center top / max(100%, 740px) calc(var(--camp-shore-depth) + 24px) no-repeat,
-      radial-gradient(ellipse at center, #3b4b41, #233333 75%);
+  }
+
+  /* Use the open side of each bend rather than stretching the desktop trees. */
+  .camp-village::before { background: none; }
+  .camp-stop { position: relative; }
+  .camp-stop::before {
+    position: absolute;
+    z-index: -2;
+    inset: 15% auto auto 103%;
+    width: 46%;
+    aspect-ratio: 1;
+    background: url("assets/camp/grove.svg") center / contain no-repeat;
+    pointer-events: none;
+    content: "";
+  }
+  .camp-stop:nth-child(even)::before { inset-inline: auto 103%; transform: scaleX(-1); }
+  .camp-bonds::before, .camp-door::before { background-image: url("assets/camp/pond.svg"); }
+  .camp-forge::before { content: none; }
+  .camp-carrier {
+    width: min(112px, var(--camp-route-size) * .29);
+    inset-inline-start: calc(50% - var(--camp-route-size) * .34);
+    inset-block-start: calc(var(--camp-shore-depth) + (100% - var(--camp-shore-depth)) * .71);
   }
 
   .camp-beach-launch {
-    inset-block-start: 32px;
+    /* The mobile path starts at x=61 within the centred 500-unit route. */
+    inset-block-start: 37px;
+    inset-inline-start: calc(50% - var(--camp-route-size) * 189 / 500 - 21px);
   }
 
-  .camp-beach-launch img { width: 68px; }
-  .camp-beach-sign { min-height: 26px; padding: 4px 6px; font-size: .8rem; }
+  .camp-beach-launch img { width: 108px; }
+  .camp-beach-sign { margin-inline-start: -59px; min-height: 26px; padding: 4px 6px; font-size: .8rem; }
 
   .camp-trail-desktop { display: none; }
   .camp-trail-mobile {
     display: block;
     inset-inline: 0;
     inset-block-start: calc(var(--camp-shore-depth) + var(--camp-inset));
-    width: min(var(--camp-route-width), 100% - 2 * var(--camp-inset));
+    width: var(--camp-route-size);
     height: calc(100% - var(--camp-shore-depth) - 2 * var(--camp-inset));
     margin-inline: auto;
   }

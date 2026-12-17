@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 133">
+  <defs>
+    <linearGradient id="pool" x2=".2" y2="1"><stop stop-color="#207a81"/><stop offset=".65" stop-color="#42bfb1"/><stop offset="1" stop-color="#92dfb6"/></linearGradient>
+    <path id="bank" d="M17 72q-5-26 52-28c59 0 57-30 128-26 41 1 52 17 94 22 55 5 65 39 23 51-38 12-76 2-113 14s-93 19-114 0C70 92 23 100 17 72Z"/>
+    <g id="reeds">
+      <path fill="#31764a" d="M0 0l-7-28 9 19 2-26 3 27 10-13L10 0Z"/>
+      <path stroke="#714332" stroke-width="3" stroke-linecap="round" d="M-5-21l-2-8m11 4v-9"/>
+    </g>
+  </defs>
+  <use href="#bank" fill="#dada69" y="6"/><use href="#bank" fill="url(#pool)" stroke="#437846" stroke-width="4"/>
+  <path fill="none" stroke="#d2f9cc" stroke-width="2" stroke-linecap="round" d="M33 79q11 7 40 8m26 14q27 21 89-1m51-11 37-2M88 61h52m17-23h44m-65 44h47m10-26h15m82 13h27"/>
+  <path fill="#1c725e" d="M62 73a16 6 0 1 1 1 1l13-1Zm33 6a9 4 0 1 1 1 1l8-1Zm152-22a14 5 0 1 1 1 1l12-1Z"/>
+  <path fill="#ffbbb3" d="M78 73q-9-2-8-7l6 2 2-6 3 6 6-3q1 6-9 8Z"/>
+  <use href="#reeds" x="44" y="59"/><use href="#reeds" x="302" y="98"/><use href="#reeds" transform="translate(317 95) scale(.7)"/>
+  <g stroke="#573b34" stroke-width="2" stroke-linejoin="round">
+    <path fill="#8e5537" d="m226 115-10-34 29-2 30 34Z"/>
+    <path fill="#edab54" d="m211 79 38-3 5 8-39 4Zm5 11 40-4 6 7-42 6Zm5 11 43-6 6 7-44 8Zm5 11 46-8 7 9-50 7Z"/>
+    <path fill="#ae6840" d="M211 71h6v21h-6Zm35-2h6v19h-6Z"/>
+  </g>
+</svg>
