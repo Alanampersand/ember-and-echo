@@ -32,11 +32,27 @@ const dragonLesson = document.querySelector('.dragon-teacher-note')
 if (!(lesson.compareDocumentPosition(voyage) & Node.DOCUMENT_POSITION_FOLLOWING)) {
   throw Error('The lesson should appear before the practice voyage')
 }
-if (staticAreaModels.length !== 2
-  || staticAreaModels[0].querySelectorAll('span').length !== 12
-  || staticAreaModels[1].querySelectorAll('span').length !== 6
+const firstFinalCells = Array.from(staticAreaModels[1]?.children || []).map(cell => cell.className).join('|')
+const secondFinalCells = Array.from(staticAreaModels[3]?.children || []).map(cell => cell.className).join('|')
+if (staticAreaModels.length !== 4
+  || staticAreaModels[0].querySelectorAll('span').length !== 4
+  || staticAreaModels[0].querySelectorAll('.area-selected').length !== 3
+  || staticAreaModels[1].querySelectorAll('span').length !== 12
+  || staticAreaModels[1].querySelectorAll('.area-result').length !== 6
+  || staticAreaModels[1].querySelectorAll('.area-selected').length !== 3
+  || firstFinalCells !== 'area-result|area-result|area-result||area-result|area-result|area-result||area-selected|area-selected|area-selected|'
+  || staticAreaModels[2].querySelectorAll('span').length !== 2
+  || staticAreaModels[2].querySelectorAll('.area-selected').length !== 1
+  || staticAreaModels[3].querySelectorAll('span').length !== 6
+  || staticAreaModels[3].querySelectorAll('.area-result').length !== 2
+  || staticAreaModels[3].querySelectorAll('.area-selected').length !== 1
+  || secondFinalCells !== 'area-result||area-result||area-selected|'
   || !dragonLesson.textContent.includes('Ember')
   || !document.querySelector('#second-area-model-legend').textContent.includes('2 of the 6 equal parts')
+  || !document.querySelector('#area-model-legend').textContent.includes('4 × 3 = 12')
+  || !document.querySelector('#area-model-legend').textContent.includes('3 × 2 = 6')
+  || document.querySelector('.lesson-examples').textContent.toLowerCase().includes('factor')
+  || document.querySelector('.lesson-examples').textContent.toLowerCase().includes('overlap')
   || document.querySelector('#fraction-question-title').textContent !== 'Question 1 of 24'
   || !formatHelp.textContent.includes('mixed number (1 2/5)')
   || document.querySelector('#fraction-answer').value
@@ -143,7 +159,7 @@ if (beforeRevealAreaModel.querySelectorAll('.area-hint-grid td.is-overlap').leng
   || beforeRevealAreaModel.querySelectorAll('.area-hint-grid td.is-row').length !== 10
   || beforeRevealAreaModel.querySelectorAll('.area-hint-grid td.is-column').length !== 9
   || beforeRevealAreaModel.querySelector('#fraction-overlap-count')
-  || !document.querySelector('#fraction-area-step').textContent.includes('Reveal the overlap')
+  || !document.querySelector('#fraction-area-step').textContent.includes('Show where both choices meet')
   || beforeRevealAreaModel.textContent.includes('6/15')
   || !document.querySelector('#fraction-area-reveal')) {
   throw Error('The overlap should stay hidden until the learner chooses to reveal it')
@@ -192,7 +208,7 @@ if (!countedAreaModel.textContent.includes('6/15') || countedAreaModel.textConte
 JS
 agent-browser fill '#fraction-simplified-answer' '2/5'
 agent-browser click '#fraction-area-model button[type="submit"]'
-agent-browser wait --text '6/15 simplifies to 2/5'
+agent-browser wait --text '6/15 is the same amount as 2/5'
 agent-browser fill '#fraction-answer' '2/5'
 agent-browser press Enter
 agent-browser wait --text 'Question 8 of 24'
