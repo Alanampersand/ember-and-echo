@@ -17,10 +17,10 @@ agent-browser open "$base_url/fraction-island.html"
 agent-browser set viewport 1440 900 2
 agent-browser wait '#fraction-island-title'
 agent-browser scrollintoview '#lesson-title'
-agent-browser screenshot /tmp/fraction-island-lesson-desktop.png
+agent-browser screenshot '#lesson' /tmp/fraction-island-lesson-desktop.png
 agent-browser set viewport 390 844
 agent-browser scrollintoview '.dragon-teacher'
-agent-browser screenshot /tmp/fraction-island-lesson-mobile.png
+agent-browser screenshot '#lesson' /tmp/fraction-island-lesson-mobile.png
 agent-browser set viewport 1440 900 2
 agent-browser scrollintoview '#fraction-question-title'
 agent-browser eval --stdin <<'JS'
@@ -29,6 +29,7 @@ const voyage = document.querySelector('#voyage')
 const formatHelp = document.querySelector('#fraction-format-help')
 const staticAreaModels = document.querySelectorAll('.lesson-area-model .area-model')
 const dragonLesson = document.querySelector('.dragon-teacher-note')
+const lessonDetails = Array.from(lesson.querySelectorAll('.lesson-detail'))
 if (!(lesson.compareDocumentPosition(voyage) & Node.DOCUMENT_POSITION_FOLLOWING)) {
   throw Error('The lesson should appear before the practice voyage')
 }
@@ -51,13 +52,20 @@ if (staticAreaModels.length !== 4
   || staticAreaModels[3].querySelectorAll('.area-result').length !== 2
   || staticAreaModels[3].querySelectorAll('.area-selected').length !== 1
   || secondFinalCells !== 'area-result||area-result||area-selected|'
-  || !dragonLesson.textContent.includes('Ember')
+  || !dragonLesson.textContent.includes('I found a map')
+  || document.querySelector('.lesson-example')
+  || lesson.textContent.toLowerCase().includes('one eighth of a minute')
+  || lessonDetails.length !== 3
+  || lessonDetails.some(detail => detail.open)
+  || !lessonDetails[0].textContent.includes('4 × 3 = 12')
+  || !lessonDetails[0].textContent.includes('3 × 2 = 6')
+  || !lessonDetails[1].textContent.includes('3/10 × 5/9')
+  || !lessonDetails[1].textContent.includes('already in simplest form')
+  || !lessonDetails[2].querySelector('#second-area-model-legend')
   || !document.querySelector('#second-area-model-legend').textContent.includes('2 of the 6 equal parts')
   || !document.querySelector('#area-model-legend').textContent.includes('4 × 3 = 12')
   || !document.querySelector('#area-model-legend').textContent.includes('3 × 2 = 6')
-  || !document.querySelector('#area-model-legend').textContent.includes('Divide the top and bottom by 6')
-  || document.querySelector('.lesson-examples').textContent.toLowerCase().includes('factor')
-  || document.querySelector('.lesson-examples').textContent.toLowerCase().includes('overlap')
+  || !lessonDetails[1].textContent.includes('divide the top and bottom by 6')
   || document.querySelector('#fraction-question-title').textContent !== 'Question 1 of 24'
   || !formatHelp.textContent.includes('mixed number (1 2/5)')
   || document.querySelector('#fraction-answer').value
@@ -69,6 +77,13 @@ if (staticAreaModels.length !== 4
 }
 JS
 agent-browser a11y --selector '#lesson'
+agent-browser eval --stdin <<'JS'
+for (const detail of document.querySelectorAll('#lesson .lesson-detail')) detail.open = true
+JS
+agent-browser a11y --selector '#lesson'
+agent-browser eval --stdin <<'JS'
+for (const detail of document.querySelectorAll('#lesson .lesson-detail')) detail.open = false
+JS
 
 agent-browser fill '#fraction-answer' '1/2'
 agent-browser press Enter

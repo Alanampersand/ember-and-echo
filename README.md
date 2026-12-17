@@ -38,7 +38,7 @@ The browser saves the selected level, each level’s current question and correc
 
 Choose **Fraction Island** on the Dragon Camp map to practise multiplying fractions. Answers can be whole numbers, simplified fractions or mixed numbers with a simplified fractional part, such as `1 2/5`.
 
-Before practice, Ember uses playful part-whole area models to show how to find a fraction of an amount. Each whole is shown as equal small pieces from the start: learners shade the starting share, then choose slices only within it and explain how those pieces make a share of the whole.
+Before practice, Ember guides one playful part-whole story: an equal-piece area model shows the share after “of,” then the share chosen inside it. Collapsible explanations connect the chosen and total pieces to the numerator and denominator products, show when to simplify before or after multiplying, and reveal a second visual example.
 
 Suitable fraction × fraction questions offer an optional **Try an area-model hint**. Choose rows or columns to show the amount after “of” first, then select the first fraction only inside that shaded share. The regular question hint remains available.
 
@@ -106,7 +106,7 @@ Follow the dirt trail past the camp signs to choose an activity. On desktop it w
 
 ### Unreleased
 
-- The Fraction Island lesson and optional practice hint shade the amount after “of” first, then choose the next share only inside it. Learners can start with rows or columns; equal-part grids explain the total and chosen counts and when to simplify.
+- The Fraction Island lesson follows Ember through one part-whole story, with collapsible explanations of why numerator and denominator products count chosen and total pieces, when to simplify, and a second visual example. The optional practice hint still starts with the amount after “of” and supports rows or columns.
 - Players can answer Fraction Island questions with whole numbers, fractions or simplified mixed numbers.
 - Press Enter or use the check button to submit an answer. Correct submissions focus the next answer when it’s ready, and incorrect submissions return focus to the question for another try.
 - Follow an uneven dirt trail through Dragon Camp beneath a sandy shoreline.
