@@ -127,16 +127,36 @@ agent-browser click '#fraction-area-check-rows'
 agent-browser tap '.area-choice-column[data-index="0"]'
 agent-browser tap '.area-choice-column[data-index="1"]'
 agent-browser tap '.area-choice-column[data-index="2"]'
+agent-browser eval --stdin <<'JS'
+const columnsStageGrid = document.querySelector('.area-hint-grid')
+if (!document.querySelector('#fraction-area-step').textContent.includes('Choose the columns')
+  || columnsStageGrid.querySelectorAll('td.is-row').length !== 10
+  || columnsStageGrid.querySelectorAll('td.is-column').length !== 9
+  || columnsStageGrid.querySelectorAll('td.is-overlap').length) {
+  throw Error('The columns stage should preserve both selection patterns without crosshatching the overlap')
+}
+JS
 agent-browser click '#fraction-area-check-columns'
 agent-browser eval --stdin <<'JS'
 const beforeRevealAreaModel = document.querySelector('#fraction-area-model')
 if (beforeRevealAreaModel.querySelectorAll('.area-hint-grid td.is-overlap').length
+  || beforeRevealAreaModel.querySelectorAll('.area-hint-grid td.is-row').length !== 10
+  || beforeRevealAreaModel.querySelectorAll('.area-hint-grid td.is-column').length !== 9
   || beforeRevealAreaModel.querySelector('#fraction-overlap-count')
+  || !document.querySelector('#fraction-area-step').textContent.includes('Reveal the overlap')
   || beforeRevealAreaModel.textContent.includes('6/15')
   || !document.querySelector('#fraction-area-reveal')) {
   throw Error('The overlap should stay hidden until the learner chooses to reveal it')
 }
 JS
+agent-browser set viewport 1440 900 2
+agent-browser scrollintoview '#fraction-area-hint'
+agent-browser screenshot /tmp/fraction-island-area-ready-desktop.png
+agent-browser set viewport 390 844
+agent-browser scrollintoview '#fraction-area-hint'
+agent-browser screenshot /tmp/fraction-island-area-ready-mobile.png
+agent-browser set viewport 1440 900 2
+agent-browser scrollintoview '#fraction-area-hint'
 agent-browser click '#fraction-area-reveal'
 agent-browser eval --stdin <<'JS'
 const revealedAreaModel = document.querySelector('#fraction-area-model')

@@ -68,20 +68,24 @@ export function mountFractionAreaModel(root, question, model = getFractionAreaMo
     if (showOverlap && rowSelected) return `Part in row ${row + 1}, column ${column + 1}: selected row.`
     if (showOverlap && columnSelected) return `Part in row ${row + 1}, column ${column + 1}: selected column.`
     if (stage === 'rows' && rowSelected) return `Part in row ${row + 1}, column ${column + 1}: selected row.`
-    if (stage === 'columns' && columnSelected) return `Part in row ${row + 1}, column ${column + 1}: selected column.`
+    if (['columns', 'ready'].includes(stage) && rowSelected && columnSelected) return `Part in row ${row + 1}, column ${column + 1}: selected row and selected column.`
+    if (['columns', 'ready'].includes(stage) && rowSelected) return `Part in row ${row + 1}, column ${column + 1}: selected row.`
+    if (['columns', 'ready'].includes(stage) && columnSelected) return `Part in row ${row + 1}, column ${column + 1}: selected column.`
     return `Equal part in row ${row + 1}, column ${column + 1}.`
   }
 
   function renderGrid() {
     const showOverlap = ['count', 'simplify', 'complete'].includes(stage)
+    const showSelectedRows = showOverlap || ['rows', 'columns', 'ready'].includes(stage)
+    const showSelectedColumns = showOverlap || ['columns', 'ready'].includes(stage)
     if (stage === 'partitions') {
       caption.textContent = `The whole is split into ${model.rowDenominator} rows and ${model.columnDenominator} columns. Every part is equal.`
     } else if (stage === 'rows') {
       caption.textContent = 'Gold diagonal lines show the rows selected so far.'
     } else if (stage === 'columns') {
-      caption.textContent = 'Teal dots show the columns selected so far.'
+      caption.textContent = 'Gold diagonal lines keep the selected rows visible. Teal dots show the selected columns; the overlap is not crosshatched yet.'
     } else if (stage === 'ready') {
-      caption.textContent = 'The partitions are ready. The overlap has not been shown yet.'
+      caption.textContent = 'Gold diagonal lines show selected rows. Teal dots show selected columns. Reveal before the overlap is crosshatched.'
     } else {
       caption.textContent = 'Crosshatched cells show where the selected rows and columns overlap.'
     }
@@ -94,8 +98,10 @@ export function mountFractionAreaModel(root, question, model = getFractionAreaMo
         const rowSelected = selectedRows.has(row)
         const columnSelected = selectedColumns.has(column)
         if (showOverlap && rowSelected && columnSelected) cell.classList.add('is-overlap')
-        else if ((showOverlap || stage === 'rows') && rowSelected) cell.classList.add('is-row')
-        else if ((showOverlap || stage === 'columns') && columnSelected) cell.classList.add('is-column')
+        else {
+          if (showSelectedRows && rowSelected) cell.classList.add('is-row')
+          if (showSelectedColumns && columnSelected) cell.classList.add('is-column')
+        }
         const text = document.createElement('span')
         text.className = 'sr-only'
         text.textContent = describeCell(row, column, showOverlap)
