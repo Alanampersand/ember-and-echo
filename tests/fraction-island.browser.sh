@@ -53,6 +53,7 @@ if (staticAreaModels.length !== 4
   || staticAreaModels[3].querySelectorAll('.area-selected').length !== 1
   || secondFinalCells !== 'area-result||area-result||area-selected|'
   || !dragonLesson.textContent.includes('I found a map')
+  || !dragonLesson.textContent.includes('2 of the 3 slices for 2/3 in each shaded quarter')
   || document.querySelector('.lesson-example')
   || lesson.textContent.toLowerCase().includes('one eighth of a minute')
   || lessonDetails.length !== 3
@@ -60,6 +61,12 @@ if (staticAreaModels.length !== 4
   || !lessonDetails[0].textContent.includes('4 × 3 = 12')
   || !lessonDetails[0].textContent.includes('3 × 2 = 6')
   || !lessonDetails[1].textContent.includes('3/10 × 5/9')
+  || !lessonDetails[1].textContent.includes('pair a top number with a bottom number in the other fraction')
+  || !lessonDetails[1].textContent.includes('divide 3 and 9 by 3')
+  || !lessonDetails[1].textContent.includes('divide 5 and 10 by 5')
+  || !lessonDetails[1].textContent.includes('You don\'t need both cross-pairs to share a factor')
+  || !lessonDetails[1].textContent.includes('2 and 8 share a factor of 2')
+  || !lessonDetails[1].textContent.includes('Dividing the top and bottom by 2 also gives 5/12')
   || !lessonDetails[1].textContent.includes('already in simplest form')
   || !lessonDetails[2].querySelector('#second-area-model-legend')
   || !document.querySelector('#second-area-model-legend').textContent.includes('2 of the 6 equal parts')

@@ -38,7 +38,7 @@ The browser saves the selected level, each level’s current question and correc
 
 Choose **Fraction Island** on the Dragon Camp map to practise multiplying fractions. Answers can be whole numbers, simplified fractions or mixed numbers with a simplified fractional part, such as `1 2/5`.
 
-Before practice, Ember guides one playful part-whole story: an equal-piece area model shows the share after “of,” then the share chosen inside it. Collapsible explanations connect the chosen and total pieces to the numerator and denominator products, show when to simplify before or after multiplying, and reveal a second visual example.
+Before practice, Ember guides one playful part-whole story: an equal-piece area model shows the share after “of,” then the share chosen inside it, with Ember naming 2 of 3 slices in each shaded quarter as 2/3. Collapsible explanations connect the chosen and total pieces to the numerator and denominator products, show how to simplify before or after multiplying, and explain why simplifying paired factors keeps the value the same.
 
 Suitable fraction × fraction questions offer an optional **Try an area-model hint**. Choose rows or columns to show the amount after “of” first, then select the first fraction only inside that shaded share. The regular question hint remains available.
 
@@ -106,7 +106,7 @@ Follow the dirt trail past the camp signs to choose an activity. On desktop it w
 
 ### Unreleased
 
-- The Fraction Island lesson follows Ember through one part-whole story, with collapsible explanations of why numerator and denominator products count chosen and total pieces, when to simplify, and a second visual example. The optional practice hint still starts with the amount after “of” and supports rows or columns.
+- The Fraction Island lesson follows Ember through one part-whole story, with Ember naming 2/3 as taking 2 of 3 slices in each shaded quarter. Collapsible explanations show why numerator and denominator products count chosen and total pieces, how to simplify even when only one cross-pair shares a factor, and why dividing the top and bottom by the same factor preserves the value. The optional practice hint still starts with the amount after “of” and supports rows or columns.
 - Players can answer Fraction Island questions with whole numbers, fractions or simplified mixed numbers.
 - Press Enter or use the check button to submit an answer. Correct submissions focus the next answer when it’s ready, and incorrect submissions return focus to the question for another try.
 - Follow an uneven dirt trail through Dragon Camp beneath a sandy shoreline.
