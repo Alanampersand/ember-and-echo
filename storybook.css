@@ -1,0 +1,185 @@
+/* The nest is a sibling of main, not a descendant. Keep the daylight palette
+   off the root and body so its artwork, text and controls retain their night colours. */
+.masthead, main, .footer, dialog:not(.moonlit-nest) {
+  --cream: #fff4d9;
+  --muted: #f1dbc4;
+  --gold: #ffda83;
+  --peach: #ffb78b;
+  --line: #976554;
+  --panel: #422632;
+  --ink: #321e2c;
+  --sea: #143c41;
+  color: var(--cream);
+}
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(ellipse 90% 590px at 19% 0, #663445, transparent),
+    linear-gradient(165deg, #362036, #201827 78%);
+}
+.masthead { background: #321c2ad9; border-color: #865044; }
+.brand .brand-gem { filter: saturate(1.5) brightness(1.12); }
+.masthead :is(.audio-toggle, .site-menu summary, .site-menu a), .audio-settings .audio-toggle {
+  background: #462433;
+  border-color: #ad7657;
+}
+.masthead :is(.audio-toggle, .site-menu summary, .site-menu a):hover,
+.audio-settings .audio-toggle:hover { border-color: var(--gold); background: #613643; }
+
+/* A landscape at the destination of each camp link. The painted half stays
+   behind the copy; natural text wrapping can increase the height freely. */
+.orchard {
+  --landmark: url("assets/camp/bonds.svg");
+  --guide: url("assets/forge-echo.webp");
+  --valley: url("assets/storybook-valley.svg#orchard");
+}
+.market {
+  --landmark: url("assets/camp/stall.svg");
+  --guide: url("assets/forge-ember.webp");
+  --valley: url("assets/storybook-valley.svg#market");
+}
+.lookout { --landmark: url("assets/camp/grove.svg"); --guide: url("assets/forge-echo.webp"); }
+.workshop {
+  --landmark: url("assets/camp/forge.svg#cold");
+  --guide: url("assets/forge-ember.webp");
+  --valley: url("assets/storybook-valley.svg#workshop");
+}
+.schoolhouse { --landmark: url("assets/camp/hall.svg"); --guide: url("assets/forge-echo.webp"); }
+.story-scene {
+  position: relative;
+  isolation: isolate;
+  min-height: 158px;
+  padding: 20px 50% 20px clamp(18px, 3vw, 34px);
+  border: 1px solid #c68450;
+  border-radius: 18px;
+  background: linear-gradient(100deg, #472333, #733b40 50%, #a3533c);
+  box-shadow: 0 5px 14px #140d2040;
+}
+.story-scene::before, .story-scene::after {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+}
+.story-scene::before {
+  inset: 0 0 0 44%;
+  border-radius: inherit;
+  background: var(--landmark) 89% 75% / auto min(80%, 14vw) no-repeat,
+    var(--valley, url("assets/storybook-valley.svg")) center / 100% 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black 32%);
+}
+.story-scene::after {
+  inset: 46% 25% 7% 59%;
+  background: var(--guide) center bottom / contain no-repeat;
+  filter: saturate(1.32) brightness(1.12) drop-shadow(0 3px 1px #49323366);
+}
+.orchard::after, .lookout::after, .schoolhouse::after { transform: scaleX(-1); }
+.story-scene h1, .story-scene h2, .fraction-hero h2 { color: #fff2bf; text-shadow: 0 2px #411f2b; }
+.story-scene h1 { font-size: clamp(2.25rem, 4.6vw, 3.6rem); margin-block: 0 12px; }
+.story-scene .back-link { color: #ffe3a2; }
+.quest-intro { display: grid; align-content: center; }
+.quest-intro p { color: #ffe9cd; }
+.practice-heading.story-scene { margin: -12px -12px 18px; gap: 12px; align-content: center; }
+
+/* The same brass edge runs around the workbench, lessons and camp dialogs. */
+main .panel, dialog:not(.moonlit-nest) {
+  border-color: #ab704e;
+  background: radial-gradient(ellipse at top left, #60333a, transparent 70%), #382231;
+  box-shadow: inset 0 1px #ffce852b, 0 5px 12px #180f2038;
+}
+:is(main, dialog:not(.moonlit-nest)) :is(.practice-question, .tip-task, .lesson-example, .method-panel, .settings-section,
+  .audio-settings, .topic, .comparison > div, .side-practice, .maths-door-hint) {
+  background: #382331;
+  border-color: #a76b4d;
+}
+main :is(.grid-panel, .practice-support, .tip-visual, .lesson-visual, .tray-model,
+  .hint-content, .fraction-lesson, .fraction-voyage, .gem-score) {
+  background: linear-gradient(130deg, #215253, var(--sea) 72%);
+  border-color: #78ac92;
+  --muted: #d4eee0;
+  --line: #659188;
+}
+main .grid-panel { background: radial-gradient(ellipse at 42% 40%, #326564, #163a41 82%); }
+main :is(.tip-frame, .tip-array-row, .lesson-array > div, .lesson-ten-frame > span,
+  .regrouping-row, .tray) { background: #152c36; border-color: #648888; }
+main .tray-number { color: #d3ebdf; }
+main .tray.extra { background: #342b48; border-color: #bc98dc; }
+main .tray.picked { background: #704232; border-color: #ffc56c; }
+main .tray.counted { background: #4b3658; border-color: #d6a7e2; }
+main .tray:not(:disabled):hover { border-color: #ffe29c; }
+main :is(.tray, .tip-visual, .lesson-visual) .gem { filter: saturate(1.36) brightness(1.1); }
+main :is(.lesson-jumps div, .lesson-product span) { background: #213040; border-color: #89b9a6; }
+main .lesson-product span:last-child { background: #5a3641; }
+main .hint-content { border-inline-start-color: var(--gold); }
+
+/* Exclude the camp map and the nest's own buttons. Keep native disabled,
+   hidden, and keyboard states distinct from selected answers. */
+:is(main, dialog:not(.moonlit-nest)) .primary:not(:disabled, [aria-disabled="true"]) {
+  color: var(--ink);
+  background: linear-gradient(#ffdc83, #ffae58);
+  box-shadow: inset 0 1px #fff1b8, 0 3px #994831;
+}
+:is(main, dialog:not(.moonlit-nest)) .primary:not(:disabled, [aria-disabled="true"]):hover { background: #ffe298; }
+:is(main, dialog:not(.moonlit-nest)) .secondary:not(:disabled, [aria-disabled="true"]), :is(main, dialog:not(.moonlit-nest)) .steps button:not(:disabled) {
+  color: #fff1cc;
+  background: #56303a;
+  border-color: #ce8e60;
+}
+:is(main, dialog:not(.moonlit-nest)) .secondary:not(:disabled, [aria-disabled="true"]):hover,
+:is(main, dialog:not(.moonlit-nest)) .steps button:not(:disabled):hover { background: #763e3c; border-color: var(--gold); }
+:is(main, dialog:not(.moonlit-nest)) .secondary:is([aria-current], [aria-pressed="true"]):not(:disabled),
+:is(main, dialog:not(.moonlit-nest)) .steps button[aria-current]:not(:disabled), .ratings input:checked + span {
+  color: #fff5cc;
+  background: #1c5551;
+  border-color: #9fdcc0;
+  box-shadow: inset 0 -2px #85caa3;
+}
+:is(main, dialog:not(.moonlit-nest)) .text-button:not(:disabled), :is(main, dialog:not(.moonlit-nest)) .status { color: #ffdda6; }
+:is(main, dialog:not(.moonlit-nest)) :is(input:not([type="radio"],[type="checkbox"]), select, textarea):not([aria-invalid="true"]) {
+  background-color: #201925;
+  border-color: #d39468;
+  color: #fff4d9;
+}
+:is(main, dialog:not(.moonlit-nest)) :focus-visible:not(.camp-marker, .camp-beach-launch, .gem-maze-board) { outline-color: #ffe08a; }
+
+/* Island lesson diagrams retain their existing patterns and matching keys. */
+main .fraction-hero {
+  border-color: #e7ae61;
+  background: linear-gradient(115deg, #2a4047, #165052 64%, #347566);
+}
+.fraction-hero img { border-radius: 12px; box-shadow: 0 0 0 2px #eeb561, 0 5px 9px #101d2d4a; }
+.fraction-hero .fraction-promise, .question-chapter { color: #ffe097; }
+.dragon-teacher { background: linear-gradient(120deg, #78443b, #255457 48%); border-color: #e7b371; }
+.dragon-teacher img, .lookout-construction img { filter: brightness(1.12) saturate(1.32) drop-shadow(0 3px 2px #30183066); }
+.dragon-teacher-note, .fraction-solution, .area-explain { background: #183539; border-color: #f4bf69; }
+#fraction-progress { accent-color: #ffcf67; }
+.fraction-hint { background: #173337; border-color: #71b398; }
+
+/* The dark paths and sunlit hedge tops keep the maze navigable at small sizes. */
+.gem-maze-viewport { border-color: #ca8d57; background: #143537; }
+.maze-path:not(.maze-landmark) { background: #25323a; box-shadow: inset 0 0 0 1px #35444a; }
+.maze-wall { background: linear-gradient(155deg, #b0cd62, #439462 75%); border-color: #21574b; box-shadow: inset 0 -4px #30654c, inset 0 2px #e7ea8299; }
+.lookout-construction {
+  background: linear-gradient(#ffc2682b, #3e243955), url("assets/storybook-valley.svg") center / cover;
+  border-color: #e9a665;
+}
+.lookout-construction::after { background: #684235; }
+
+@media (max-width: 760px) {
+  .story-scene { padding: 12px 18px 18px; min-height: 0; background: linear-gradient(110deg, #472333, #733b40); }
+  .story-scene::before {
+    position: relative;
+    display: block;
+    inset: auto;
+    margin: -12px -18px 8px;
+    height: clamp(84px, 29vw, 144px);
+    border-radius: 17px 17px 0 0;
+    background-size: auto 80%, 100% 100%;
+    mask-image: none;
+  }
+  .story-scene::after { inset: clamp(37px, 13vw, 65px) 48% auto 13%; height: clamp(39px, 14vw, 69px); }
+  .practice-heading.story-scene { display: block; }
+  .practice-heading.story-scene .actions { margin-block-start: 12px; }
+  .story-scene h1 { font-size: clamp(2rem, 8vw, 2.6rem); overflow-wrap: anywhere; }
+  .story-scene h2 { overflow-wrap: anywhere; }
+}

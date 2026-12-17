@@ -106,7 +106,8 @@ Follow the dirt trail past the camp signs to choose an activity. On desktop it w
 
 ### Unreleased
 
-- Dragon Camp visual prototype: follow the same trail past a sunset bay and brighter woodland stops. Look for a dragon bringing firewood to the forge and another gliding over the bay. With reduced motion enabled, the water and carrier stay still and the fly-by is skipped.
+- The Gem Forge, practice, lessons, Tips & Tricks, Fraction Island and settings now share Dragon Camp’s illustrated landscapes and warmer colours. Moonlit Dragon Nest keeps its quiet night scene.
+- Dragon Camp: follow the same trail past a sunset bay and brighter woodland stops. Look for a dragon bringing firewood to the forge and another gliding over the bay. With reduced motion enabled, the water and carrier stay still and the fly-by is skipped.
 
 - The Fraction Island lesson follows Ember through one part-whole story, with Ember naming 2/3 as taking 2 of 3 slices in each shaded quarter. Collapsible explanations show why numerator and denominator products count chosen and total pieces, how to simplify even when only one cross-pair shares a factor, and why dividing the top and bottom by the same factor preserves the value. The optional practice hint still starts with the amount after “of” and supports rows or columns.
 - Players can answer Fraction Island questions with whole numbers, fractions or simplified mixed numbers.
