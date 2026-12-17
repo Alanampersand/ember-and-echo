@@ -64,7 +64,7 @@ export function mountFractionAreaModel(root, question, model = getFractionAreaMo
   function describeCell(row, column, showOverlap) {
     const rowSelected = selectedRows.has(row)
     const columnSelected = selectedColumns.has(column)
-    if (showOverlap && rowSelected && columnSelected) return `Part in row ${row + 1}, column ${column + 1}: crosshatched overlap.`
+    if (showOverlap && rowSelected && columnSelected) return `Part in row ${row + 1}, column ${column + 1}: crosshatched, chosen in both steps.`
     if (showOverlap && rowSelected) return `Part in row ${row + 1}, column ${column + 1}: selected row.`
     if (showOverlap && columnSelected) return `Part in row ${row + 1}, column ${column + 1}: selected column.`
     if (stage === 'rows' && rowSelected) return `Part in row ${row + 1}, column ${column + 1}: selected row.`
@@ -83,11 +83,11 @@ export function mountFractionAreaModel(root, question, model = getFractionAreaMo
     } else if (stage === 'rows') {
       caption.textContent = 'Gold diagonal lines show the rows selected so far.'
     } else if (stage === 'columns') {
-      caption.textContent = 'Gold diagonal lines keep the selected rows visible. Teal dots show the selected columns; the overlap is not crosshatched yet.'
+      caption.textContent = 'Gold diagonal lines keep the selected rows visible. Teal dots show the selected columns; the crosshatched parts appear after both choices are checked.'
     } else if (stage === 'ready') {
-      caption.textContent = 'Gold diagonal lines show selected rows. Teal dots show selected columns. Reveal before the overlap is crosshatched.'
+      caption.textContent = 'Gold diagonal lines show selected rows. Teal dots show selected columns. Show where both choices meet.'
     } else {
-      caption.textContent = 'Crosshatched cells show where the selected rows and columns overlap.'
+      caption.textContent = 'Crosshatched parts show the places chosen by both the row and column choices.'
     }
 
     body.replaceChildren()
@@ -208,14 +208,14 @@ export function mountFractionAreaModel(root, question, model = getFractionAreaMo
           status.textContent = `Choose ${model.columnNumerator} column${model.columnNumerator === 1 ? '' : 's'} for the second fraction, then check again.`
           return
         }
-        setStage('ready', `Good. You selected ${model.rowNumerator} of ${model.rowDenominator} rows and ${model.columnNumerator} of ${model.columnDenominator} columns.`, '#fraction-area-reveal')
+        setStage('ready', `Good. You selected ${model.rowNumerator} of ${model.rowDenominator} rows and ${model.columnNumerator} of ${model.columnDenominator} columns. You can now show the parts chosen both ways.`, '#fraction-area-reveal')
       }))
     } else if (stage === 'ready') {
-      controls.append(makeButton('Reveal the overlap', 'primary area-model-action', 'fraction-area-reveal', () => {
-        setStage('count', 'The overlap is revealed. Count the crosshatched parts.', '#fraction-overlap-count')
+      controls.append(makeButton('Show the parts chosen both ways', 'primary area-model-action', 'fraction-area-reveal', () => {
+        setStage('count', 'The crosshatched parts are the pieces chosen both ways. Count them.', '#fraction-overlap-count')
       }))
     } else if (stage === 'count') {
-      addAnswerForm('fraction-overlap-count', 'How many crosshatched parts overlap?', 'numeric', 'Check the count', (value, input) => {
+      addAnswerForm('fraction-overlap-count', 'How many crosshatched parts show both choices?', 'numeric', 'Check the count', (value, input) => {
         const count = Number(value)
         if (!value.trim() || !Number.isSafeInteger(count) || count < 1 || count > model.totalParts) {
           status.textContent = 'Enter a whole-number count of the crosshatched parts.'
@@ -227,10 +227,10 @@ export function mountFractionAreaModel(root, question, model = getFractionAreaMo
           input.focus()
           return
         }
-        setStage('simplify', `There are ${count} overlapping parts out of ${model.totalParts}, so the fraction is ${count}/${model.totalParts}. Simplify it.`, '#fraction-simplified-answer')
+        setStage('simplify', `There are ${count} parts chosen both ways out of ${model.totalParts}, so the fraction is ${count}/${model.totalParts}. Write it as a simpler fraction.`, '#fraction-simplified-answer')
       })
     } else if (stage === 'simplify') {
-      addAnswerForm('fraction-simplified-answer', `Write ${model.overlapParts}/${model.totalParts} in simplest form.`, 'text', 'Check the simplified fraction', (value, input) => {
+      addAnswerForm('fraction-simplified-answer', `Write ${model.overlapParts}/${model.totalParts} as a simpler fraction.`, 'text', 'Check the simpler fraction', (value, input) => {
         const result = checkFractionResponse(value, question.answer)
         if (result === 'invalid') {
           status.textContent = 'Write a whole number or a fraction such as 3/5.'
@@ -243,11 +243,11 @@ export function mountFractionAreaModel(root, question, model = getFractionAreaMo
           return
         }
         if (result !== 'correct') {
-          status.textContent = 'Not quite. Try simplifying the overlap fraction.'
+          status.textContent = 'Not quite. Try writing the same amount as a simpler fraction.'
           input.focus()
           return
         }
-        setStage('complete', `${model.overlapParts}/${model.totalParts} simplifies to ${question.answer[0]}/${question.answer[1]}.`)
+        setStage('complete', `${model.overlapParts}/${model.totalParts} is the same amount as ${question.answer[0]}/${question.answer[1]}.`)
       })
     }
   }
@@ -257,10 +257,10 @@ export function mountFractionAreaModel(root, question, model = getFractionAreaMo
       partitions: ['Step 1 of 5: Look at the partitions', `The whole is split into ${model.rowDenominator} rows and ${model.columnDenominator} columns. Every small part is equal.`],
       rows: ['Step 2 of 5: Choose the rows', `The first fraction is ${model.rowNumerator}/${model.rowDenominator}. Select ${model.rowNumerator} of the ${model.rowDenominator} rows.`],
       columns: ['Step 3 of 5: Choose the columns', `The second fraction is ${model.columnNumerator}/${model.columnDenominator}. Select ${model.columnNumerator} of the ${model.columnDenominator} columns.`],
-      ready: ['Step 4 of 5: Reveal the overlap', 'Your row and column choices are ready. Reveal where they cross, then count the crosshatched parts.'],
-      count: ['Step 4 of 5: Count the overlap', 'Count the crosshatched parts and enter the number of equal parts that overlap.'],
-      simplify: ['Step 5 of 5: Simplify', 'Write the overlapping fraction in simplest form.'],
-      complete: ['Area model complete', 'You counted the overlap and simplified the fraction.'],
+      ready: ['Step 4 of 5: Show where both choices meet', 'Your row and column choices are ready. Show where they cross, then count the crosshatched parts.'],
+      count: ['Step 4 of 5: Count the crosshatched parts', 'Count the parts chosen both ways and enter how many there are.'],
+      simplify: ['Step 5 of 5: Make the fraction simpler', 'Write the same amount as a simpler fraction.'],
+      complete: ['Area model complete', 'You counted the parts chosen both ways and wrote the fraction more simply.'],
     }
     heading.textContent = stages[stage][0]
     instruction.textContent = stages[stage][1]

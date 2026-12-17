@@ -52,13 +52,13 @@
     <section id="lesson" class="panel fraction-lesson" aria-labelledby="lesson-title" tabindex="-1">
       <p class="kicker">Before we set sail</p>
       <h2 id="lesson-title">What does multiplying fractions mean?</h2>
-      <p>Multiplying by a fraction means taking that part of an amount. For example, three lots of one eighth make three eighths. When one fraction is taken <em>of</em> another, multiply the fractions.</p>
+      <p>A fraction of an amount is a share of the whole amount. When one fraction is <em>of</em> another, start with the first share, then take the second share from it.</p>
       <div class="dragon-teacher">
         <img src="assets/forge-ember.webp" alt="Ember, a smiling orange dragon, ready to help with the fraction lesson." width="592" height="420">
         <div class="dragon-teacher-note">
           <p class="kicker">Ember’s fraction lesson</p>
           <h3>Let’s find a fraction of a fraction</h3>
-          <p>“Hi! I’m Ember. When one fraction is <em>of</em> another, multiply. I shade one factor in rows and the other in columns; the crossed parts show the overlap.”</p>
+          <p>“Hi! I’m Ember. Start with 3/4 of the whole, then take 2/3 of that shaded amount. We’ll split and count the parts together.”</p>
         </div>
       </div>
       <div class="lesson-examples">
@@ -71,50 +71,81 @@
           <h3>Fraction of a fraction</h3>
           <p>Two thirds of three quarters:</p>
           <figure class="area-figure lesson-area-model">
-            <div class="area-model" role="img" aria-label="A rectangle split into twelve equal parts. Gold patterned rows show two thirds. Teal dotted columns show three quarters. Crosshatching shows six overlapping parts out of twelve." aria-describedby="area-model-legend">
-              <span class="area-both"></span><span class="area-both"></span><span class="area-both"></span><span class="area-row"></span>
-              <span class="area-both"></span><span class="area-both"></span><span class="area-both"></span><span class="area-row"></span>
-              <span class="area-column"></span><span class="area-column"></span><span class="area-column"></span><span></span>
+            <div class="area-sequence">
+              <div class="area-sequence-step">
+                <h4>1. Shade 3 of 4 quarters</h4>
+                <p>The whole is already split into 12 equal pieces: 3 slices in each quarter. Shade 9 pieces to show 3/4.</p>
+                <div class="area-model area-model-first area-model-fourths" role="img" aria-label="The whole is split into twelve equal parts: four quarters with three slices each. The nine parts in the first three quarters are gold, showing three quarters.">
+                  <span class="area-selected"></span><span class="area-selected"></span><span class="area-selected"></span><span></span>
+                  <span class="area-selected"></span><span class="area-selected"></span><span class="area-selected"></span><span></span>
+                  <span class="area-selected"></span><span class="area-selected"></span><span class="area-selected"></span><span></span>
+                </div>
+              </div>
+              <div class="area-sequence-step">
+                <h4>2. Take 2 of 3 slices inside that shade</h4>
+                <p>The grid already shows 3 slices in each quarter. Take 2 only in the gold 3/4; leave the last quarter blank.</p>
+                <div class="area-model area-model-final area-model-fourths" role="img" aria-label="The four quarters are each split into three slices, making twelve equal parts. Two slices in each of the first three quarters are crosshatched; the last quarter stays blank." aria-describedby="area-model-legend">
+                  <span class="area-result"></span><span class="area-result"></span><span class="area-result"></span><span></span>
+                  <span class="area-result"></span><span class="area-result"></span><span class="area-result"></span><span></span>
+                  <span class="area-selected"></span><span class="area-selected"></span><span class="area-selected"></span><span></span>
+                </div>
+              </div>
             </div>
             <figcaption>
               <ol id="area-model-legend" class="area-legend">
-                <li><span class="area-key area-key-row" aria-hidden="true"></span><span><strong>Step 1 · Rows:</strong> Gold diagonal lines mark 2 of the 3 rows.</span></li>
-                <li><span class="area-key area-key-column" aria-hidden="true"></span><span><strong>Step 2 · Columns:</strong> Teal dots mark 3 of the 4 columns.</span></li>
-                <li><span class="area-key area-key-overlap" aria-hidden="true"></span><span><strong>Step 3 · Overlap:</strong> Crosshatching marks 6 of the 12 equal parts.</span></li>
-                <li><span class="area-key area-key-simplify" aria-hidden="true">÷</span><span><strong>Step 4 · Simplify:</strong> 6/12 reduces to 1/2.</span></li>
+                <li><span class="area-key area-key-selected" aria-hidden="true"></span><span><strong>First:</strong> Shade 3 of 4 quarters (9 of 12 pieces): 3/4.</span></li>
+                <li><span class="area-key area-key-selected" aria-hidden="true"></span><span><strong>Split:</strong> Each of the 4 parts splits into 3 slices: 4 × 3 = 12 equal parts altogether.</span></li>
+                <li><span class="area-key area-key-result" aria-hidden="true"></span><span><strong>Choose:</strong> Take 2 slices in each of the 3 shaded parts: 3 × 2 = 6 of the 12 equal parts.</span></li>
+                <li><span class="area-key area-key-simplify" aria-hidden="true">=</span><span><strong>Same amount:</strong> 6/12 = 1/2.</span></li>
               </ol>
-              <p class="area-caption">Six of the twelve equal parts overlap.</p>
+              <p class="area-caption">2/3 of 3/4 = 6/12 = 1/2.</p>
+              <p class="area-explain"><strong>Tell Ember:</strong> How can you see that the crosshatched parts are half of the whole?</p>
             </figcaption>
           </figure>
-          <p class="worked-equation">2/3 × 3/4 = 6/12 = 1/2</p>
         </article>
         <article class="lesson-example">
           <h3>One more together</h3>
           <p>Two thirds of one half:</p>
           <figure class="area-figure lesson-area-model">
-            <div class="area-model area-model-small" role="img" aria-label="A rectangle split into six equal parts. Gold patterned rows show two thirds. Teal dotted columns show one half. Crosshatching shows two overlapping parts out of six." aria-describedby="second-area-model-legend">
-              <span class="area-both"></span><span class="area-row"></span>
-              <span class="area-both"></span><span class="area-row"></span>
-              <span class="area-column"></span><span></span>
+            <div class="area-sequence">
+              <div class="area-sequence-step">
+                <h4>1. Shade one of the two halves</h4>
+                <p>The whole has 6 equal pieces: 3 slices in each half. Shade the 3 pieces in 1/2.</p>
+                <div class="area-model area-model-first area-model-halves" role="img" aria-label="The whole is split into six equal parts: two halves with three slices each. The three parts in one half are gold, showing one half.">
+                  <span class="area-selected"></span><span></span>
+                  <span class="area-selected"></span><span></span>
+                  <span class="area-selected"></span><span></span>
+                </div>
+              </div>
+              <div class="area-sequence-step">
+                <h4>2. Take 2 of 3 slices inside that shade</h4>
+                <p>The grid already shows 3 slices in each half. Crosshatch 2 in the gold half; leave the other half blank.</p>
+                <div class="area-model area-model-final area-model-halves" role="img" aria-label="The two halves are each split into three slices, making six equal parts. Two slices in the shaded half are crosshatched; the other half stays blank." aria-describedby="second-area-model-legend">
+                  <span class="area-result"></span><span></span>
+                  <span class="area-result"></span><span></span>
+                  <span class="area-selected"></span><span></span>
+                </div>
+              </div>
             </div>
             <figcaption>
               <ol id="second-area-model-legend" class="area-legend">
-                <li><span class="area-key area-key-row" aria-hidden="true"></span><span><strong>Step 1 · Rows:</strong> Gold diagonal lines mark 2 of the 3 rows.</span></li>
-                <li><span class="area-key area-key-column" aria-hidden="true"></span><span><strong>Step 2 · Columns:</strong> Teal dots mark 1 of the 2 columns.</span></li>
-                <li><span class="area-key area-key-overlap" aria-hidden="true"></span><span><strong>Step 3 · Count:</strong> 2 of the 6 equal parts overlap.</span></li>
-                <li><span class="area-key area-key-simplify" aria-hidden="true">÷</span><span><strong>Step 4 · Simplify:</strong> 2/6 reduces to 1/3.</span></li>
+                <li><span class="area-key area-key-selected" aria-hidden="true"></span><span><strong>First:</strong> Shade 1 of 2 halves (3 of 6 pieces): 1/2.</span></li>
+                <li><span class="area-key area-key-selected" aria-hidden="true"></span><span><strong>Split:</strong> Each of the 2 parts splits into 3 slices: 2 × 3 = 6 equal parts altogether.</span></li>
+                <li><span class="area-key area-key-result" aria-hidden="true"></span><span><strong>Choose:</strong> Take 2 slices in the 1 shaded part: 1 × 2 = 2 of the 6 equal parts.</span></li>
+                <li><span class="area-key area-key-simplify" aria-hidden="true">=</span><span><strong>Same amount:</strong> 2/6 = 1/3.</span></li>
               </ol>
-              <p class="area-caption">2/3 × 1/2 = 2/6 = 1/3</p>
+              <p class="area-caption">2/3 of 1/2 = 2/6 = 1/3.</p>
+              <p class="area-explain"><strong>Tell Ember:</strong> Why does the other half stay blank?</p>
             </figcaption>
           </figure>
         </article>
         <article class="lesson-example">
-          <h3>Simplify as you multiply</h3>
-          <p>Cancel common factors across the fractions before multiplying:</p>
+          <h3>Make smaller numbers first</h3>
+          <p>3 and 9 can both be divided by 3, and 5 and 10 by 5:</p>
           <p class="worked-equation">3/10 × 5/9 = 1/2 × 1/3 = 1/6</p>
         </article>
       </div>
-      <p class="fraction-rule"><strong>Remember:</strong> multiply the numerators, multiply the denominators, then simplify. Improper fractions and mixed numbers are both fine.</p>
+      <p class="fraction-rule"><strong>Remember:</strong> The top numbers show how many parts are chosen at each step; multiply them to count the parts chosen both times. The bottom numbers show how many equal parts each share is split into; multiply them to count all the little parts. Then write the same amount as a simpler fraction. Improper fractions and mixed numbers are both fine.</p>
     </section>
 
     <section id="voyage" class="panel fraction-voyage" aria-labelledby="voyage-title" tabindex="-1">
