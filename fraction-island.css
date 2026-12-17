@@ -87,9 +87,8 @@
 .area-model-instruction { margin-block: 0 10px; color: var(--muted); }
 .area-hint-grid { width: min(100%, 420px); margin: 12px 0; border-spacing: 3px; table-layout: fixed; }
 .area-hint-grid td { height: clamp(36px, 6vw, 54px); border: 1px solid #829688; border-radius: 3px; background: #283432; }
-.area-hint-grid td.is-row { background: repeating-linear-gradient(135deg, #d9bb70 0 4px, #9c8652 4px 8px); }
-.area-hint-grid td.is-column { background: radial-gradient(circle, #284c49 1.4px, transparent 1.7px), #72a995; background-size: 8px 8px; }
-.area-hint-grid td.is-row.is-column { background-image: radial-gradient(circle, #284c49 1.4px, transparent 1.7px), repeating-linear-gradient(135deg, #d9bb70 0 4px, #9c8652 4px 8px); background-size: 8px 8px, auto; }
+.area-hint-grid td.is-base { background: repeating-linear-gradient(135deg, #d9bb70 0 4px, #9c8652 4px 8px); }
+.area-hint-grid td.is-take { background: radial-gradient(circle, #284c49 1.4px, transparent 1.7px), #72a995; background-size: 8px 8px; }
 .area-hint-grid td.is-overlap { background: repeating-linear-gradient(135deg, #d9bb70 0 4px, #72a995 4px 8px); }
 .area-model-selection { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 10px; }
 .area-model-selection button { min-width: 74px; min-height: 44px; }
@@ -99,6 +98,7 @@
 .area-model-answer { width: min(100%, 220px); }
 .area-model-status { min-height: 1.5em; margin-block: 8px 0; }
 .area-model-action { margin-block-start: 4px; }
+.area-model-start-options { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 10px; }
 
 .fraction-rule {
   padding: 12px 14px;

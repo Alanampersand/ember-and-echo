@@ -3,6 +3,15 @@ import { checkFractionResponse } from './fraction-island-questions.mjs'
 export const FRACTION_AREA_MODEL_MAX_DENOMINATOR = 6
 export const FRACTION_AREA_MODEL_MAX_CELLS = 36
 
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six']
+const FRACTION_PART_NAMES = { 2: 'half', 3: 'third', 4: 'quarter', 5: 'fifth', 6: 'sixth' }
+
+function fractionName(numerator, denominator) {
+  const number = NUMBER_WORDS[numerator] || String(numerator)
+  const part = FRACTION_PART_NAMES[denominator] || `${denominator}th`
+  return `${number} ${numerator === 1 ? part : `${part}s`}`
+}
+
 export function getFractionAreaModel(question) {
   const factors = question?.factors
   if (!Array.isArray(factors) || factors.length !== 2
@@ -36,8 +45,17 @@ export function mountFractionAreaModel(root, question, model = getFractionAreaMo
 
   root.replaceChildren()
   let stage = 'partitions'
+  let startingAxis = null
   const selectedRows = new Set()
   const selectedColumns = new Set()
+  function otherAxis(axis) { return axis === 'rows' ? 'columns' : 'rows' }
+  function selectedForAxis(axis) { return axis === 'rows' ? selectedRows : selectedColumns }
+  function gridDimensions() {
+    if (startingAxis === 'rows') {
+      return { rowCount: model.columnDenominator, columnCount: model.rowDenominator }
+    }
+    return { rowCount: model.rowDenominator, columnCount: model.columnDenominator }
+  }
   const heading = document.createElement('h4')
   heading.className = 'area-model-step'
   heading.id = 'fraction-area-step'
@@ -61,50 +79,53 @@ export function mountFractionAreaModel(root, question, model = getFractionAreaMo
   controls.className = 'area-model-controls'
   root.append(heading, instruction, status, table, controls)
 
-  function describeCell(row, column, showOverlap) {
-    const rowSelected = selectedRows.has(row)
-    const columnSelected = selectedColumns.has(column)
-    if (showOverlap && rowSelected && columnSelected) return `Part in row ${row + 1}, column ${column + 1}: crosshatched, chosen in both steps.`
-    if (showOverlap && rowSelected) return `Part in row ${row + 1}, column ${column + 1}: selected row.`
-    if (showOverlap && columnSelected) return `Part in row ${row + 1}, column ${column + 1}: selected column.`
-    if (stage === 'rows' && rowSelected) return `Part in row ${row + 1}, column ${column + 1}: selected row.`
-    if (['columns', 'ready'].includes(stage) && rowSelected && columnSelected) return `Part in row ${row + 1}, column ${column + 1}: selected row and selected column.`
-    if (['columns', 'ready'].includes(stage) && rowSelected) return `Part in row ${row + 1}, column ${column + 1}: selected row.`
-    if (['columns', 'ready'].includes(stage) && columnSelected) return `Part in row ${row + 1}, column ${column + 1}: selected column.`
+  function describeCell(row, column, showResult) {
+    const axis = startingAxis || 'columns'
+    const startingIndex = axis === 'rows' ? row : column
+    const takeIndex = axis === 'rows' ? column : row
+    const inStartingShare = startingAxis !== null && selectedForAxis(startingAxis).has(startingIndex)
+    const sliceSelected = startingAxis !== null && selectedForAxis(otherAxis(axis)).has(takeIndex)
+    if (showResult && inStartingShare && sliceSelected) return `Part in row ${row + 1}, column ${column + 1}: crosshatched, chosen in both steps.`
+    if (showResult && inStartingShare) return `Part in row ${row + 1}, column ${column + 1}: in the starting share, not chosen by the next fraction.`
+    if (stage === 'startingShare' && inStartingShare) return `Part in row ${row + 1}, column ${column + 1}: selected as part of the starting share.`
+    if (['takeShare', 'ready'].includes(stage) && inStartingShare && sliceSelected) return `Part in row ${row + 1}, column ${column + 1}: selected within the starting share, not crosshatched yet.`
+    if (['takeShare', 'ready'].includes(stage) && inStartingShare) return `Part in row ${row + 1}, column ${column + 1}: part of the starting share.`
     return `Equal part in row ${row + 1}, column ${column + 1}.`
   }
 
   function renderGrid() {
-    const showOverlap = ['count', 'simplify', 'complete'].includes(stage)
-    const showSelectedRows = showOverlap || ['rows', 'columns', 'ready'].includes(stage)
-    const showSelectedColumns = showOverlap || ['columns', 'ready'].includes(stage)
+    const { rowCount, columnCount } = gridDimensions()
+    const showStartingShare = ['startingShare', 'takeShare', 'ready', 'count', 'simplify', 'complete'].includes(stage)
+    const showSelectedSlices = ['takeShare', 'ready'].includes(stage)
+    const showResult = ['count', 'simplify', 'complete'].includes(stage)
     if (stage === 'partitions') {
-      caption.textContent = `The whole is split into ${model.rowDenominator} rows and ${model.columnDenominator} columns. Every part is equal.`
-    } else if (stage === 'rows') {
-      caption.textContent = 'Gold diagonal lines show the rows selected so far.'
-    } else if (stage === 'columns') {
-      caption.textContent = 'Gold diagonal lines keep the selected rows visible. Teal dots show the selected columns; the crosshatched parts appear after both choices are checked.'
+      caption.textContent = `The whole is split into ${model.totalParts} equal parts. Choose rows or columns to show the starting share.`
+    } else if (stage === 'startingShare') {
+      caption.textContent = 'Gold diagonal lines show the starting share. Choose that amount first.'
+    } else if (stage === 'takeShare') {
+      caption.textContent = 'Gold lines show the starting share. Teal dots mark the next share only within it.'
     } else if (stage === 'ready') {
-      caption.textContent = 'Gold diagonal lines show selected rows. Teal dots show selected columns. Show where both choices meet.'
+      caption.textContent = 'Gold lines show the starting share. Teal dots show the next share only inside it; reveal to crosshatch the chosen parts.'
     } else {
-      caption.textContent = 'Crosshatched parts show the places chosen by both the row and column choices.'
+      caption.textContent = 'Crosshatched parts show the pieces chosen in both steps. Other gold parts are in the starting share.'
     }
 
     body.replaceChildren()
-    for (let row = 0; row < model.rowDenominator; row += 1) {
+    for (let row = 0; row < rowCount; row += 1) {
       const tableRow = document.createElement('tr')
-      for (let column = 0; column < model.columnDenominator; column += 1) {
+      for (let column = 0; column < columnCount; column += 1) {
         const cell = document.createElement('td')
-        const rowSelected = selectedRows.has(row)
-        const columnSelected = selectedColumns.has(column)
-        if (showOverlap && rowSelected && columnSelected) cell.classList.add('is-overlap')
-        else {
-          if (showSelectedRows && rowSelected) cell.classList.add('is-row')
-          if (showSelectedColumns && columnSelected) cell.classList.add('is-column')
-        }
+        const axis = startingAxis || 'columns'
+        const startingIndex = axis === 'rows' ? row : column
+        const takeIndex = axis === 'rows' ? column : row
+        const inStartingShare = startingAxis !== null && selectedForAxis(startingAxis).has(startingIndex)
+        const sliceSelected = startingAxis !== null && selectedForAxis(otherAxis(axis)).has(takeIndex)
+        if (showResult && inStartingShare && sliceSelected) cell.classList.add('is-overlap')
+        else if (showSelectedSlices && inStartingShare && sliceSelected) cell.classList.add('is-take')
+        else if (showStartingShare && inStartingShare) cell.classList.add('is-base')
         const text = document.createElement('span')
         text.className = 'sr-only'
-        text.textContent = describeCell(row, column, showOverlap)
+        text.textContent = describeCell(row, column, showResult)
         cell.append(text)
         tableRow.append(cell)
       }
@@ -189,26 +210,44 @@ export function mountFractionAreaModel(root, question, model = getFractionAreaMo
   function renderControls() {
     controls.replaceChildren()
     if (stage === 'partitions') {
-      controls.append(makeButton('Choose the rows', 'primary area-model-action', 'fraction-area-start-rows', () => {
-        setStage('rows', '', '.area-choice-row')
-      }))
-    } else if (stage === 'rows') {
-      addSelectionGroup('Row', model.rowDenominator, selectedRows, 'area-choice-row')
-      controls.append(makeButton('Check rows', 'primary area-model-action', 'fraction-area-check-rows', () => {
-        if (selectedRows.size !== model.rowNumerator) {
-          status.textContent = `Choose ${model.rowNumerator} row${model.rowNumerator === 1 ? '' : 's'} for the first fraction, then check again.`
+      const startOptions = document.createElement('div')
+      startOptions.className = 'area-model-start-options'
+      startOptions.setAttribute('role', 'group')
+      startOptions.setAttribute('aria-labelledby', 'fraction-area-instruction')
+      startOptions.append(
+        makeButton('Start with rows', 'secondary area-model-action', 'fraction-area-start-rows', () => {
+          startingAxis = 'rows'
+          setStage('startingShare', '', '.area-choice-row')
+        }),
+        makeButton('Start with columns', 'secondary area-model-action', 'fraction-area-start-columns', () => {
+          startingAxis = 'columns'
+          setStage('startingShare', '', '.area-choice-column')
+        }),
+      )
+      controls.append(startOptions)
+    } else if (stage === 'startingShare') {
+      const selected = selectedForAxis(startingAxis)
+      const choiceClass = `area-choice-${startingAxis === 'rows' ? 'row' : 'column'}`
+      addSelectionGroup(startingAxis === 'rows' ? 'Row' : 'Column', model.columnDenominator, selected, choiceClass)
+      controls.append(makeButton('Check the starting share', 'primary area-model-action', 'fraction-area-check-start', () => {
+        if (selected.size !== model.columnNumerator) {
+          status.textContent = `Choose ${model.columnNumerator} of ${model.columnDenominator} ${startingAxis} for the starting share, then check again.`
           return
         }
-        setStage('columns', `Good. You selected ${model.rowNumerator} of ${model.rowDenominator} rows. Now choose the columns.`, '.area-choice-column')
+        const nextAxis = otherAxis(startingAxis)
+        setStage('takeShare', `Good. The starting share is ${model.columnNumerator}/${model.columnDenominator}. Now take ${model.rowNumerator}/${model.rowDenominator} of it.`, `.area-choice-${nextAxis === 'rows' ? 'row' : 'column'}`)
       }))
-    } else if (stage === 'columns') {
-      addSelectionGroup('Column', model.columnDenominator, selectedColumns, 'area-choice-column')
-      controls.append(makeButton('Check columns', 'primary area-model-action', 'fraction-area-check-columns', () => {
-        if (selectedColumns.size !== model.columnNumerator) {
-          status.textContent = `Choose ${model.columnNumerator} column${model.columnNumerator === 1 ? '' : 's'} for the second fraction, then check again.`
+    } else if (stage === 'takeShare') {
+      const nextAxis = otherAxis(startingAxis)
+      const selected = selectedForAxis(nextAxis)
+      const choiceClass = `area-choice-${nextAxis === 'rows' ? 'row' : 'column'}`
+      addSelectionGroup(nextAxis === 'rows' ? 'Row' : 'Column', model.rowDenominator, selected, choiceClass)
+      controls.append(makeButton('Check the next share', 'primary area-model-action', 'fraction-area-check-take', () => {
+        if (selected.size !== model.rowNumerator) {
+          status.textContent = `Choose ${model.rowNumerator} of ${model.rowDenominator} ${nextAxis} within the starting share, then check again.`
           return
         }
-        setStage('ready', `Good. You selected ${model.rowNumerator} of ${model.rowDenominator} rows and ${model.columnNumerator} of ${model.columnDenominator} columns. You can now show the parts chosen both ways.`, '#fraction-area-reveal')
+        setStage('ready', `Good. You chose ${model.rowNumerator} of ${model.rowDenominator} ${nextAxis} within the starting share. Show both choices.`, '#fraction-area-reveal')
       }))
     } else if (stage === 'ready') {
       controls.append(makeButton('Show the parts chosen both ways', 'primary area-model-action', 'fraction-area-reveal', () => {
@@ -227,7 +266,13 @@ export function mountFractionAreaModel(root, question, model = getFractionAreaMo
           input.focus()
           return
         }
-        setStage('simplify', `There are ${count} parts chosen both ways out of ${model.totalParts}, so the fraction is ${count}/${model.totalParts}. Write it as a simpler fraction.`, '#fraction-simplified-answer')
+        const reductionFactor = model.overlapParts / question.answer[0]
+        const productExplanation = `The starting share has ${model.columnNumerator} parts. Taking ${fractionName(model.rowNumerator, model.rowDenominator)} of each gives ${model.columnNumerator} × ${model.rowNumerator} = ${count} chosen parts. ${model.columnDenominator} × ${model.rowDenominator} = ${model.totalParts} equal parts altogether, so the fraction is ${count}/${model.totalParts}.`
+        if (reductionFactor === 1) {
+          setStage('complete', `${productExplanation} It is already in simplest form.`)
+          return
+        }
+        setStage('simplify', `${productExplanation} Divide the top and bottom by ${reductionFactor} to simplify it.`, '#fraction-simplified-answer')
       })
     } else if (stage === 'simplify') {
       addAnswerForm('fraction-simplified-answer', `Write ${model.overlapParts}/${model.totalParts} as a simpler fraction.`, 'text', 'Check the simpler fraction', (value, input) => {
@@ -238,12 +283,14 @@ export function mountFractionAreaModel(root, question, model = getFractionAreaMo
           return
         }
         if (result === 'simplify') {
-          status.textContent = 'That fraction is equivalent. Reduce it further.'
+          const reductionFactor = model.overlapParts / question.answer[0]
+          status.textContent = `That fraction is equivalent. Divide the top and bottom by ${reductionFactor} to reduce it further.`
           input.focus()
           return
         }
         if (result !== 'correct') {
-          status.textContent = 'Not quite. Try writing the same amount as a simpler fraction.'
+          const reductionFactor = model.overlapParts / question.answer[0]
+          status.textContent = `Not quite. Divide the top and bottom by ${reductionFactor} to write the same amount more simply.`
           input.focus()
           return
         }
@@ -253,13 +300,15 @@ export function mountFractionAreaModel(root, question, model = getFractionAreaMo
   }
 
   function render() {
+    const startingAxisName = startingAxis || 'columns'
+    const nextAxisName = startingAxis ? otherAxis(startingAxis) : 'rows'
     const stages = {
-      partitions: ['Step 1 of 5: Look at the partitions', `The whole is split into ${model.rowDenominator} rows and ${model.columnDenominator} columns. Every small part is equal.`],
-      rows: ['Step 2 of 5: Choose the rows', `The first fraction is ${model.rowNumerator}/${model.rowDenominator}. Select ${model.rowNumerator} of the ${model.rowDenominator} rows.`],
-      columns: ['Step 3 of 5: Choose the columns', `The second fraction is ${model.columnNumerator}/${model.columnDenominator}. Select ${model.columnNumerator} of the ${model.columnDenominator} columns.`],
-      ready: ['Step 4 of 5: Show where both choices meet', 'Your row and column choices are ready. Show where they cross, then count the crosshatched parts.'],
+      partitions: ['Step 1 of 5: Look at the equal parts', `There are ${model.columnDenominator} starting parts, each split into ${model.rowDenominator} slices: ${model.columnDenominator} × ${model.rowDenominator} = ${model.totalParts} equal parts. Choose rows or columns first.`],
+      startingShare: ['Step 2 of 5: Choose the starting share', `Start with ${model.columnNumerator}/${model.columnDenominator} (${fractionName(model.columnNumerator, model.columnDenominator)}). Select ${model.columnNumerator} of ${model.columnDenominator} ${startingAxisName}.`],
+      takeShare: ['Step 3 of 5: Take a share of it', `Now take ${model.rowNumerator}/${model.rowDenominator} (${fractionName(model.rowNumerator, model.rowDenominator)}) of the shaded starting share. Choose ${model.rowNumerator} of ${model.rowDenominator} ${nextAxisName}.`],
+      ready: ['Step 4 of 5: Show where both choices meet', 'Your next share is selected only inside the starting amount. Reveal to see the crosshatched parts.'],
       count: ['Step 4 of 5: Count the crosshatched parts', 'Count the parts chosen both ways and enter how many there are.'],
-      simplify: ['Step 5 of 5: Make the fraction simpler', 'Write the same amount as a simpler fraction.'],
+      simplify: ['Step 5 of 5: Make the fraction simpler', `Divide the top and bottom by ${model.overlapParts / question.answer[0]} to write the same amount more simply.`],
       complete: ['Area model complete', 'You counted the parts chosen both ways and wrote the fraction more simply.'],
     }
     heading.textContent = stages[stage][0]
