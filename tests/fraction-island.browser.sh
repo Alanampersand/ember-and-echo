@@ -53,6 +53,7 @@ if (staticAreaModels.length !== 4
   || staticAreaModels[3].querySelectorAll('.area-selected').length !== 1
   || secondFinalCells !== 'area-result||area-result||area-selected|'
   || !dragonLesson.textContent.includes('I found a map')
+  || !dragonLesson.textContent.includes('2 of the 3 slices for 2/3 in each shaded quarter')
   || document.querySelector('.lesson-example')
   || lesson.textContent.toLowerCase().includes('one eighth of a minute')
   || lessonDetails.length !== 3
