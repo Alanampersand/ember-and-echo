@@ -61,7 +61,7 @@ export function setupLostGem(reducedMotion) {
     const endY = end.top + end.height / 2
     const points = [
       [start.left + start.width / 2, start.top + start.height / 2, 0, 0],
-      [start.left + size * 2, start.bottom + 8, 0.28, 0.10],
+      [start.left + start.width / 2, start.bottom + 8, 0.28, 0.10],
       [firstHit, first.top - size / 2, 1.24, 0.29],
       [firstHit - 41, first.top - 35, 1.58, 0.36],
       [secondHit, second.top - size / 2, 2.37, 0.51],

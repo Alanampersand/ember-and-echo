@@ -153,6 +153,18 @@ done
 agent-browser eval "assert(new Set(reactions.map(({ frames }) => frames[1].transform)).size === 4 && new Set(reactions.map(({ frames }) => frames[3].transform)).size === 4, 'The first four Gem bounces should vary their launch and landing')"
 agent-browser click "$bowl"
 agent-browser wait --text 'One Gem fell out'
+agent-browser eval --stdin <<'JS'
+const flight = document.querySelector('.gem-drop-flight')
+const animation = flight.getAnimations()[0]
+const origin = document.querySelector('.gem-sprite').getBoundingClientRect()
+animation.pause()
+animation.currentTime = 245
+const frame = flight.getBoundingClientRect()
+assert(Math.abs(frame.left + frame.width / 2 - origin.left - origin.width / 2) < 2
+  && frame.top + frame.height / 2 > origin.top + origin.height / 2,
+  'The Gem should fall straight down before traveling across the camp')
+animation.play()
+JS
 agent-browser eval "assert(welcome.hidden && JSON.parse(recoverySave()).deducted === true, 'The starter Gem should be reserved on the first drop')"
 agent-browser eval "assert(score() === '0 Gems' && scrollY === 0, 'Drop should deduct one Gem without scrolling'); assert(document.querySelector('.gem-drop-flight'), 'The Gem did not roll'); assert(impacts.length === 2 && [...document.querySelectorAll('.camp-map .subject-card')].every(card => impacts.includes(card)), 'Both subject cards should react to the tumble'); assert(effects.join() === '0.16,0.16,0.16,0.16,0.64', 'The fifth press should play the distressed sound after four clinks')"
 agent-browser eval 'checkDragonReaction()'
