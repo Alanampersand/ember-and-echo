@@ -5,9 +5,7 @@
       <stop offset="1" stop-color="#ffac5d"/>
     </linearGradient>
   </defs>
-  <path fill="#171d23" opacity=".65" d="M20 122q-10-12 26-18l151-6q41 7 44 21t-46 23l-126 1q-43-5-49-21Z"/>
-  <path fill="#458049" d="M26 119q-4-12 39-21l110-4q49 1 60 20t-46 21l-108 2q-52-1-55-18Z"/>
-  <path fill="#aab74b" d="M44 119q16 10 42 6l102-1 23 3q-19 7-59 8l-71 2q-40-1-52-13Z"/>
+  <path fill="#375132" opacity=".44" d="m26 106 38-10 11 6 111-7 41 4 15 9-37 2-16 8-47 11-49-4-28-5-11-9Z"/>
   <path fill="#1e6453" d="M33 104l12-19h-8l11-18h-6l13-24 13 26h-7l10 16h-7l11 20Zm156-2 13-21h-7l13-22h-7l15-27 14 28h-7l12 22h-7l13 21Z"/>
   <path fill="#a17160" stroke="#362a31" stroke-width="2" d="m157 22 17-5 10 5v41l-27-5Z"/>
   <path fill="#6b4c4f" d="m174 26 10-4v42l-10-3Z"/>
@@ -25,11 +23,17 @@
   <path fill="#ffe37b" stroke="#49323a" stroke-width="2" d="m151 86 22-5v17l-22 6Z"/>
   <path fill="none" stroke="#614042" stroke-width="2" d="m161 84 1 17m-11-7 22-5"/>
   <path fill="#384558" stroke="#272630" stroke-width="2" stroke-linejoin="round" d="m171 112 40-4-5 7-13 2v5l8 3v4l-24 2v-5l7-4v-5l-9 1Z"/>
-  <path fill="#d0a975" d="m46 116 12-5 7 4-12 4Zm157 10 9-4 7 2-7 4Z"/>
   <path fill="#f6c879" d="m88 88 2-3 2 3-2 3Zm40 11 2-4 2 4-2 3Zm-11-13 1-2 2 2-2 2Z"/>
   <path fill="#ffcd60" d="m62 74 41-37 67-6-3 4-63 5-39 36Z"/>
   <path fill="#53cec1" stroke="#553443" stroke-width="2" d="m94 65 6-7h11l6 7-11 11Z"/>
   <path fill="#c2ffed" d="m96 65 5-6h5l-3 6 3 9Z"/>
   <path fill="#fff0ae" d="M103 120q1-6 5-9l2 4 3-4v9Z"/>
-  <path fill="#ffbe59" d="M47 85l7-20 4 5 5-2-9 16Zm164-15 6-20 3 8 6 3-8-1Z"/>
+  <path fill="#f4bb69" d="m89 121 38 2 16 11-37 5-35-7Z"/>
+  <path fill="#96604c" d="m88 122 37 2 4 5-46-1Z"/>
+  <path fill="#ffdaa0" d="m91 121 32 2 2 3-39-1Zm-7 10 11-1 7 4-15 1Zm21 1 16-1 4 3-14 3Zm-9 7 9-2 5 3-13 2Z"/>
+  <g stroke="#59372c" stroke-width="1.6">
+    <path fill="#a85b35" d="m35 105 10-6 10 1 7 7v10l-23 4Z"/>
+    <g fill="#ffc875"><circle cx="40" cy="115" r="6"/><circle cx="52" cy="115" r="6"/><circle cx="46" cy="105" r="6"/></g>
+  </g>
+  <path fill="#438747" d="m55 121 3-9 3 5 7-14-1 12 11-5-5 10Zm146-13q7-12 16-10 6-8 12 0l7 10-14-3-8 5Z"/>
 </svg>

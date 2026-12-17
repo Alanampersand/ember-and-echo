@@ -105,11 +105,11 @@
 .camp-beach-launch {
   position: absolute;
   z-index: 2;
-  inset-block-start: 72px;
-  inset-inline-start: 3%;
+  /* Centre the jetty over x=68 on the 1040-unit desktop trail. */
+  inset-block-start: 36px;
+  inset-inline-start: calc(100% * 68 / 1040 - 25px);
   display: flex;
-  align-items: center;
-  gap: 4px;
+  align-items: flex-end;
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -119,9 +119,10 @@
   text-decoration: none;
 }
 
-.camp-beach-launch img { display: block; width: 88px; height: auto; filter: drop-shadow(0 2px 2px #19242180); }
+.camp-beach-launch img { display: block; width: 128px; height: auto; filter: drop-shadow(0 2px 1px #19242166); }
 .camp-beach-sign {
   position: relative;
+  margin: 0 0 5px -70px;
   display: grid;
   place-items: center;
   min-height: 28px;
@@ -177,6 +178,52 @@
 
 .camp-trail-mobile { display: none; }
 
+/* Keep the carrier's feet on the lower bend, even when the signs wrap. */
+.camp-carrier {
+  z-index: 1;
+  width: clamp(88px, 10%, 114px);
+  inset-inline-start: 50%;
+  inset-block-start: calc(var(--camp-shore-depth) + (100% - var(--camp-shore-depth)) * .73);
+  transform: translate(-50%, -91%);
+}
+
+.camp-flight { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .camp-carrier-head {
+    transform-origin: 69% 40%;
+    animation: camp-nod 13s ease-in-out infinite;
+  }
+  @keyframes camp-nod {
+    0%, 44%, 60%, 100% { transform: rotate(0); }
+    52% { transform: rotate(9deg); }
+  }
+
+  /* The flight lane extends one wingspan past the edges of the map. */
+  .camp-flight {
+    --wingspan: clamp(46px, 6vw, 72px);
+    display: block;
+    position: absolute;
+    inset: 0 auto auto 100%;
+    width: calc(100% + var(--wingspan));
+    animation: camp-fly-by 48s -2s linear infinite;
+  }
+  .camp-flight svg { display: block; width: var(--wingspan); }
+  .camp-wing {
+    transform-origin: 40% 61%;
+    animation: camp-wingbeat 2.6s ease-in-out infinite;
+  }
+  @keyframes camp-fly-by {
+    from { transform: translate(0, 2px); }
+    12.5% { transform: translate(-50%, 17px); }
+    25%, 100% { transform: translate(-100%, 0); }
+  }
+  @keyframes camp-wingbeat {
+    0%, 75%, 100% { transform: scaleY(1); }
+    38% { transform: scaleY(.35); }
+  }
+}
+
 .camp-stops {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -213,7 +260,7 @@
   width: 100%;
   max-width: 260px;
   height: auto;
-  filter: drop-shadow(0 5px 3px #20463352);
+  filter: drop-shadow(1px 2px 1px #20463340);
 }
 
 .camp-sign {
@@ -270,6 +317,7 @@
   .camp-village {
     --camp-inset: 12px;
     --camp-route-width: 520px;
+    --camp-route-size: min(var(--camp-route-width), 100% - 2 * var(--camp-inset));
     --camp-shore-depth: 136px;
     padding: var(--camp-inset);
     padding-block-start: calc(var(--camp-shore-depth) + var(--camp-inset));
@@ -290,20 +338,28 @@
   }
   .camp-stop:nth-child(even)::before { inset-inline: auto 103%; transform: scaleX(-1); }
   .camp-bonds::before, .camp-door::before { background-image: url("assets/camp/pond.svg"); }
-
-  .camp-beach-launch {
-    inset-block-start: 74px;
+  .camp-forge::before { content: none; }
+  .camp-carrier {
+    width: min(112px, var(--camp-route-size) * .29);
+    inset-inline-start: calc(50% - var(--camp-route-size) * .34);
+    inset-block-start: calc(var(--camp-shore-depth) + (100% - var(--camp-shore-depth)) * .71);
   }
 
-  .camp-beach-launch img { width: 68px; }
-  .camp-beach-sign { min-height: 26px; padding: 4px 6px; font-size: .8rem; }
+  .camp-beach-launch {
+    /* The mobile path starts at x=61 within the centred 500-unit route. */
+    inset-block-start: 37px;
+    inset-inline-start: calc(50% - var(--camp-route-size) * 189 / 500 - 21px);
+  }
+
+  .camp-beach-launch img { width: 108px; }
+  .camp-beach-sign { margin-inline-start: -59px; min-height: 26px; padding: 4px 6px; font-size: .8rem; }
 
   .camp-trail-desktop { display: none; }
   .camp-trail-mobile {
     display: block;
     inset-inline: 0;
     inset-block-start: calc(var(--camp-shore-depth) + var(--camp-inset));
-    width: min(var(--camp-route-width), 100% - 2 * var(--camp-inset));
+    width: var(--camp-route-size);
     height: calc(100% - var(--camp-shore-depth) - 2 * var(--camp-inset));
     margin-inline: auto;
   }
