@@ -21,24 +21,15 @@
 .fraction-lesson > h2, .fraction-voyage h2 { font-family: var(--serif); }
 .fraction-lesson > p:not(.kicker) { max-width: 78ch; }
 
-.lesson-examples {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-block: 18px;
-}
-
-.lesson-example {
-  min-width: 0;
-  padding: 14px;
-  border: 1px solid #53665d;
-  border-radius: 12px;
-  background: #1d302e;
-}
-
-.lesson-example h3 { margin-block-end: 8px; font-size: 1.05rem; }
-.lesson-example p { margin-block: 8px; color: var(--muted); }
-.lesson-example .worked-equation { color: #fff0c9; font-weight: 700; }
+.lesson-walkthrough { margin-block: 20px; }
+.lesson-walkthrough > h3 { margin-block: 0 8px; font-size: 1.1rem; }
+.lesson-details { margin-block: 22px; border-block-start: 1px solid #53665d; }
+.lesson-detail { border-block-end: 1px solid #53665d; }
+.lesson-detail summary { min-height: 44px; padding: 10px 4px; cursor: pointer; font-weight: 700; }
+.lesson-detail summary:focus-visible { outline: 2px solid #d9bb70; outline-offset: 2px; }
+.lesson-detail-content { max-width: 78ch; padding: 0 4px 12px; }
+.lesson-detail-content p { margin-block: 0 10px; color: var(--muted); }
+.lesson-detail-content p:last-child { margin-block-end: 0; }
 .dragon-teacher { display: grid; grid-template-columns: minmax(120px, 190px) minmax(0, 1fr); align-items: center; gap: clamp(12px, 3vw, 22px); margin-block: 18px; padding: 14px; border: 1px solid #53665d; border-radius: 12px; background: #1d302e; }
 .dragon-teacher img { display: block; width: 100%; height: auto; }
 .dragon-teacher-note { padding: 12px 16px; border-inline-start: 4px solid #d9bb70; border-radius: 6px; background: #263e36; }
@@ -100,13 +91,6 @@
 .area-model-action { margin-block-start: 4px; }
 .area-model-start-options { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 10px; }
 
-.fraction-rule {
-  padding: 12px 14px;
-  border-inline-start: 4px solid #d9bb70;
-  border-radius: 4px;
-  background: #243632;
-}
-
 .voyage-heading {
   display: flex;
   flex-wrap: wrap;
@@ -145,7 +129,6 @@
   .fraction-hero { grid-template-columns: minmax(0, 1fr) minmax(95px, 145px); gap: 10px; }
   .fraction-hero img { grid-column: 2; grid-row: 1; }
   .fraction-hero > div { grid-column: 1; grid-row: 1; }
-  .lesson-examples { grid-template-columns: minmax(0, 1fr); }
   .area-sequence { grid-template-columns: minmax(0, 1fr); }
   .dragon-teacher { grid-template-columns: minmax(90px, 140px) minmax(0, 1fr); gap: 10px; }
   .fraction-answer-row { align-items: stretch; }
