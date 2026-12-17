@@ -106,6 +106,8 @@ Follow the dirt trail past the camp signs to choose an activity. On desktop it w
 
 ### Unreleased
 
+- Dragon Camp visual prototype: follow the same trail past a sunset bay and brighter woodland stops. The water stays still with reduced motion enabled.
+
 - The Fraction Island lesson follows Ember through one part-whole story, with Ember naming 2/3 as taking 2 of 3 slices in each shaded quarter. Collapsible explanations show why numerator and denominator products count chosen and total pieces, how to simplify even when only one cross-pair shares a factor, and why dividing the top and bottom by the same factor preserves the value. The optional practice hint still starts with the amount after “of” and supports rows or columns.
 - Players can answer Fraction Island questions with whole numbers, fractions or simplified mixed numbers.
 - Press Enter or use the check button to submit an answer. Correct submissions focus the next answer when it’s ready, and incorrect submissions return focus to the question for another try.
