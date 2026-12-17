@@ -55,6 +55,7 @@ if (staticAreaModels.length !== 4
   || !document.querySelector('#second-area-model-legend').textContent.includes('2 of the 6 equal parts')
   || !document.querySelector('#area-model-legend').textContent.includes('4 × 3 = 12')
   || !document.querySelector('#area-model-legend').textContent.includes('3 × 2 = 6')
+  || !document.querySelector('#area-model-legend').textContent.includes('Divide the top and bottom by 6')
   || document.querySelector('.lesson-examples').textContent.toLowerCase().includes('factor')
   || document.querySelector('.lesson-examples').textContent.toLowerCase().includes('overlap')
   || document.querySelector('#fraction-question-title').textContent !== 'Question 1 of 24'
@@ -115,6 +116,59 @@ agent-browser fill '#fraction-answer' '5/4'
 agent-browser press Enter
 agent-browser wait --text 'Question 5 of 24'
 agent-browser eval "if (document.querySelector('#fraction-area-hint').hidden) throw Error('A manageable proper-fraction product should offer the optional area-model hint')"
+agent-browser focus '#fraction-area-hint summary'
+agent-browser press Enter
+agent-browser focus '#fraction-area-start-columns'
+agent-browser press Enter
+agent-browser tap '.area-choice-column[data-index="0"]'
+agent-browser tap '.area-choice-column[data-index="1"]'
+agent-browser tap '.area-choice-column[data-index="2"]'
+agent-browser click '#fraction-area-check-start'
+agent-browser eval --stdin <<'JS'
+const questionFiveBaseGrid = document.querySelector('.area-hint-grid')
+const questionFiveBaseCells = Array.from(questionFiveBaseGrid.querySelectorAll('td')).map(cell => cell.className).join('|')
+if (!document.querySelector('#fraction-area-step').textContent.includes('Take a share of it')
+  || !document.querySelector('#fraction-area-instruction').textContent.includes('one half')
+  || questionFiveBaseGrid.querySelectorAll('td.is-base').length !== 6
+  || questionFiveBaseGrid.querySelectorAll('td.is-take').length
+  || questionFiveBaseGrid.querySelectorAll('td.is-overlap').length
+  || questionFiveBaseCells !== 'is-base|is-base|is-base|||is-base|is-base|is-base||') {
+  throw Error('The hint should shade three fifths before choosing one half within it')
+}
+JS
+agent-browser focus '.area-choice-row[data-index="0"]'
+agent-browser press Space
+agent-browser set viewport 1440 900 2
+agent-browser scrollintoview '#fraction-area-hint'
+agent-browser screenshot '#fraction-area-hint' /tmp/fraction-island-area-columns-first-desktop.png
+agent-browser set viewport 390 844
+agent-browser scrollintoview '#fraction-area-hint'
+agent-browser screenshot '#fraction-area-hint' /tmp/fraction-island-area-columns-first-mobile.png
+agent-browser set viewport 1440 900 2
+agent-browser scrollintoview '#fraction-area-hint'
+agent-browser click '#fraction-area-check-take'
+agent-browser click '#fraction-area-reveal'
+agent-browser eval --stdin <<'JS'
+const questionFiveRevealed = document.querySelector('#fraction-area-model')
+if (questionFiveRevealed.querySelectorAll('.area-hint-grid td.is-overlap').length !== 3
+  || questionFiveRevealed.querySelectorAll('.area-hint-grid td.is-base').length !== 3
+  || questionFiveRevealed.querySelectorAll('.area-hint-grid td.is-take').length) {
+  throw Error('One half of three fifths should reveal three chosen cells and three remaining cells in the starting share')
+}
+JS
+agent-browser a11y --selector '#fraction-area-hint'
+agent-browser scrollintoview '#fraction-answer-form'
+agent-browser fill '#fraction-overlap-count' '3'
+agent-browser click '#fraction-area-model button[type="submit"]'
+agent-browser eval --stdin <<'JS'
+if (!document.querySelector('#fraction-area-status').textContent.includes('3/10')
+  || !document.querySelector('#fraction-area-status').textContent.includes('already in simplest form')
+  || document.querySelector('#fraction-simplified-answer')) {
+  throw Error('A product that is already simplest should explain its counts without asking for needless simplification')
+}
+JS
+agent-browser focus '#fraction-area-hint summary'
+agent-browser press Enter
 agent-browser fill '#fraction-answer' '3/10'
 agent-browser press Enter
 agent-browser wait --text 'Question 6 of 24'
@@ -138,49 +192,75 @@ agent-browser focus '#fraction-area-start-rows'
 agent-browser press Enter
 agent-browser focus '.area-choice-row[data-index="0"]'
 agent-browser press Space
-agent-browser eval "if (document.querySelector('.area-choice-row[data-index=\"0\"]').getAttribute('aria-pressed') !== 'true') throw Error('Keyboard selection should mark the row as pressed')"
-agent-browser click '#fraction-area-check-rows'
-agent-browser eval "if (!document.querySelector('#fraction-area-status').textContent.includes('Choose 2 rows')) throw Error('The model should ask for the required number of selected rows')"
+agent-browser eval "if (document.querySelector('.area-choice-row[data-index=\"0\"]').getAttribute('aria-pressed') !== 'true') throw Error('Keyboard selection should mark the starting-share row as pressed')"
+agent-browser click '#fraction-area-check-start'
+agent-browser eval "if (!document.querySelector('#fraction-area-status').textContent.includes('Choose 3 of 5 rows')) throw Error('The model should ask for the required starting-share rows')"
 agent-browser focus '.area-choice-row[data-index="1"]'
 agent-browser press Space
-agent-browser click '#fraction-area-check-rows'
-agent-browser tap '.area-choice-column[data-index="0"]'
-agent-browser tap '.area-choice-column[data-index="1"]'
-agent-browser tap '.area-choice-column[data-index="2"]'
+agent-browser tap '.area-choice-row[data-index="2"]'
+agent-browser click '#fraction-area-check-start'
 agent-browser eval --stdin <<'JS'
-const columnsStageGrid = document.querySelector('.area-hint-grid')
-if (!document.querySelector('#fraction-area-step').textContent.includes('Choose the columns')
-  || columnsStageGrid.querySelectorAll('td.is-row').length !== 10
-  || columnsStageGrid.querySelectorAll('td.is-column').length !== 9
-  || columnsStageGrid.querySelectorAll('td.is-overlap').length) {
-  throw Error('The columns stage should preserve both selection patterns without crosshatching the overlap')
+const startingShareGrid = document.querySelector('.area-hint-grid')
+if (!document.querySelector('#fraction-area-step').textContent.includes('Take a share of it')
+  || startingShareGrid.querySelectorAll('tbody tr').length !== 5
+  || startingShareGrid.querySelector('tbody tr').cells.length !== 3
+  || startingShareGrid.querySelectorAll('td.is-base').length !== 9
+  || startingShareGrid.querySelectorAll('td.is-take').length
+  || startingShareGrid.querySelectorAll('td.is-overlap').length) {
+  throw Error('The rows-first 3/5 starting share should be highlighted before taking 2/3 of it')
 }
 JS
-agent-browser click '#fraction-area-check-columns'
+agent-browser focus '.area-choice-column[data-index="0"]'
+agent-browser press Space
+agent-browser eval "if (document.querySelector('.area-choice-column[data-index=\"0\"]').getAttribute('aria-pressed') !== 'true') throw Error('Keyboard selection should mark the next-share column as pressed')"
+agent-browser click '#fraction-area-check-take'
+agent-browser eval "if (!document.querySelector('#fraction-area-status').textContent.includes('Choose 2 of 3 columns')) throw Error('The model should ask for two columns within the starting share')"
+agent-browser focus '.area-choice-column[data-index="1"]'
+agent-browser press Space
 agent-browser eval --stdin <<'JS'
-const beforeRevealAreaModel = document.querySelector('#fraction-area-model')
-if (beforeRevealAreaModel.querySelectorAll('.area-hint-grid td.is-overlap').length
-  || beforeRevealAreaModel.querySelectorAll('.area-hint-grid td.is-row').length !== 10
-  || beforeRevealAreaModel.querySelectorAll('.area-hint-grid td.is-column').length !== 9
-  || beforeRevealAreaModel.querySelector('#fraction-overlap-count')
-  || !document.querySelector('#fraction-area-step').textContent.includes('Show where both choices meet')
-  || beforeRevealAreaModel.textContent.includes('6/15')
-  || !document.querySelector('#fraction-area-reveal')) {
-  throw Error('The overlap should stay hidden until the learner chooses to reveal it')
+const selectedShareGrid = document.querySelector('.area-hint-grid')
+const selectedShareCells = Array.from(selectedShareGrid.querySelectorAll('td')).map(cell => cell.className).join('|')
+if (!document.querySelector('#fraction-area-step').textContent.includes('Take a share of it')
+  || selectedShareGrid.querySelectorAll('td.is-take').length !== 6
+  || selectedShareGrid.querySelectorAll('td.is-base').length !== 3
+  || selectedShareGrid.querySelectorAll('td.is-overlap').length
+  || selectedShareCells !== 'is-take|is-take|is-base|is-take|is-take|is-base|is-take|is-take|is-base||||||'
+  || selectedShareGrid.querySelector('#fraction-overlap-count')
+  || selectedShareGrid.textContent.includes('6/15')
+  || selectedShareGrid.textContent.includes('2/5')) {
+  throw Error('The columns-first fraction should be selected only inside the rows-first 3/5 starting share')
 }
 JS
 agent-browser set viewport 1440 900 2
 agent-browser scrollintoview '#fraction-area-hint'
-agent-browser screenshot /tmp/fraction-island-area-ready-desktop.png
+agent-browser screenshot '#fraction-area-hint' /tmp/fraction-island-area-rows-first-desktop.png
 agent-browser set viewport 390 844
 agent-browser scrollintoview '#fraction-area-hint'
-agent-browser screenshot /tmp/fraction-island-area-ready-mobile.png
+agent-browser screenshot '#fraction-area-hint' /tmp/fraction-island-area-rows-first-mobile.png
+agent-browser set viewport 1440 900 2
+agent-browser scrollintoview '#fraction-area-hint'
+agent-browser a11y --selector '#fraction-area-hint'
+agent-browser click '#fraction-area-check-take'
+agent-browser eval --stdin <<'JS'
+const beforeRevealAreaModel = document.querySelector('#fraction-area-model')
+if (beforeRevealAreaModel.querySelectorAll('.area-hint-grid td.is-overlap').length
+  || beforeRevealAreaModel.querySelectorAll('.area-hint-grid td.is-take').length !== 6
+  || beforeRevealAreaModel.querySelectorAll('.area-hint-grid td.is-base').length !== 3
+  || beforeRevealAreaModel.querySelector('#fraction-overlap-count')
+  || !document.querySelector('#fraction-area-step').textContent.includes('Show where both choices meet')
+  || beforeRevealAreaModel.textContent.includes('6/15')
+  || !document.querySelector('#fraction-area-reveal')) {
+  throw Error('The selected share should remain visible without showing the crosshatched result until reveal')
+}
+JS
 agent-browser set viewport 1440 900 2
 agent-browser scrollintoview '#fraction-area-hint'
 agent-browser click '#fraction-area-reveal'
 agent-browser eval --stdin <<'JS'
 const revealedAreaModel = document.querySelector('#fraction-area-model')
 if (revealedAreaModel.querySelectorAll('.area-hint-grid td.is-overlap').length !== 6
+  || revealedAreaModel.querySelectorAll('.area-hint-grid td.is-base').length !== 3
+  || revealedAreaModel.querySelectorAll('.area-hint-grid td.is-take').length
   || !revealedAreaModel.querySelector('#fraction-overlap-count')
   || revealedAreaModel.textContent.includes('6/15')) {
   throw Error('Revealing the overlap should show crosshatched parts but ask the learner to count them')
@@ -206,8 +286,12 @@ agent-browser fill '#fraction-overlap-count' '6'
 agent-browser click '#fraction-area-model button[type="submit"]'
 agent-browser eval --stdin <<'JS'
 const countedAreaModel = document.querySelector('#fraction-area-model')
-if (!countedAreaModel.textContent.includes('6/15') || countedAreaModel.textContent.includes('2/5')) {
-  throw Error('The fraction should appear after a correct overlap count, before simplification')
+if (!countedAreaModel.textContent.includes('6/15')
+  || countedAreaModel.textContent.includes('2/5')
+  || !countedAreaModel.textContent.includes('3 × 2 = 6')
+  || !countedAreaModel.textContent.includes('5 × 3 = 15')
+  || !countedAreaModel.textContent.includes('Divide the top and bottom by 3')) {
+  throw Error('The hint should explain the chosen-part product, total-part product, and reduction before accepting the simpler answer')
 }
 JS
 agent-browser fill '#fraction-simplified-answer' '2/5'

@@ -40,7 +40,7 @@ Choose **Fraction Island** on the Dragon Camp map to practise multiplying fracti
 
 Before practice, Ember uses playful part-whole area models to show how to find a fraction of an amount. Each whole is shown as equal small pieces from the start: learners shade the starting share, then choose slices only within it and explain how those pieces make a share of the whole.
 
-Suitable fraction × fraction questions offer an optional **Try an area-model hint**. Follow the steps to read the equal parts, choose rows and columns, count the parts chosen both ways, and write a simpler fraction. The regular question hint remains available.
+Suitable fraction × fraction questions offer an optional **Try an area-model hint**. Choose rows or columns to show the amount after “of” first, then select the first fraction only inside that shaded share. The regular question hint remains available.
 
 ## Review questions before adding them
 
@@ -106,7 +106,7 @@ Follow the dirt trail past the camp signs to choose an activity. On desktop it w
 
 ### Unreleased
 
-- Ember now models “2/3 of 3/4” and “2/3 of 1/2” in sequence with the whole already divided into equal small pieces. Learners shade the starting share, then choose slices only inside it; the pictures show why the total and chosen parts are counted by multiplying and invite explanation.
+- The Fraction Island lesson and optional practice hint shade the amount after “of” first, then choose the next share only inside it. Learners can start with rows or columns; equal-part grids explain the total and chosen counts and when to simplify.
 - Players can answer Fraction Island questions with whole numbers, fractions or simplified mixed numbers.
 - Press Enter or use the check button to submit an answer. Correct submissions focus the next answer when it’s ready, and incorrect submissions return focus to the question for another try.
 - Follow an uneven dirt trail through Dragon Camp beneath a sandy shoreline.
