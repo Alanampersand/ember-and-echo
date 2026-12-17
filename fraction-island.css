@@ -23,7 +23,7 @@
 
 .lesson-examples {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   margin-block: 18px;
 }
@@ -39,6 +39,11 @@
 .lesson-example h3 { margin-block-end: 8px; font-size: 1.05rem; }
 .lesson-example p { margin-block: 8px; color: var(--muted); }
 .lesson-example .worked-equation { color: #fff0c9; font-weight: 700; }
+.dragon-teacher { display: grid; grid-template-columns: minmax(120px, 190px) minmax(0, 1fr); align-items: center; gap: clamp(12px, 3vw, 22px); margin-block: 18px; padding: 14px; border: 1px solid #53665d; border-radius: 12px; background: #1d302e; }
+.dragon-teacher img { display: block; width: 100%; height: auto; }
+.dragon-teacher-note { padding: 12px 16px; border-inline-start: 4px solid #d9bb70; border-radius: 6px; background: #263e36; }
+.dragon-teacher-note h3 { margin-block: 0 8px; font-size: 1.1rem; }
+.dragon-teacher-note p:last-child { margin-block: 8px 0; }
 
 .area-model {
   display: grid;
@@ -53,12 +58,37 @@
   border-radius: 6px;
   background: #879787;
 }
+.area-model-small { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); width: min(100%, 125px); aspect-ratio: 2 / 3; }
 
 .area-model span { border-radius: 2px; background: #283432; }
-.area-model .area-both { background: repeating-linear-gradient(135deg, #d9bb70 0 5px, #72a995 5px 10px); }
-.area-model .area-row { background: #d9bb70; }
-.area-model .area-column { background: #72a995; }
-.area-caption { text-align: center; font-size: .88rem; }
+.area-figure { margin: 12px 0 0; }
+.area-model .area-both, .area-key-overlap { background: repeating-linear-gradient(135deg, #d9bb70 0 4px, #72a995 4px 8px); }
+.area-model .area-row, .area-key-row { background: repeating-linear-gradient(135deg, #d9bb70 0 4px, #9c8652 4px 8px); }
+.area-model .area-column, .area-key-column { background: radial-gradient(circle, #284c49 1.4px, transparent 1.7px), #72a995; background-size: 8px 8px; }
+.area-key-simplify { display: grid; place-items: center; border-color: #d9bb70; color: #fff0c9; font-size: .8rem; font-weight: 700; }
+.area-legend { display: grid; gap: 9px; margin: 12px 0 0; padding: 0; list-style: none; }
+.area-legend li { display: flex; align-items: flex-start; gap: 9px; color: var(--muted); font-size: .88rem; }
+.area-legend strong { color: var(--cream); }
+.area-key { flex: 0 0 18px; width: 18px; height: 18px; margin-block-start: 2px; border: 1px solid #879787; border-radius: 3px; }
+.area-caption { margin-block: 10px 0; text-align: center; font-size: .88rem; }
+
+.area-model-guide { margin-block-start: 12px; }
+.area-model-step { margin-block: 0 6px; font-size: 1rem; }
+.area-model-instruction { margin-block: 0 10px; color: var(--muted); }
+.area-hint-grid { width: min(100%, 420px); margin: 12px 0; border-spacing: 3px; table-layout: fixed; }
+.area-hint-grid td { height: clamp(36px, 6vw, 54px); border: 1px solid #829688; border-radius: 3px; background: #283432; }
+.area-hint-grid td.is-row { background: repeating-linear-gradient(135deg, #d9bb70 0 4px, #9c8652 4px 8px); }
+.area-hint-grid td.is-column { background: radial-gradient(circle, #284c49 1.4px, transparent 1.7px), #72a995; background-size: 8px 8px; }
+.area-hint-grid td.is-row.is-column { background-image: radial-gradient(circle, #284c49 1.4px, transparent 1.7px), repeating-linear-gradient(135deg, #d9bb70 0 4px, #9c8652 4px 8px); background-size: 8px 8px, auto; }
+.area-hint-grid td.is-overlap { background: repeating-linear-gradient(135deg, #d9bb70 0 4px, #72a995 4px 8px); }
+.area-model-selection { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 10px; }
+.area-model-selection button { min-width: 74px; min-height: 44px; }
+.area-model-selection button.is-selected { border-color: #d9bb70; background: #3d3427; }
+.area-model-answer-form { display: grid; justify-items: start; gap: 9px; }
+.area-model-answer-label { font-weight: 700; }
+.area-model-answer { width: min(100%, 220px); }
+.area-model-status { min-height: 1.5em; margin-block: 8px 0; }
+.area-model-action { margin-block-start: 4px; }
 
 .fraction-rule {
   padding: 12px 14px;
@@ -106,10 +136,13 @@
   .fraction-hero img { grid-column: 2; grid-row: 1; }
   .fraction-hero > div { grid-column: 1; grid-row: 1; }
   .lesson-examples { grid-template-columns: minmax(0, 1fr); }
+  .dragon-teacher { grid-template-columns: minmax(90px, 140px) minmax(0, 1fr); gap: 10px; }
   .fraction-answer-row { align-items: stretch; }
 }
 
 @media (max-width: 430px) {
+  .dragon-teacher { grid-template-columns: minmax(70px, 100px) minmax(0, 1fr); gap: 8px; padding: 10px; }
+  .dragon-teacher-note { padding: 9px; }
   .fraction-hero { grid-template-columns: minmax(0, 1fr); }
   .fraction-hero img { grid-column: 1; grid-row: 1; width: min(180px, 65%); margin-inline: auto; }
   .fraction-hero > div { grid-column: 1; grid-row: 2; }
