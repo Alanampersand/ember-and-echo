@@ -62,8 +62,8 @@
 .area-sequence-step { min-width: 0; }
 .area-sequence-step h4 { margin: 0 0 5px; font-size: .9rem; }
 .area-sequence-step p { margin: 0 0 8px; font-size: .84rem; }
-.area-model-first { grid-template-rows: 1fr; width: min(100%, 220px); aspect-ratio: 4 / 1; }
-.area-model-first.area-model-halves { grid-template-columns: repeat(2, 1fr); width: min(100%, 150px); aspect-ratio: 2 / 1; }
+.area-model-first { width: min(100%, 220px); aspect-ratio: 4 / 3; }
+.area-model-first.area-model-halves { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); width: min(100%, 150px); aspect-ratio: 2 / 3; }
 .area-model-final { width: min(100%, 220px); aspect-ratio: 4 / 3; }
 .area-model-final.area-model-halves { grid-template-columns: repeat(2, 1fr); width: min(100%, 150px); aspect-ratio: 2 / 3; }
 .area-model-small { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); width: min(100%, 125px); aspect-ratio: 2 / 3; }

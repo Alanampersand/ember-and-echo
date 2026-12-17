@@ -32,17 +32,21 @@ const dragonLesson = document.querySelector('.dragon-teacher-note')
 if (!(lesson.compareDocumentPosition(voyage) & Node.DOCUMENT_POSITION_FOLLOWING)) {
   throw Error('The lesson should appear before the practice voyage')
 }
+const firstInitialCells = Array.from(staticAreaModels[0]?.children || []).map(cell => cell.className).join('|')
 const firstFinalCells = Array.from(staticAreaModels[1]?.children || []).map(cell => cell.className).join('|')
+const secondInitialCells = Array.from(staticAreaModels[2]?.children || []).map(cell => cell.className).join('|')
 const secondFinalCells = Array.from(staticAreaModels[3]?.children || []).map(cell => cell.className).join('|')
 if (staticAreaModels.length !== 4
-  || staticAreaModels[0].querySelectorAll('span').length !== 4
-  || staticAreaModels[0].querySelectorAll('.area-selected').length !== 3
+  || staticAreaModels[0].querySelectorAll('span').length !== 12
+  || staticAreaModels[0].querySelectorAll('.area-selected').length !== 9
+  || firstInitialCells !== 'area-selected|area-selected|area-selected||area-selected|area-selected|area-selected||area-selected|area-selected|area-selected|'
   || staticAreaModels[1].querySelectorAll('span').length !== 12
   || staticAreaModels[1].querySelectorAll('.area-result').length !== 6
   || staticAreaModels[1].querySelectorAll('.area-selected').length !== 3
   || firstFinalCells !== 'area-result|area-result|area-result||area-result|area-result|area-result||area-selected|area-selected|area-selected|'
-  || staticAreaModels[2].querySelectorAll('span').length !== 2
-  || staticAreaModels[2].querySelectorAll('.area-selected').length !== 1
+  || staticAreaModels[2].querySelectorAll('span').length !== 6
+  || staticAreaModels[2].querySelectorAll('.area-selected').length !== 3
+  || secondInitialCells !== 'area-selected||area-selected||area-selected|'
   || staticAreaModels[3].querySelectorAll('span').length !== 6
   || staticAreaModels[3].querySelectorAll('.area-result').length !== 2
   || staticAreaModels[3].querySelectorAll('.area-selected').length !== 1
